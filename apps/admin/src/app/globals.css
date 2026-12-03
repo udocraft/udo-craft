@@ -1,8 +1,10 @@
 @import "tailwindcss";
+@import "../../../../packages/styles/admin-density.css";
 
 @source "../components/**/*.{ts,tsx}";
 @source "../app/**/*.{ts,tsx}";
 @source "../hooks/**/*.{ts,tsx}";
+@source "../../../../packages/ui/components/**/*.{ts,tsx}";
 
 @utility text-balance {
   text-wrap: balance;

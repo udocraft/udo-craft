@@ -22,7 +22,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="uk" className={cn()}>
+    <html lang="uk" data-app="admin" className={cn()}>
       <body className="min-h-dvh bg-background">
         <BootSplash />
         <ClarityInit clarityId="w6t8md9b3l" />
