@@ -1435,5 +1435,41 @@
     "empty": "A tabela está vazia",
     "schemeAlt": "{name}: esquema de tamanhos",
     "note": "Todas as medidas estão em centímetros. Se estiver entre dois tamanhos, escolha o maior."
+  },
+  "invoice": {
+    "title": "Orçamento",
+    "reference": "N.º",
+    "date": "Data:",
+    "customer": "Cliente",
+    "seller": "Fornecedor",
+    "sellerName": "FOP Udovyk Maryna Hryhorivna",
+    "sellerAddress": "Rua Dzherelna 69, 79000 Lviv, Ucrânia",
+    "colItem": "Artigo",
+    "colQty": "Qtd.",
+    "colUnit": "Preço unitário",
+    "colTotal": "Valor",
+    "size": "Tamanho",
+    "color": "Cor",
+    "textLayer": "Texto",
+    "methods": {
+      "dtf": "Impressão DTF",
+      "embroidery": "Bordado",
+      "screen": "Serigrafia",
+      "sublimation": "Sublimação",
+      "patch": "Emblema"
+    },
+    "discount": "desconto {pct}%",
+    "subtotal": "Subtotal",
+    "discountTotal": "Desconto",
+    "total": "Total",
+    "vat": "Sem IVA",
+    "notesTitle": "Notas",
+    "notes": {
+      "prices": "Este orçamento é indicativo. Um gestor confirma o preço final depois de verificar o design.",
+      "production": "Produção: 7–14 dias úteis após aprovação do design e pagamento.",
+      "contact": "Dúvidas sobre o orçamento: info@udocraft.com"
+    },
+    "page": "Página {n} de {total}",
+    "fileName": "orcamento"
   }
 }

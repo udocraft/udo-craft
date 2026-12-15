@@ -1435,5 +1435,41 @@
     "empty": "Tabellen är tom",
     "schemeAlt": "{name}: storleksschema",
     "note": "Alla mått är i centimeter. Om du är mellan två storlekar, välj den större."
+  },
+  "invoice": {
+    "title": "Prisberäkning",
+    "reference": "Nr",
+    "date": "Datum:",
+    "customer": "Kund",
+    "seller": "Leverantör",
+    "sellerName": "FOP Udovyk Maryna Hryhorivna",
+    "sellerAddress": "Dzherelna 69, 79000 Lviv, Ukraina",
+    "colItem": "Artikel",
+    "colQty": "Antal",
+    "colUnit": "Styckpris",
+    "colTotal": "Belopp",
+    "size": "Storlek",
+    "color": "Färg",
+    "textLayer": "Text",
+    "methods": {
+      "dtf": "DTF-tryck",
+      "embroidery": "Brodyr",
+      "screen": "Screentryck",
+      "sublimation": "Sublimering",
+      "patch": "Tygmärke"
+    },
+    "discount": "{pct} % rabatt",
+    "subtotal": "Delsumma",
+    "discountTotal": "Rabatt",
+    "total": "Totalt",
+    "vat": "Moms ingår inte",
+    "notesTitle": "Anmärkningar",
+    "notes": {
+      "prices": "Beräkningen är ungefärlig. En handläggare bekräftar slutpriset efter att ha granskat din design.",
+      "production": "Tillverkning: 7–14 arbetsdagar efter godkänd design och betalning.",
+      "contact": "Frågor om beräkningen: info@udocraft.com"
+    },
+    "page": "Sida {n} av {total}",
+    "fileName": "prisberakning"
   }
 }

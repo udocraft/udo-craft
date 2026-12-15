@@ -1435,5 +1435,41 @@
     "empty": "La tabella è vuota",
     "schemeAlt": "{name}: schema delle taglie",
     "note": "Tutte le misure sono in centimetri. Se sei tra due taglie, scegli la più grande."
+  },
+  "invoice": {
+    "title": "Preventivo",
+    "reference": "N.",
+    "date": "Data:",
+    "customer": "Cliente",
+    "seller": "Fornitore",
+    "sellerName": "FOP Udovyk Maryna Hryhorivna",
+    "sellerAddress": "Via Dzherelna 69, 79000 Leopoli, Ucraina",
+    "colItem": "Articolo",
+    "colQty": "Q.tà",
+    "colUnit": "Prezzo unitario",
+    "colTotal": "Importo",
+    "size": "Taglia",
+    "color": "Colore",
+    "textLayer": "Testo",
+    "methods": {
+      "dtf": "Stampa DTF",
+      "embroidery": "Ricamo",
+      "screen": "Serigrafia",
+      "sublimation": "Sublimazione",
+      "patch": "Toppa"
+    },
+    "discount": "sconto {pct}%",
+    "subtotal": "Subtotale",
+    "discountTotal": "Sconto",
+    "total": "Totale",
+    "vat": "IVA non applicabile",
+    "notesTitle": "Note",
+    "notes": {
+      "prices": "Il preventivo è indicativo. Un responsabile conferma il prezzo finale dopo aver verificato il design.",
+      "production": "Produzione: 7–14 giorni lavorativi dopo l'approvazione del design e il pagamento.",
+      "contact": "Domande sul preventivo: info@udocraft.com"
+    },
+    "page": "Pagina {n} di {total}",
+    "fileName": "preventivo"
   }
 }

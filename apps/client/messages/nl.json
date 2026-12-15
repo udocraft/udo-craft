@@ -1435,5 +1435,41 @@
     "empty": "De tabel is leeg",
     "schemeAlt": "{name}: maatschema",
     "note": "Alle maten zijn in centimeters. Zit je tussen twee maten, kies dan de grotere."
+  },
+  "invoice": {
+    "title": "Prijsopgave",
+    "reference": "Nr.",
+    "date": "Datum:",
+    "customer": "Klant",
+    "seller": "Leverancier",
+    "sellerName": "FOP Udovyk Maryna Hryhorivna",
+    "sellerAddress": "Dzherelnastraat 69, 79000 Lviv, Oekraïne",
+    "colItem": "Artikel",
+    "colQty": "Aantal",
+    "colUnit": "Stukprijs",
+    "colTotal": "Bedrag",
+    "size": "Maat",
+    "color": "Kleur",
+    "textLayer": "Tekst",
+    "methods": {
+      "dtf": "DTF-print",
+      "embroidery": "Borduursel",
+      "screen": "Zeefdruk",
+      "sublimation": "Sublimatie",
+      "patch": "Patch"
+    },
+    "discount": "{pct}% korting",
+    "subtotal": "Subtotaal",
+    "discountTotal": "Korting",
+    "total": "Totaal",
+    "vat": "Btw niet van toepassing",
+    "notesTitle": "Opmerkingen",
+    "notes": {
+      "prices": "Dit is een indicatie. Een medewerker bevestigt de eindprijs nadat je ontwerp is gecontroleerd.",
+      "production": "Productie: 7–14 werkdagen na goedkeuring van het ontwerp en betaling.",
+      "contact": "Vragen over deze prijsopgave: info@udocraft.com"
+    },
+    "page": "Pagina {n} van {total}",
+    "fileName": "prijsopgave"
   }
 }

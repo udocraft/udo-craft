@@ -9,7 +9,8 @@ import { FileDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { sound } from "@/lib/sound";
 import type { PrintLayer } from "@udo-craft/shared";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useInvoiceLabels } from "@/lib/use-invoice-labels";
 import { Link } from "@/i18n/navigation";
 import { ContactForm, checkoutErrors, type CheckoutField } from "./ContactForm";
 
@@ -70,6 +71,8 @@ export interface CartSummaryProps {
 // ── Component ─────────────────────────────────────────────────────────────
 
 export function CartSummary({ cart, contact, setContact, setStep, onEditCartItem, onSubmitSuccess, extraFiles, setExtraFiles }: CartSummaryProps) {
+  const locale = useLocale();
+  const invoiceLabels = useInvoiceLabels();
   const t = useTranslations("checkout");
   const tErr = useTranslations("checkoutErrors");
   const tCart = useTranslations("cart");
@@ -181,20 +184,22 @@ export function CartSummary({ cart, contact, setContact, setStep, onEditCartItem
   const handleDownloadInvoice = async () => {
     setGeneratingPdf(true);
     try {
+      // Same prices as the cart: discounted unit price and per-piece print cost.
       await generateInvoicePDF({
         items: cart.map((item) => ({
           productName: item.productName,
           productImage: item.productImage,
           size: item.size, color: item.color, quantity: item.quantity,
-          unitPriceCents: item.productPrice,
+          unitPriceCents: item.unitPriceCents,
+          basePriceCents: item.productPrice,
           printCostCents: item.printCostCents,
-          printUrl: item.mockupDataUrl,
           layers: item.layers?.map((l) => ({
-            type: l.type, sizeLabel: l.sizeLabel, sizeMinCm: l.sizeMinCm,
-            sizeMaxCm: l.sizeMaxCm, priceCents: l.priceCents, kind: l.kind, textContent: l.textContent,
+            type: l.type, sizeLabel: l.sizeLabel, sizeMinCm: l.sizeMinCm, sizeMaxCm: l.sizeMaxCm, kind: l.kind,
           })),
         })),
         contact: { name: contact.name, email: contact.email, phone: contact.phone, company: contact.company || undefined },
+        locale,
+        labels: invoiceLabels,
         createdAt: new Date(),
       });
     } catch { toast.error(t("submitError")); }

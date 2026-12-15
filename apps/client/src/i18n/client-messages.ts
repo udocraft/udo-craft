@@ -21,6 +21,8 @@ export const BASE_CLIENT_NAMESPACES = [
   "auth",
   // Size chart dialog (product page).
   "sizeChart",
+  // Price estimate PDF (order step and cabinet), via lib/use-invoice-labels.
+  "invoice",
 ] as const;
 
 /** Extra namespaces a route subtree adds on top of the base set. */

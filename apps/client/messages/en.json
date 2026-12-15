@@ -1435,5 +1435,41 @@
     "empty": "The chart is empty",
     "schemeAlt": "{name}: size diagram",
     "note": "All measurements are in centimetres. If you're between two sizes, pick the larger one."
+  },
+  "invoice": {
+    "title": "Price estimate",
+    "reference": "No.",
+    "date": "Date:",
+    "customer": "Customer",
+    "seller": "Supplier",
+    "sellerName": "FOP Udovyk Maryna Hryhorivna",
+    "sellerAddress": "Dzherelna St 69, Lviv 79000, Ukraine",
+    "colItem": "Item",
+    "colQty": "Qty",
+    "colUnit": "Unit price",
+    "colTotal": "Amount",
+    "size": "Size",
+    "color": "Colour",
+    "textLayer": "Text",
+    "methods": {
+      "dtf": "DTF print",
+      "embroidery": "Embroidery",
+      "screen": "Screen print",
+      "sublimation": "Sublimation",
+      "patch": "Patch"
+    },
+    "discount": "{pct}% off",
+    "subtotal": "Subtotal",
+    "discountTotal": "Discount",
+    "total": "Total",
+    "vat": "VAT not applicable",
+    "notesTitle": "Notes",
+    "notes": {
+      "prices": "This is an estimate. A manager confirms the final price after checking your design.",
+      "production": "Production: 7–14 working days after design approval and payment.",
+      "contact": "Questions about this estimate: info@udocraft.com"
+    },
+    "page": "Page {n} of {total}",
+    "fileName": "estimate"
   }
 }

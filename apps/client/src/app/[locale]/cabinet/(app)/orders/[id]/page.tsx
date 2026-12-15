@@ -2,12 +2,13 @@
 
 import { use, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { Building2, Calendar, Check, Clock, Download, ExternalLink, FileText, FolderOpen, Loader2, Mail, Package, Phone } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { FileViewer, isImage } from "@/components/file-viewer";
 import { generateInvoicePDF } from "@/lib/generate-invoice";
+import { useInvoiceLabels } from "@/lib/use-invoice-labels";
 import { aggregateOrderFiles } from "@/lib/aggregateOrderFiles";
 import { CabinetPage } from "../../_components/CabinetPage";
 import { OrderChat } from "../../_components/OrderChat";
@@ -31,6 +32,8 @@ function Row({ icon: Icon, value, label }: { icon: React.ElementType; value: Rea
 export default function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const t = useTranslations("cabinet");
+  const locale = useLocale();
+  const invoiceLabels = useInvoiceLabels();
   const statusConfig = useStatusConfig();
   const searchParams = useSearchParams();
   const { leads, loading, user, unreadByLead } = useCabinet();
@@ -75,16 +78,25 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
     try {
       const totalQty = lead.order_items?.reduce((s, i) => s + i.quantity, 0) || 1;
       await generateInvoicePDF({
-        items: (lead.order_items || []).map((item) => ({
-          productName: t("productFallback", { color: item.color }),
-          size: item.size,
-          color: item.color,
-          quantity: item.quantity,
-          // Stored unit price when present; legacy items fall back to an even split.
-          unitPriceCents: item.unit_price_cents != null ? item.unit_price_cents : Math.round(lead.total_amount_cents / Math.max(1, totalQty)),
-          printUrl: item.custom_print_url,
-        })),
+        items: (lead.order_items || []).map((item) => {
+          const meta = item.technical_metadata ?? {};
+          const hasStoredPrice = item.unit_price_cents != null;
+          return {
+            productName: meta.product_name || t("productFallback", { color: item.color }),
+            productImage: meta.product_image_url || item.mockup_url || undefined,
+            size: item.size,
+            color: item.color,
+            quantity: item.quantity,
+            // Stored, already-discounted unit price; legacy orders fall back to an even split of the total.
+            unitPriceCents: hasStoredPrice ? item.unit_price_cents! : Math.round(lead.total_amount_cents / Math.max(1, totalQty)),
+            printCostCents: hasStoredPrice ? item.print_cost_cents ?? 0 : 0,
+            layers: meta.layers?.map((l) => ({ type: l.type, sizeLabel: l.sizeLabel, sizeMinCm: l.sizeMinCm, sizeMaxCm: l.sizeMaxCm })),
+          };
+        }),
         contact: { name: cd.name, email: cd.email, phone: cd.phone || "", company: cd.company },
+        locale,
+        labels: invoiceLabels,
+        reference: `UDC-${lead.id.slice(0, 8).toUpperCase()}`,
         createdAt: new Date(lead.created_at),
       });
     } finally {

@@ -1435,5 +1435,41 @@
     "empty": "Le tableau est vide",
     "schemeAlt": "{name} : schéma des tailles",
     "note": "Toutes les mesures sont en centimètres. Entre deux tailles, prenez la plus grande."
+  },
+  "invoice": {
+    "title": "Devis estimatif",
+    "reference": "N°",
+    "date": "Date :",
+    "customer": "Client",
+    "seller": "Prestataire",
+    "sellerName": "FOP Udovyk Maryna Hryhorivna",
+    "sellerAddress": "69 rue Dzherelna, 79000 Lviv, Ukraine",
+    "colItem": "Article",
+    "colQty": "Qté",
+    "colUnit": "Prix unitaire",
+    "colTotal": "Montant",
+    "size": "Taille",
+    "color": "Couleur",
+    "textLayer": "Texte",
+    "methods": {
+      "dtf": "Impression DTF",
+      "embroidery": "Broderie",
+      "screen": "Sérigraphie",
+      "sublimation": "Sublimation",
+      "patch": "Écusson"
+    },
+    "discount": "remise {pct} %",
+    "subtotal": "Sous-total",
+    "discountTotal": "Remise",
+    "total": "Total",
+    "vat": "TVA non applicable",
+    "notesTitle": "Remarques",
+    "notes": {
+      "prices": "Ce devis est indicatif. Un conseiller confirme le prix final après vérification de votre design.",
+      "production": "Fabrication : 7 à 14 jours ouvrés après validation du design et paiement.",
+      "contact": "Questions sur ce devis : info@udocraft.com"
+    },
+    "page": "Page {n} sur {total}",
+    "fileName": "devis"
   }
 }

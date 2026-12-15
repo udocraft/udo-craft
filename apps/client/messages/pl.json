@@ -1435,5 +1435,41 @@
     "empty": "Tabela jest pusta",
     "schemeAlt": "{name}: schemat rozmiarów",
     "note": "Wszystkie wymiary w centymetrach. Jeśli jesteś pomiędzy rozmiarami, wybierz większy."
+  },
+  "invoice": {
+    "title": "Wycena",
+    "reference": "Nr",
+    "date": "Data:",
+    "customer": "Klient",
+    "seller": "Wykonawca",
+    "sellerName": "FOP Udovyk Maryna Hryhorivna",
+    "sellerAddress": "ul. Dżerelna 69, 79000 Lwów, Ukraina",
+    "colItem": "Pozycja",
+    "colQty": "Ilość",
+    "colUnit": "Cena jedn.",
+    "colTotal": "Kwota",
+    "size": "Rozmiar",
+    "color": "Kolor",
+    "textLayer": "Tekst",
+    "methods": {
+      "dtf": "Druk DTF",
+      "embroidery": "Haft",
+      "screen": "Sitodruk",
+      "sublimation": "Sublimacja",
+      "patch": "Naszywka"
+    },
+    "discount": "rabat {pct}%",
+    "subtotal": "Suma przed rabatem",
+    "discountTotal": "Rabat",
+    "total": "Razem",
+    "vat": "Bez VAT",
+    "notesTitle": "Uwagi",
+    "notes": {
+      "prices": "Wycena jest orientacyjna. Ostateczną cenę potwierdza menedżer po sprawdzeniu projektu.",
+      "production": "Realizacja: 7–14 dni roboczych od akceptacji projektu i płatności.",
+      "contact": "Pytania o wycenę: info@udocraft.com"
+    },
+    "page": "Strona {n} z {total}",
+    "fileName": "wycena"
   }
 }

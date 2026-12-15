@@ -17,7 +17,14 @@ export interface OrderItem {
   quantity: number;
   custom_print_url?: string;
   mockup_url?: string;
-  technical_metadata?: { offset_top_mm?: number; print_size_mm?: [number, number] };
+  technical_metadata?: {
+    offset_top_mm?: number;
+    print_size_mm?: [number, number];
+    /** Written by the order form (CartSummary). */
+    product_name?: string;
+    product_image_url?: string;
+    layers?: { type: string; sizeLabel?: string; sizeMinCm?: number; sizeMaxCm?: number }[];
+  };
   unit_price_cents?: number | null;
   print_cost_cents?: number | null;
 }

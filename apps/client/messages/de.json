@@ -1435,5 +1435,41 @@
     "empty": "Die Tabelle ist leer",
     "schemeAlt": "{name}: Größenschema",
     "note": "Alle Maße in Zentimetern. Liegst du zwischen zwei Größen, wähle die größere."
+  },
+  "invoice": {
+    "title": "Kostenvoranschlag",
+    "reference": "Nr.",
+    "date": "Datum:",
+    "customer": "Kunde",
+    "seller": "Anbieter",
+    "sellerName": "FOP Udovyk Maryna Hryhorivna",
+    "sellerAddress": "Dzherelna-Str. 69, 79000 Lwiw, Ukraine",
+    "colItem": "Artikel",
+    "colQty": "Menge",
+    "colUnit": "Stückpreis",
+    "colTotal": "Betrag",
+    "size": "Größe",
+    "color": "Farbe",
+    "textLayer": "Text",
+    "methods": {
+      "dtf": "DTF-Druck",
+      "embroidery": "Stickerei",
+      "screen": "Siebdruck",
+      "sublimation": "Sublimation",
+      "patch": "Aufnäher"
+    },
+    "discount": "{pct} % Rabatt",
+    "subtotal": "Zwischensumme",
+    "discountTotal": "Rabatt",
+    "total": "Gesamt",
+    "vat": "Ohne MwSt.",
+    "notesTitle": "Hinweise",
+    "notes": {
+      "prices": "Dies ist ein Richtwert. Den Endpreis bestätigt ein Manager nach Prüfung deines Designs.",
+      "production": "Fertigung: 7–14 Werktage nach Freigabe des Designs und Zahlung.",
+      "contact": "Fragen zum Angebot: info@udocraft.com"
+    },
+    "page": "Seite {n} von {total}",
+    "fileName": "kostenvoranschlag"
   }
 }

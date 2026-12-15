@@ -1435,5 +1435,41 @@
     "empty": "La tabla está vacía",
     "schemeAlt": "{name}: esquema de tallas",
     "note": "Todas las medidas están en centímetros. Si estás entre dos tallas, elige la mayor."
+  },
+  "invoice": {
+    "title": "Presupuesto",
+    "reference": "N.º",
+    "date": "Fecha:",
+    "customer": "Cliente",
+    "seller": "Proveedor",
+    "sellerName": "FOP Udovyk Maryna Hryhorivna",
+    "sellerAddress": "C/ Dzherelna 69, 79000 Leópolis, Ucrania",
+    "colItem": "Artículo",
+    "colQty": "Cant.",
+    "colUnit": "Precio unidad",
+    "colTotal": "Importe",
+    "size": "Talla",
+    "color": "Color",
+    "textLayer": "Texto",
+    "methods": {
+      "dtf": "Impresión DTF",
+      "embroidery": "Bordado",
+      "screen": "Serigrafía",
+      "sublimation": "Sublimación",
+      "patch": "Parche"
+    },
+    "discount": "{pct} % de descuento",
+    "subtotal": "Subtotal",
+    "discountTotal": "Descuento",
+    "total": "Total",
+    "vat": "Sin IVA",
+    "notesTitle": "Notas",
+    "notes": {
+      "prices": "Es un presupuesto orientativo. Un gestor confirma el precio final tras revisar tu diseño.",
+      "production": "Producción: 7–14 días laborables tras aprobar el diseño y el pago.",
+      "contact": "Dudas sobre el presupuesto: info@udocraft.com"
+    },
+    "page": "Página {n} de {total}",
+    "fileName": "presupuesto"
   }
 }

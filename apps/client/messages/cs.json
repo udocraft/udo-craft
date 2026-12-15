@@ -1435,5 +1435,41 @@
     "empty": "Tabulka je prázdná",
     "schemeAlt": "{name}: schéma velikostí",
     "note": "Všechny rozměry jsou v centimetrech. Pokud jste mezi dvěma velikostmi, zvolte větší."
+  },
+  "invoice": {
+    "title": "Cenová kalkulace",
+    "reference": "Č.",
+    "date": "Datum:",
+    "customer": "Zákazník",
+    "seller": "Dodavatel",
+    "sellerName": "FOP Udovyk Maryna Hryhorivna",
+    "sellerAddress": "Dzherelna 69, 79000 Lvov, Ukrajina",
+    "colItem": "Položka",
+    "colQty": "Ks",
+    "colUnit": "Cena za ks",
+    "colTotal": "Částka",
+    "size": "Velikost",
+    "color": "Barva",
+    "textLayer": "Text",
+    "methods": {
+      "dtf": "DTF tisk",
+      "embroidery": "Výšivka",
+      "screen": "Sítotisk",
+      "sublimation": "Sublimace",
+      "patch": "Nášivka"
+    },
+    "discount": "sleva {pct} %",
+    "subtotal": "Mezisoučet",
+    "discountTotal": "Sleva",
+    "total": "Celkem",
+    "vat": "Bez DPH",
+    "notesTitle": "Poznámky",
+    "notes": {
+      "prices": "Kalkulace je orientační. Konečnou cenu potvrdí manažer po kontrole návrhu.",
+      "production": "Výroba: 7–14 pracovních dní po schválení návrhu a platbě.",
+      "contact": "Dotazy ke kalkulaci: info@udocraft.com"
+    },
+    "page": "Strana {n} z {total}",
+    "fileName": "kalkulace"
   }
 }
