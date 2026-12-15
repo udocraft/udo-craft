@@ -16,6 +16,7 @@ import { MobileCartBar } from "./_components/MobileCartBar";
 import { DesktopCartPanel } from "./_components/DesktopCartPanel";
 import { ProductGrid } from "./_components/ProductGrid";
 import { StepHeader } from "./_components/StepHeader";
+import { EMBED_SOURCE, postToParent, type EmbedDesign } from "../embed/_lib/embed-bridge";
 // Simple inline loader to avoid hydration issues
 function SimpleLoader() {
   return (
@@ -50,6 +51,8 @@ export interface OrderPageInnerProps {
   categories: { id: string; name: string }[];
   loading: boolean;
   loadError?: string | null;
+  isEmbed?: boolean;
+  embedParentOrigin?: string;
 }
 
 export function OrderPageInner({
@@ -61,6 +64,8 @@ export function OrderPageInner({
   categories,
   loading,
   loadError,
+  isEmbed = false,
+  embedParentOrigin,
 }: OrderPageInnerProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -262,6 +267,47 @@ export function OrderPageInner({
   }, [loading, products]);
 
   const handleAddItem = useCallback((item: CartItem) => {
+    if (isEmbed && embedParentOrigin) {
+      // In embed mode, send the design to the parent window instead of adding to local cart
+      const printZone = item.printZone;
+      const design: EmbedDesign = {
+        v: 1,
+        productId: item.productId,
+        productSlug: products.find((p) => p.id === item.productId)?.slug ?? "",
+        productName: item.productName,
+        size: item.size,
+        color: item.color,
+        quantity: item.quantity,
+        itemNote: item.itemNote,
+        unitCents: item.unitPriceCents,
+        printCents: item.printCostCents,
+        totalCents: (item.unitPriceCents + item.printCostCents) * item.quantity,
+        printSides: (item.layers ?? []).map((layer) => ({
+          side: printZone?.side ?? "front",
+          kind: layer.type ?? "print",
+          sizeLabel: (printZone as any)?.label ?? printZone?.side,
+          priceCents: item.printCostCents,
+          url: layer.uploadedUrl ?? layer.url,
+        })),
+        mockupUrl: item.mockupUploadedUrl,
+        createdAt: new Date().toISOString(),
+      };
+      postToParent(
+        {
+          source: EMBED_SOURCE,
+          type: "add-to-cart",
+          design,
+        },
+        embedParentOrigin
+      );
+      setCustomizing(null);
+      setEditingCartIndex(null);
+      setCustomizerInitialSize(null);
+      setCustomizerInitialColor(null);
+      setCustomizerInitialFile(null);
+      return;
+    }
+
     setCart((prev) => {
       if (editingCartIndex !== null) { const next = [...prev]; next[editingCartIndex] = item; return next; }
       return [...prev, item];
@@ -272,7 +318,7 @@ export function OrderPageInner({
     setCustomizerInitialFile(null);
     setCustomizing(null);
     track("customize_complete", { product_id: item.productId, quantity: item.quantity });
-  }, [editingCartIndex]);
+  }, [editingCartIndex, isEmbed, embedParentOrigin, products]);
 
   const totalCents = cart.reduce((sum, item) => sum + (item.unitPriceCents + item.printCostCents) * item.quantity, 0);
   const stepIdx = step === "select" ? 0 : 1;
@@ -326,15 +372,17 @@ export function OrderPageInner({
 
       <div className="flex flex-col flex-1 min-h-0">
         {/* Header with step indicator */}
-        <StepHeader
-          step={step}
-          stepIdx={stepIdx}
-          cartLength={cart.length}
-          onNavigate={setStep}
-        />
+        {!isEmbed && (
+          <StepHeader
+            step={step}
+            stepIdx={stepIdx}
+            cartLength={cart.length}
+            onNavigate={setStep}
+          />
+        )}
 
         {/* Body */}
-        <main id="main" className={`flex-1 min-h-0 flex ${step === "select" ? "overflow-hidden" : ""}`}>
+        <main id="main" className={`flex-1 min-h-0 flex ${step === "select" && !isEmbed ? "overflow-hidden" : ""}`}>
           <div className={`flex-1 ${step === "select" ? "overflow-y-auto" : ""}`}>
             <div className="mx-auto px-4 py-6 space-y-6 max-w-full">
               {step === "select" && (
@@ -376,24 +424,28 @@ export function OrderPageInner({
           </div>
 
           {/* Desktop cart — collapsible on select step, hidden on contact/review */}
-          <DesktopCartPanel
-            cart={cart}
-            totalCents={totalCents}
-            onCheckout={() => setStep("contact")}
-            onEdit={(i) => { const prod = products.find((p) => p.id === cart[i]?.productId); if (!prod) return; setCustomizerInitialSize(null); setCustomizerInitialColor(null); setEditingCartIndex(i); setCustomizing(prod); }}
-            onRemove={(i) => setCart((prev) => prev.filter((_, idx) => idx !== i))}
-            collapsible={step === "select"}
-            hidden={step === "contact"}
-          />
+          {!isEmbed && (
+            <DesktopCartPanel
+              cart={cart}
+              totalCents={totalCents}
+              onCheckout={() => setStep("contact")}
+              onEdit={(i) => { const prod = products.find((p) => p.id === cart[i]?.productId); if (!prod) return; setCustomizerInitialSize(null); setCustomizerInitialColor(null); setEditingCartIndex(i); setCustomizing(prod); }}
+              onRemove={(i) => setCart((prev) => prev.filter((_, idx) => idx !== i))}
+              collapsible={step === "select"}
+              hidden={step === "contact"}
+            />
+          )}
 
-          <MobileCartBar
-            hidden={step === "contact"}
-            cart={cart}
-            totalCents={totalCents}
-            onCheckout={() => setStep("contact")}
-            onRemove={(i) => setCart((prev) => prev.filter((_, idx) => idx !== i))}
-            onEdit={(i) => { const prod = products.find((p) => p.id === cart[i]?.productId); if (!prod) return; setCustomizerInitialSize(null); setCustomizerInitialColor(null); setEditingCartIndex(i); setCustomizing(prod); }}
-          />
+          {!isEmbed && (
+            <MobileCartBar
+              hidden={step === "contact"}
+              cart={cart}
+              totalCents={totalCents}
+              onCheckout={() => setStep("contact")}
+              onRemove={(i) => setCart((prev) => prev.filter((_, idx) => idx !== i))}
+              onEdit={(i) => { const prod = products.find((p) => p.id === cart[i]?.productId); if (!prod) return; setCustomizerInitialSize(null); setCustomizerInitialColor(null); setEditingCartIndex(i); setCustomizing(prod); }}
+            />
+          )}
         </main>
       </div>
     </>
