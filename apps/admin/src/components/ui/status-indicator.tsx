@@ -8,7 +8,7 @@ const statusVariants = cva("inline-flex items-center gap-1 text-xs font-medium",
   variants: {
     status: {
       ok: "text-success",
-      warning: "text-warning",
+      warning: "text-warning-strong",
       error: "text-destructive",
       info: "text-info",
     },

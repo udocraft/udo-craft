@@ -77,20 +77,27 @@ export function MockupViewer({
   const currentKey = images[activeKey] ? activeKey : keys[0];
   const src = images[currentKey];
   return (
-    <div className="relative w-full h-full">
+    <div className="@container relative w-full h-full">
       <img src={src} alt={alt} className={className} />
-      <div className="absolute bottom-0.5 left-1/2 -translate-x-1/2 flex gap-0.5">
+      {/* The button is the tap area (24px in thumbnails, 44px from 96px wide); the pill inside is what shows. */}
+      <div className="absolute inset-x-0 bottom-0 flex flex-wrap justify-center">
         {keys.map((key) => (
           <button
             key={key}
             type="button"
             onClick={(e) => { e.stopPropagation(); setActiveKey(key); }}
             title={keyLabelFull(key)}
-            className={`text-[8px] px-1 py-0.5 rounded font-bold leading-none transition-colors ${
-              currentKey === key ? "bg-primary text-white" : "bg-black/40 text-white hover:bg-black/60"
-            }`}
+            aria-label={keyLabelFull(key)}
+            aria-pressed={currentKey === key}
+            className="group/side flex size-6 cursor-pointer items-end justify-center pb-0.5 @min-[5.5rem]:size-11 @min-[5.5rem]:pb-1.5"
           >
-            {keyLabelShort(key)}
+            <span
+              className={`rounded px-1 py-0.5 text-[8px] font-bold leading-none transition-colors @min-[5.5rem]:px-2 @min-[5.5rem]:py-1 @min-[5.5rem]:text-[10px] ${
+                currentKey === key ? "bg-primary text-white" : "bg-black/60 text-white group-hover/side:bg-black/75"
+              }`}
+            >
+              {keyLabelShort(key)}
+            </span>
           </button>
         ))}
       </div>

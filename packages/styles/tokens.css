@@ -57,7 +57,8 @@
   --color-surface-muted: var(--color-muted);
   --color-accent: oklch(0.94 0.03 270);
   --color-accent-foreground: oklch(0.2 0.018 260);
-  --color-destructive: oklch(0.55 0.22 27);
+  /* Dark enough for red text on its own 10% and 15% tints (4.5:1). */
+  --color-destructive: oklch(0.5 0.205 27);
   --color-border: oklch(0.89 0.012 255);
   /* Control borders must reach 3:1 on the page background (WCAG 1.4.11). */
   --color-input: oklch(0.62 0.012 255);
@@ -79,6 +80,7 @@
   --color-success-foreground: oklch(1 0 0);
   --color-warning: oklch(0.8 0.16 80);
   --color-warning-foreground: oklch(0.22 0.05 70);
+  --color-warning-strong: oklch(0.52 0.115 70); /* amber as text; --color-warning is a fill */
   --color-info: oklch(0.5 0.15 245);
   --color-info-foreground: oklch(1 0 0);
 
@@ -171,6 +173,8 @@
   --color-border: oklch(0.3 0.03 270);
   --color-input: oklch(0.5 0.03 270);
   --color-brand: oklch(0.78 0.12 270);
+  --color-destructive: oklch(0.55 0.22 27);
+  --color-warning-strong: var(--color-warning);
   /* Focus ring must reach 3:1 on ink; the light-theme primary does not. */
   --color-ring: oklch(0.78 0.12 270);
   background-color: var(--color-background);

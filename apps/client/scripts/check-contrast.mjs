@@ -100,13 +100,16 @@ const PAIRS = [
   ["info-foreground", "info", TEXT, "info badge"],
   ["warning-foreground", "warning", TEXT, "warning badge"],
   ["primary-foreground", "destructive", TEXT, "destructive button (white text)"],
+  ["destructive", "background", TEXT, "error text"],
+  ["warning-strong", "background", TEXT, "warning text"],
+  ["warning-strong", "muted", TEXT, "warning text on muted"],
   ["ring", "background", UI, "focus ring (1.4.11)"],
   ["input", "background", UI, "input border (1.4.11)"],
 ];
 
 /** Pairs that do not apply in a scope (token not remapped and not used there). */
 // Inside .inverse, brand-coloured text uses --color-brand (lightened), not --color-primary.
-const SKIP = { inverse: new Set(["primary-foreground|primary-hover", "primary-foreground|destructive", "success-foreground|success", "info-foreground|info", "warning-foreground|warning", "primary|background"]) };
+const SKIP = { inverse: new Set(["primary-foreground|primary-hover", "primary-foreground|destructive", "destructive|background", "success-foreground|success", "info-foreground|info", "warning-foreground|warning", "primary|background"]) };
 
 let failures = 0;
 let warnings = 0;

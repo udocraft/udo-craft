@@ -326,7 +326,7 @@ export function SystemTab() {
         <AccordionItem value="danger-zone" className="border rounded-2xl bg-card overflow-hidden border-destructive/20">
           <AccordionTrigger className="px-6 py-4 hover:no-underline hover:bg-destructive/5 group">
             <div className="flex items-center gap-3 text-destructive">
-              <div className="size-8 rounded-full bg-destructive/10 flex items-center justify-center group-hover:bg-destructive/20 transition-colors">
+              <div className="size-8 rounded-full bg-destructive/10 flex items-center justify-center group-hover:bg-destructive/15 transition-colors">
                 <AlertTriangle className="size-4" />
               </div>
               <span className="font-semibold">Небезпечна зона</span>
