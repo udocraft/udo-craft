@@ -2,7 +2,7 @@ import {
   Clock3, Droplets, Feather, Layers, Leaf, Package, Palette, Printer, RefreshCcw, ShieldCheck, Shirt, Sparkles, Thermometer, Truck, Wind,
   ArrowRight, type LucideIcon,
 } from "lucide-react";
-import { Container } from "@udo-craft/ui";
+import { Container } from "@udo/ui";
 import { Link } from "@/i18n/navigation";
 
 export interface FeatureItem {

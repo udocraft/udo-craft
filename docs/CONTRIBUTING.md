@@ -1,6 +1,6 @@
 # Contributing Guide
 
-Welcome to U:DO Craft! This guide explains our development workflow and standards.
+Welcome to U:DO! This guide explains our development workflow and standards.
 
 ## 🌿 Branching Strategy
 

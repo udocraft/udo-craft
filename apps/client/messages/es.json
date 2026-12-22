@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "U:DO CRAFT — ropa con tu diseño",
+    "title": "U:DO — ropa con tu diseño",
     "description": "Crea online una camiseta, sudadera o manga larga con tu propio estampado. Fabricación en 7–14 días, envío a toda Ucrania.",
-    "productTitle": "{name} | Personalización y confección | U:DO CRAFT",
+    "productTitle": "{name} | Personalización y confección | U:DO",
     "productDescription": "Pide la prenda corporativa {name} con impresión o bordado personalizado desde {min} unidades.",
-    "productNotFound": "Producto no encontrado | U:DO CRAFT",
-    "popupTitle": "Popup de merch para tu evento | U:DO CRAFT",
+    "productNotFound": "Producto no encontrado | U:DO",
+    "popupTitle": "Popup de merch para tu evento | U:DO",
     "popupDescription": "Un popup de merch móvil: los invitados personalizan la ropa y se la llevan al momento. Para eventos corporativos, conferencias y festivales.",
-    "bizTitle": "U:DO CRAFT para empresas — merch corporativo",
+    "bizTitle": "U:DO para empresas — merch corporativo",
     "bizDescription": "B2B merch platform. We create clothing that becomes part of your corporate DNA."
   },
   "nav": {
@@ -28,7 +28,7 @@
     "signIn": "Iniciar sesión",
     "cartItems": "Carrito — {count} artículos",
     "mainNav": "Navegación principal",
-    "logoLink": "U:DO CRAFT — volver al inicio",
+    "logoLink": "U:DO — volver al inicio",
     "skipToContent": "Saltar al contenido principal",
     "designMerch": "Diseña tu merch",
     "getQuote": "Pedir presupuesto",
@@ -381,7 +381,7 @@
     },
     "columns": {
       "typical": "Typical supplier",
-      "udo": "U:DO Craft",
+      "udo": "U:DO",
       "printer": "Print shop"
     }
   },
@@ -431,12 +431,12 @@
   },
   "footer": {
     "tagline": "Ropa con tu diseño, desde una sola prenda hasta grandes pedidos.",
-    "copyright": "U:DO CRAFT. Todos los derechos reservados.",
+    "copyright": "U:DO. Todos los derechos reservados.",
     "readyToStart": "¿Listo para empezar?",
     "readyDesc": "Desde una prenda · 7–14 días · Envío a toda Ucrania",
     "startProject": "Iniciar proyecto",
     "ariaLabel": "Pie de página",
-    "homeLink": "U:DO CRAFT — volver al inicio",
+    "homeLink": "U:DO — volver al inicio",
     "columns": {
       "products": {
         "title": "Productos",
@@ -884,7 +884,7 @@
       "contacts": "Contacto"
     },
     "book": "Reservar",
-    "footerCopyright": "U:DO CRAFT. Todos los derechos reservados.",
+    "footerCopyright": "U:DO. Todos los derechos reservados.",
     "menuOpen": "Abrir menú",
     "menuClose": "Cerrar menú",
     "homeLink": "Inicio"

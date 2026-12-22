@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Section, SectionHeader } from "@udo-craft/ui";
+import { Section, SectionHeader } from "@udo/ui";
 import { createServiceClient } from "@/lib/supabase/service";
 import { PrintsCatalogGrid, type CatalogPrint } from "./PrintsCatalogGrid";
 

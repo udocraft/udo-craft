@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
-import { leadStatusLabel, type ErpMaterial, type ErpSupplier, type ErpWarehouse, type ProductVariantSku } from "@udo-craft/shared";
+import { leadStatusLabel, type ErpMaterial, type ErpSupplier, type ErpWarehouse, type ProductVariantSku } from "@udo/shared";
 
 export type Product = { id: string; name: string; slug: string };
 export type LeadOption = {

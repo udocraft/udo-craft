@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import React, { useState } from "react";
 import { Search, Type } from "lucide-react";
-import { TEXT_COMPOSITIONS, type TextComposition, type PrintLayer } from "@udo-craft/shared";
+import { TEXT_COMPOSITIONS, type TextComposition, type PrintLayer } from "@udo/shared";
 
 // ── Types ─────────────────────────────────────────────────────────────────
 

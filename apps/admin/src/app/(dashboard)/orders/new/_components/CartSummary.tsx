@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { MockupViewer } from "@/components/mockup-viewer";
 import { ChevronLeft, ShoppingCart, Trash2 } from "lucide-react";
 import type { PrintLayer } from "@/components/print-types";
-import type { ProductColorVariant, Material, Product } from "@udo-craft/shared";
+import type { ProductColorVariant, Material, Product } from "@udo/shared";
 import { Badge } from "@/components/ui/badge";
 
 // ── Types ─────────────────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
-import { buttonVariants } from "@udo-craft/ui/components/ui/button-variants";
+import { buttonVariants } from "@udo/ui/components/ui/button-variants";
 import { Link } from "@/i18n/navigation";
 import { StatementFill } from "./StatementFill";
 import { coverImages, type HomeCtx } from "./context";

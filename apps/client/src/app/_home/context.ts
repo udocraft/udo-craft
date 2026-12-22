@@ -1,5 +1,5 @@
-import { getAllImages, resolveProductImages } from "@udo-craft/shared/product-images";
-import type { Material, Product, ProductColorVariant } from "@udo-craft/shared";
+import { getAllImages, resolveProductImages } from "@udo/shared/product-images";
+import type { Material, Product, ProductColorVariant } from "@udo/shared";
 
 export interface HomeCategory {
   id: string;

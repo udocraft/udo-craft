@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "U:DO CRAFT — oblečení s vaším designem",
+    "title": "U:DO — oblečení s vaším designem",
     "description": "Vytvořte si online tričko, mikinu nebo longsleeve s vlastním potiskem. Výroba za 7–14 dní, doručení po celé Ukrajině.",
-    "productTitle": "{name} | Potisk, výšivka a šití | U:DO CRAFT",
+    "productTitle": "{name} | Potisk, výšivka a šití | U:DO",
     "productDescription": "Objednejte firemní oblečení {name} s vlastním potiskem nebo výšivkou od {min} kusů.",
-    "productNotFound": "Produkt nebyl nalezen | U:DO CRAFT",
-    "popupTitle": "Merch popup na vaši akci | U:DO CRAFT",
+    "productNotFound": "Produkt nebyl nalezen | U:DO",
+    "popupTitle": "Merch popup na vaši akci | U:DO",
     "popupDescription": "Mobilní merch popup: hosté si oblečení přizpůsobí a odnesou si ho hned. Pro firemní akce, konference a festivaly.",
-    "bizTitle": "U:DO CRAFT pro firmy — firemní merch",
+    "bizTitle": "U:DO pro firmy — firemní merch",
     "bizDescription": "B2B merch platform. We create clothing that becomes part of your corporate DNA."
   },
   "nav": {
@@ -28,7 +28,7 @@
     "signIn": "Přihlásit se",
     "cartItems": "Košík — {count} položek",
     "mainNav": "Hlavní navigace",
-    "logoLink": "U:DO CRAFT — zpět na úvod",
+    "logoLink": "U:DO — zpět na úvod",
     "skipToContent": "Přeskočit na hlavní obsah",
     "designMerch": "Navrhněte svůj merch",
     "getQuote": "Získat nabídku",
@@ -381,7 +381,7 @@
     },
     "columns": {
       "typical": "Typical supplier",
-      "udo": "U:DO Craft",
+      "udo": "U:DO",
       "printer": "Print shop"
     }
   },
@@ -431,12 +431,12 @@
   },
   "footer": {
     "tagline": "Oblečení s vaším designem — od jednoho kusu po velkou objednávku.",
-    "copyright": "U:DO CRAFT. Všechna práva vyhrazena.",
+    "copyright": "U:DO. Všechna práva vyhrazena.",
     "readyToStart": "Připraven začít?",
     "readyDesc": "Od jednoho kusu · 7–14 dní · Doručení po celé Ukrajině",
     "startProject": "Spustit projekt",
     "ariaLabel": "Zápatí",
-    "homeLink": "U:DO CRAFT — zpět na úvod",
+    "homeLink": "U:DO — zpět na úvod",
     "columns": {
       "products": {
         "title": "Produkty",
@@ -884,7 +884,7 @@
       "contacts": "Kontakt"
     },
     "book": "Rezervovat",
-    "footerCopyright": "U:DO CRAFT. Všechna práva vyhrazena.",
+    "footerCopyright": "U:DO. Všechna práva vyhrazena.",
     "menuOpen": "Otevřít menu",
     "menuClose": "Zavřít menu",
     "homeLink": "Úvod"

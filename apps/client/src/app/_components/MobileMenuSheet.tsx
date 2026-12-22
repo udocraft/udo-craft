@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Globe, Mail, MapPin, Phone, X, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { buttonVariants } from "@udo-craft/ui/components/ui/button-variants";
+import { buttonVariants } from "@udo/ui/components/ui/button-variants";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { socialLinks } from "@/components/social-links";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";

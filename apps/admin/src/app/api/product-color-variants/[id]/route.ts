@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { ProductColorVariantSchema } from "@udo-craft/shared";
+import { ProductColorVariantSchema } from "@udo/shared";
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   const supabase = await createClient();

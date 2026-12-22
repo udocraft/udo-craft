@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { TopicPicker } from "./TopicPicker";
 import { Loader2, Upload, X, ChevronDown, Check } from "lucide-react";
 import { sound } from "@/lib/sound";
-import { Button } from "@udo-craft/ui";
+import { Button } from "@udo/ui";
 
 const TOPICS = [
   { value: "merch",      icon: "👕" },

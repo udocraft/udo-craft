@@ -23,7 +23,7 @@ export function AuthPage({ initialScreen = "login" }: { initialScreen?: "login" 
     <main id="main" className={cn("grid min-h-dvh bg-background", showcase && "lg:grid-cols-2")}>
       <section className="flex min-h-dvh flex-col px-4 py-6 sm:px-10 lg:px-16">
         <header className="flex items-center justify-between">
-          <Link href="/" aria-label="U:DO CRAFT" className="inline-block">
+          <Link href="/" aria-label="U:DO" className="inline-block">
             <BrandLogoFull className="h-7 w-auto" />
           </Link>
           <div className="flex items-center gap-1">

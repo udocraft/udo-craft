@@ -8,7 +8,7 @@ Method: static reading of the code and grep counts. Nothing was run in a browser
 
 ## 0. Premise correction (read first)
 
-The brief asked to position the site as an "elite Marketing Team & Product Engineering Organization". **That is not this product.** U:DO CRAFT is a B2B corporate-merch / print-on-demand store (`docs/ARCHITECTURE.md`, root `metadata`: "B2B merch platform"), with a product customizer, cart, checkout, a customer cabinet and 11 locales. Repositioning it as an agency would throw away the catalog, the customizer and the checkout funnel, which are the business.
+The brief asked to position the site as an "elite Marketing Team & Product Engineering Organization". **That is not this product.** U:DO is a B2B corporate-merch / print-on-demand store (`docs/ARCHITECTURE.md`, root `metadata`: "B2B merch platform"), with a product customizer, cart, checkout, a customer cabinet and 11 locales. Repositioning it as an agency would throw away the catalog, the customizer and the checkout funnel, which are the business.
 
 This plan keeps the real positioning and applies the brief's standards to it: a high-converting **B2B merch storefront** with a product-led hook (the live customizer as the micro-demo).
 

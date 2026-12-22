@@ -1,6 +1,6 @@
 -- ============================================================
 -- RLS Policies Migration
--- U:DO Craft — Row Level Security for all application tables
+-- U:DO — Row Level Security for all application tables
 --
 -- Apply with:  supabase db push  (or  supabase migration up)
 -- Idempotent:  safe to run multiple times

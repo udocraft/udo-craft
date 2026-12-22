@@ -2,7 +2,7 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import { GripVertical, Trash2, Type, Copy } from "lucide-react";
-import { findPrintType, printTypeBg, type PrintTypeDef } from "@udo-craft/shared";
+import { findPrintType, printTypeBg, type PrintTypeDef } from "@udo/shared";
 import { type PrintLayer, type PrintTypeId } from "./print-types";
 import { useActivePrintTypes } from "@/hooks/use-print-types";
 

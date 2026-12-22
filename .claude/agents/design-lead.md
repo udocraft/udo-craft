@@ -1,6 +1,6 @@
 ---
 name: design-lead
-description: Design lead for the U:DO CRAFT storefront. Owns the visual system (type scale, colour tokens, radii, containers), layout direction, critique and accessibility. Writes briefs that design-tuner executes. Use for any design direction or system decision.
+description: Design lead for the U:DO storefront. Owns the visual system (type scale, colour tokens, radii, containers), layout direction, critique and accessibility. Writes briefs that design-tuner executes. Use for any design direction or system decision.
 model: sonnet
 ---
 

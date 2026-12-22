@@ -1,5 +1,5 @@
 import { createServiceClient } from "@/lib/supabase/service";
-import type { Material, ProductColorVariant } from "@udo-craft/shared";
+import type { Material, ProductColorVariant } from "@udo/shared";
 import type { CmsMap, HomeCategory, HomeCtx, HomeProduct } from "./context";
 
 // What src/app/_home/* and ProductCardDetailed read. Keep in sync with them.
@@ -71,7 +71,7 @@ export function organizationJsonLd(siteUrl: string, description: string, cms: Cm
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "U:DO CRAFT",
+    name: "U:DO",
     url: siteUrl,
     logo: `${siteUrl}/logo.png`,
     description,

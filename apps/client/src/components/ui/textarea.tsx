@@ -1,1 +1,1 @@
-export * from "@udo-craft/ui/components/ui/textarea"
+export * from "@udo/ui/components/ui/textarea"

@@ -1,6 +1,6 @@
 "use client";
 
-import { canTransitionLead } from "@udo-craft/shared";
+import { canTransitionLead } from "@udo/shared";
 import { useRouter } from "next/navigation";
 import {
   Mail, Phone, Building2, Package, ArrowRight, CreditCard, Truck,
@@ -15,7 +15,7 @@ import {
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { PREDEFINED_TAGS } from "@udo-craft/shared";
+import { PREDEFINED_TAGS } from "@udo/shared";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 

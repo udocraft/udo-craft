@@ -1,5 +1,5 @@
 // Zod-free image helpers. Client components import these from
-// "@udo-craft/shared/product-images" so zod (the schemas in index.ts) stays out
+// "@udo/shared/product-images" so zod (the schemas in index.ts) stays out
 // of the browser bundle. index.ts re-exports them, so existing imports still work.
 
 export interface ProductImage {

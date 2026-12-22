@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { Section, SectionHeader } from "@udo-craft/ui";
-import { getAllImages, resolveProductImages } from "@udo-craft/shared/product-images";
+import { Section, SectionHeader } from "@udo/ui";
+import { getAllImages, resolveProductImages } from "@udo/shared/product-images";
 import { localizedField } from "@/lib/localized-field";
 import { DemoIsland, type DemoItem, type DemoVariant } from "./DemoIsland";
 import type { HomeCtx } from "./context";

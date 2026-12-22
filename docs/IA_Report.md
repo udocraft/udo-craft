@@ -1,4 +1,4 @@
-# U:DO Craft - Information Architecture (IA) & User Flows
+# U:DO - Information Architecture (IA) & User Flows
 
 This document outlines the complete Information Architecture (IA) and possible user flows for both the **Client (Storefront)** and **Admin (Dashboard)** applications based on the current Next.js App Router structure.
 

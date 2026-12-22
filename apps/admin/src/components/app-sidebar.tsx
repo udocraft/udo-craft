@@ -36,7 +36,7 @@ import {
 import {
   Collapsible,
   CollapsibleContent,
-} from "@udo-craft/ui";
+} from "@udo/ui";
 import {
   AlertDialog,
   AlertDialogAction,

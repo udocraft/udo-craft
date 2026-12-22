@@ -5,7 +5,7 @@ import {
   printLayerUnitCents,
   priceOrderLine,
   type PrintPricingRow,
-} from "@udo-craft/shared";
+} from "@udo/shared";
 
 // Pricing and status rules live in packages/shared/src/orders.ts and are used by
 // the storefront, the public order API and the admin. These tests pin them down.

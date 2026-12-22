@@ -4,7 +4,7 @@ import {
   hasPermission,
   isAdminPermission,
   type AdminPermission,
-} from "@udo-craft/authz";
+} from "@udo/authz";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";

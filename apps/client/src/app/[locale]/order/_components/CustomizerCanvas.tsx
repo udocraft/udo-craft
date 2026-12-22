@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import type { Product, PrintZonesMap, PrintLayer } from "@udo-craft/shared";
+import type { Product, PrintZonesMap, PrintLayer } from "@udo/shared";
 import type { TextLayerPatch } from "./editor/TextPanel";
 import dynamic from "next/dynamic";
 

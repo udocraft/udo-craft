@@ -10,7 +10,7 @@ function getResend(): Resend {
 
 const APP_URL = process.env.NEXT_PUBLIC_CLIENT_URL ?? "https://u-do-craft.store";
 const LOGO_URL = `${APP_URL}/logo.png`;
-const FROM = "U:DO CRAFT <noreply@u-do-craft.store>";
+const FROM = "U:DO <noreply@u-do-craft.store>";
 const FONT = `'Cousine','Courier New',Courier,monospace`;
 
 function baseTemplate(content: string): string {
@@ -28,7 +28,7 @@ function baseTemplate(content: string): string {
       <table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e5e5e5;">
         <tr>
           <td style="background:#eeeeff;padding:28px 40px;text-align:center;border-bottom:1px solid #ddddf5;">
-            <img src="${LOGO_URL}" alt="U:DO CRAFT" width="140" height="auto" style="display:block;margin:0 auto;max-width:140px;height:auto;" />
+            <img src="${LOGO_URL}" alt="U:DO" width="140" height="auto" style="display:block;margin:0 auto;max-width:140px;height:auto;" />
           </td>
         </tr>
         <tr>
@@ -39,7 +39,7 @@ function baseTemplate(content: string): string {
         <tr>
           <td style="padding:20px 40px;border-top:1px solid #f0f0f0;text-align:center;">
             <p style="margin:0;font-size:12px;color:#bbb;font-family:${FONT};">
-              © 2025 U:DO CRAFT ·
+              © 2025 U:DO ·
               <a href="${APP_URL}" style="color:#1B18AC;text-decoration:none;">u-do-craft.store</a>
             </p>
           </td>
@@ -70,7 +70,7 @@ export async function sendNewMessageNotification({
       Нове повідомлення від менеджера
     </h1>
     <p style="margin:0 0 24px;font-size:14px;color:#555;line-height:1.7;font-family:${FONT};">
-      Привіт, <strong>${name}</strong>! Менеджер U:DO CRAFT надіслав вам повідомлення щодо вашого замовлення.
+      Привіт, <strong>${name}</strong>! Менеджер U:DO надіслав вам повідомлення щодо вашого замовлення.
     </p>
 
     <div style="background:#f8f8ff;border:1px solid #e0e0f0;border-radius:10px;padding:16px 20px;margin-bottom:28px;">
@@ -91,7 +91,7 @@ export async function sendNewMessageNotification({
   return getResend().emails.send({
     from: FROM,
     to,
-    subject: "Нове повідомлення від менеджера — U:DO CRAFT",
+    subject: "Нове повідомлення від менеджера — U:DO",
     html: baseTemplate(content),
   });
 }

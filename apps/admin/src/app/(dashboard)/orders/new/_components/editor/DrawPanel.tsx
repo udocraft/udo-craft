@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Layers3, Palette, Pencil } from "lucide-react";
-import type { PrintLayer } from "@udo-craft/shared";
+import type { PrintLayer } from "@udo/shared";
 import { cn } from "@/lib/utils";
 import DrawingModal from "./DrawingModal";
 

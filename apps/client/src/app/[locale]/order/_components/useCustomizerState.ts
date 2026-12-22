@@ -3,8 +3,8 @@
 import { useTranslations } from "next-intl";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useCustomizer, discountPctForQty, type PrintLayer, type SidebarTabId } from "@udo-craft/shared";
-import type { Product, PrintZonesMap, Material, ProductColorVariant } from "@udo-craft/shared";
+import { useCustomizer, discountPctForQty, type PrintLayer, type SidebarTabId } from "@udo/shared";
+import type { Product, PrintZonesMap, Material, ProductColorVariant } from "@udo/shared";
 import { type PrintTypePricingRow } from "@/components/LayersPanel";
 import { toast } from "sonner";
 import { useLayerHandlers } from "./useLayerHandlers";

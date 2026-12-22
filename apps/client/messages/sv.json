@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "U:DO CRAFT — kläder med din design",
+    "title": "U:DO — kläder med din design",
     "description": "Skapa en t-shirt, hoodie eller långärmad tröja med eget tryck online. Tillverkas på 7–14 dagar, levereras i hela Ukraina.",
-    "productTitle": "{name} | Anpassning och sömnad | U:DO CRAFT",
+    "productTitle": "{name} | Anpassning och sömnad | U:DO",
     "productDescription": "Beställ företagskläder {name} med eget tryck eller brodyr från {min} st.",
-    "productNotFound": "Produkten hittades inte | U:DO CRAFT",
-    "popupTitle": "Merch-popup för ditt event | U:DO CRAFT",
+    "productNotFound": "Produkten hittades inte | U:DO",
+    "popupTitle": "Merch-popup för ditt event | U:DO",
     "popupDescription": "En mobil merch-popup: gäster anpassar kläder och tar med dem direkt. För företagsevent, konferenser och festivaler.",
-    "bizTitle": "U:DO CRAFT för företag — företagsmerch",
+    "bizTitle": "U:DO för företag — företagsmerch",
     "bizDescription": "B2B merch platform. We create clothing that becomes part of your corporate DNA."
   },
   "nav": {
@@ -28,7 +28,7 @@
     "signIn": "Logga in",
     "cartItems": "Kundvagn — {count} artiklar",
     "mainNav": "Huvudnavigation",
-    "logoLink": "U:DO CRAFT — tillbaka till startsidan",
+    "logoLink": "U:DO — tillbaka till startsidan",
     "skipToContent": "Hoppa till huvudinnehållet",
     "designMerch": "Designa din merch",
     "getQuote": "Begär offert",
@@ -381,7 +381,7 @@
     },
     "columns": {
       "typical": "Typical supplier",
-      "udo": "U:DO Craft",
+      "udo": "U:DO",
       "printer": "Print shop"
     }
   },
@@ -431,12 +431,12 @@
   },
   "footer": {
     "tagline": "Kläder med din design — från ett enda plagg till stora beställningar.",
-    "copyright": "U:DO CRAFT. Alla rättigheter förbehållna.",
+    "copyright": "U:DO. Alla rättigheter förbehållna.",
     "readyToStart": "Redo att börja?",
     "readyDesc": "Från ett plagg · 7–14 dagar · Leverans i hela Ukraina",
     "startProject": "Starta projekt",
     "ariaLabel": "Sidfot",
-    "homeLink": "U:DO CRAFT — tillbaka till startsidan",
+    "homeLink": "U:DO — tillbaka till startsidan",
     "columns": {
       "products": {
         "title": "Produkter",
@@ -884,7 +884,7 @@
       "contacts": "Kontakt"
     },
     "book": "Boka",
-    "footerCopyright": "U:DO CRAFT. Alla rättigheter förbehållna.",
+    "footerCopyright": "U:DO. Alla rättigheter förbehållna.",
     "menuOpen": "Öppna meny",
     "menuClose": "Stäng meny",
     "homeLink": "Hem"

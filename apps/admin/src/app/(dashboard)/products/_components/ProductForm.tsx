@@ -10,7 +10,7 @@ import {
   serializeProductTrustBadges,
   type ProductMarketingMeta,
   type ProductImage,
-} from "@udo-craft/shared";
+} from "@udo/shared";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";

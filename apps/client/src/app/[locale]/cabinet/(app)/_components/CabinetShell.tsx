@@ -33,7 +33,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col bg-card">
       <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border pl-4 pr-2">
-        <Link href="/" aria-label="U:DO CRAFT" onClick={onNavigate}>
+        <Link href="/" aria-label="U:DO" onClick={onNavigate}>
           <BrandLogoFull className="h-6 w-auto text-primary" color="var(--color-primary)" />
         </Link>
         <LanguageSwitcher />
@@ -95,7 +95,7 @@ function Frame({ children }: { children: React.ReactNode }) {
           >
             <Menu className="size-5" />
           </button>
-          <Link href="/" aria-label="U:DO CRAFT" className="mr-auto">
+          <Link href="/" aria-label="U:DO" className="mr-auto">
             <BrandLogoFull className="h-5 w-auto text-primary" color="var(--color-primary)" />
           </Link>
           <LanguageSwitcher />

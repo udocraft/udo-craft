@@ -8,7 +8,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   type PrintPreset,
   type PrintTypePricingRow,
-} from "@udo-craft/shared";
+} from "@udo/shared";
 import { createClient } from "@/lib/supabase/client";
 import { useAIIllustration } from "./useAIIllustration";
 import type { AiQuotaState } from "@/hooks/useAiQuota";

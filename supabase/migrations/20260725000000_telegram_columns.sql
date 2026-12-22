@@ -39,5 +39,5 @@ CREATE TRIGGER update_tg_chat_states_updated_at BEFORE UPDATE ON tg_chat_states
 
 -- App settings seed for telegram
 INSERT INTO app_settings (key, value) VALUES
-  ('telegram_bot', '{"welcome_message": "👋 Привіт! Я бот UDO Craft — виробництво мерчу та корпоративного одягу.", "manager_contact": "Напишіть ваше запитання — менеджер відповість найближчим часом."}')
+  ('telegram_bot', '{"welcome_message": "👋 Привіт! Я бот U:DO — виробництво мерчу та корпоративного одягу.", "manager_contact": "Напишіть ваше запитання — менеджер відповість найближчим часом."}')
 ON CONFLICT (key) DO NOTHING;

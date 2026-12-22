@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Calendar, Clock, Loader2, Mail, Shield, ShoppingBag, User } from "lucide-react";
 import { toast } from "sonner";
-import { Avatar, AvatarFallback, AvatarImage } from "@udo-craft/ui";
+import { Avatar, AvatarFallback, AvatarImage } from "@udo/ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AdminSection, AdminTablePanel } from "@/components/admin-layout";

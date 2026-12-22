@@ -1,4 +1,4 @@
-import type { PrintLayer } from "@udo-craft/shared";
+import type { PrintLayer } from "@udo/shared";
 
 export interface CanvasContextInput {
   activeSide: string;

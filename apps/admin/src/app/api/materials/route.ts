@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { MaterialSchema } from "@udo-craft/shared";
+import { MaterialSchema } from "@udo/shared";
 
 export async function GET() {
   const supabase = await createClient();

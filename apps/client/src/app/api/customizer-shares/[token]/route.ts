@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ShareCommentRequestSchema, UpdateShareRequestSchema } from "@udo-craft/shared";
+import { ShareCommentRequestSchema, UpdateShareRequestSchema } from "@udo/shared";
 import { parseJsonBody } from "@/lib/api/request";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";

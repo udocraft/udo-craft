@@ -132,7 +132,7 @@ const POPUP_SECTION: SectionConfig = {
   slug: "home_popup",
   label: "Popup-стенд",
   fields: [
-    { key: "heading",        label: "Заголовок",    type: "input",    placeholder: "U:DO Craft Popup" },
+    { key: "heading",        label: "Заголовок",    type: "input",    placeholder: "U:DO Popup" },
     { key: "subheading",     label: "Підзаголовок", type: "textarea", placeholder: "Перетворіть ваш захід..." },
     { key: "cta_primary",    label: "Кнопка 1",     type: "input",    placeholder: "Дізнатись більше" },
     { key: "cta_secondary",  label: "Кнопка 2",     type: "input",    placeholder: "Обговорити захід" },
@@ -170,7 +170,7 @@ const FOOTER_SECTION: SectionConfig = {
   label: "Футер",
   fields: [
     { key: "tagline",            label: "Слоган під логотипом", type: "input", placeholder: "B2B мерч-платформа для команд, брендів та подій." },
-    { key: "copyright",          label: "Копірайт",             type: "input", placeholder: "U:DO CRAFT. Всі права захищені." },
+    { key: "copyright",          label: "Копірайт",             type: "input", placeholder: "U:DO. Всі права захищені." },
     { key: "col_products_title", label: "Колонка «Продукти»",   type: "input", placeholder: "Продукти" },
     { key: "col_company_title",  label: "Колонка «Компанія»",   type: "input", placeholder: "Компанія" },
     { key: "col_support_title",  label: "Колонка «Підтримка»",  type: "input", placeholder: "Підтримка" },
@@ -182,7 +182,7 @@ const SEO_SECTION: SectionConfig = {
   slug: "seo_home",
   label: "SEO",
   fields: [
-    { key: "title",       label: "Meta Title",       type: "input",    placeholder: "U:DO CRAFT — B2B мерч-платформа" },
+    { key: "title",       label: "Meta Title",       type: "input",    placeholder: "U:DO — B2B мерч-платформа" },
     { key: "description", label: "Meta Description", type: "textarea", placeholder: "Корпоративний мерч від 10 одиниць..." },
     { key: "keywords",    label: "Keywords",         type: "input",    placeholder: "мерч, корпоративний одяг, футболки" },
     { key: "og_image",    label: "OG Image URL",     type: "input",    placeholder: "https://..." },

@@ -37,7 +37,7 @@
         "./src/hooks/*"
       ],
       "@/ui/*": [
-        "@udo-craft/ui/*"
+        "@udo/ui/*"
       ]
     }
   },

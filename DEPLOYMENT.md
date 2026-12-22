@@ -172,7 +172,7 @@ Only needs to be done once (or after changing the domain).
 
 ## Troubleshooting
 
-**Build fails: "Cannot find module '@udo-craft/shared'"**
+**Build fails: "Cannot find module '@udo/shared'"**
 The build must run from the repo root. The `vercel.json` `buildCommand` handles this with `cd ../..`. Don't run `vercel deploy` from inside an app directory.
 
 **Build fails: "No Next.js version detected"**

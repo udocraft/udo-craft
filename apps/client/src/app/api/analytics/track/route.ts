@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { rateLimit } from "@/lib/rate-limit";
-import { TrackEventRequestSchema } from "@udo-craft/shared";
+import { TrackEventRequestSchema } from "@udo/shared";
 import { parseJsonBody } from "@/lib/api/request";
 
 function firstHeader(request: NextRequest, name: string) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import type { ProductImage, ProductMarketingMeta } from "@udo-craft/shared";
+import type { ProductImage, ProductMarketingMeta } from "@udo/shared";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 

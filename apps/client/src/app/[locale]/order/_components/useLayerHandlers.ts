@@ -1,6 +1,6 @@
 "use client";
 
-import type { PrintLayer } from "@udo-craft/shared";
+import type { PrintLayer } from "@udo/shared";
 import type { PrintTypePricingRow } from "@/components/LayersPanel";
 import type { TextLayerPatch } from "./editor/TextPanel";
 

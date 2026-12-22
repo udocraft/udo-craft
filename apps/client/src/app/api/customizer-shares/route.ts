@@ -1,6 +1,6 @@
 import { randomBytes } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { CreateShareRequestSchema } from "@udo-craft/shared";
+import { CreateShareRequestSchema } from "@udo/shared";
 import { parseJsonBody } from "@/lib/api/request";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";

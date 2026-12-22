@@ -1,1 +1,1 @@
-export * from "@udo-craft/ui/components/ui/dropdown-menu"
+export * from "@udo/ui/components/ui/dropdown-menu"

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { Button } from "@udo-craft/ui";
+import { Button } from "@udo/ui";
 import { useRouter } from "@/i18n/navigation";
 
 export interface PrintsLabels {

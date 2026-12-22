@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Container } from "@udo-craft/ui";
+import { Container } from "@udo/ui";
 
 // Names shown as plain text. Confirm with the business that each one may be listed.
 const BRANDS = [

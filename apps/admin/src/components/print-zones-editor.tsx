@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { PRINT_ZONE_SIDES, type PrintZone, type ProductImage } from "@udo-craft/shared";
+import { PRINT_ZONE_SIDES, type PrintZone, type ProductImage } from "@udo/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

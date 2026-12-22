@@ -1,4 +1,4 @@
-import { canTransitionLead, leadStatusLabel, type LeadStatusValue } from "@udo-craft/shared";
+import { canTransitionLead, leadStatusLabel, type LeadStatusValue } from "@udo/shared";
 import type { createServiceClient } from "@/lib/supabase/service";
 
 type Service = ReturnType<typeof createServiceClient>;

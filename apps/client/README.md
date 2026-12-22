@@ -1,4 +1,4 @@
-# U:DO Craft — Client Storefront
+# U:DO — Client Storefront
 
 Customer-facing B2B merch platform. Customers browse products, design custom prints, and submit orders.
 
@@ -67,7 +67,7 @@ The core feature. Full canvas-based design tool:
   useLayerHandlers.ts        ← Layer add/remove/update handlers
 ```
 
-The `useCustomizer` hook from `@udo-craft/shared` handles upload logic, price resolution, and cart submission.
+The `useCustomizer` hook from `@udo/shared` handles upload logic, price resolution, and cart submission.
 
 ### Customer Cabinet (`/cabinet`)
 
@@ -86,7 +86,7 @@ The `useCustomizer` hook from `@udo-craft/shared` handles upload logic, price re
 | Styling | Tailwind CSS 3 + Shadcn/ui |
 | Canvas | Fabric.js 5 |
 | Backend | Supabase (Postgres + Auth + Storage) |
-| Validation | Zod via `@udo-craft/shared` |
+| Validation | Zod via `@udo/shared` |
 | PDF generation | jsPDF |
 | Confetti | canvas-confetti (order success) |
 | Monitoring | Sentry 8 |
@@ -100,8 +100,8 @@ The `useCustomizer` hook from `@udo-craft/shared` handles upload logic, price re
 "jspdf": "^4.2.1"               — invoice PDF generation
 "canvas-confetti": "^1.9.4"     — order success animation
 "@supabase/ssr"                 — Supabase SSR client
-"@udo-craft/shared"             — shared schemas, constants, useCustomizer hook
-"@udo-craft/ui"                 — MockupViewer, BrandLogo, ClarityInit
+"@udo/shared"             — shared schemas, constants, useCustomizer hook
+"@udo/ui"                 — MockupViewer, BrandLogo, ClarityInit
 ```
 
 ---

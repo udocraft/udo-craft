@@ -2,7 +2,7 @@ import { Resend } from "resend";
 import { createElement } from "react";
 import { InviteEmail, ResetPasswordEmail } from "./templates";
 
-const FROM = "U:DO CRAFT <noreply@u-do-craft.store>";
+const FROM = "U:DO <noreply@u-do-craft.store>";
 
 function getResend() {
   const key = process.env.RESEND_API_KEY;
@@ -25,7 +25,7 @@ export async function sendInviteEmail({
   return resend.emails.send({
     from: FROM,
     to,
-    subject: "Запрошення до U:DO CRAFT Admin",
+    subject: "Запрошення до U:DO Admin",
     react: createElement(InviteEmail, { email: to, tempPassword, loginUrl, inviterName }),
   });
 }
@@ -41,7 +41,7 @@ export async function sendResetPasswordEmail({
   return resend.emails.send({
     from: FROM,
     to,
-    subject: "Скидання пароля — U:DO CRAFT Admin",
+    subject: "Скидання пароля — U:DO Admin",
     react: createElement(ResetPasswordEmail, { otp }),
   });
 }

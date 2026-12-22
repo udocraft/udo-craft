@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "U:DO CRAFT – Kleidung mit deinem Design",
+    "title": "U:DO – Kleidung mit deinem Design",
     "description": "Gestalte T-Shirt, Hoodie oder Longsleeve online mit deinem eigenen Print. Fertigung in 7–14 Tagen, Lieferung in die ganze Ukraine.",
-    "productTitle": "{name} | Individuelle Veredelung & Fertigung | U:DO CRAFT",
+    "productTitle": "{name} | Individuelle Veredelung & Fertigung | U:DO",
     "productDescription": "Bestellen Sie Firmenkleidung {name} mit individuellem Druck oder Stickerei ab {min} Stück.",
-    "productNotFound": "Produkt nicht gefunden | U:DO CRAFT",
-    "popupTitle": "Merch-Popup für Ihre Veranstaltung | U:DO CRAFT",
+    "productNotFound": "Produkt nicht gefunden | U:DO",
+    "popupTitle": "Merch-Popup für Ihre Veranstaltung | U:DO",
     "popupDescription": "Ein mobiles Merch-Popup: Gäste gestalten Kleidung selbst und nehmen sie sofort mit. Für Firmenevents, Konferenzen und Festivals.",
-    "bizTitle": "U:DO CRAFT für Unternehmen – Corporate Merch",
+    "bizTitle": "U:DO für Unternehmen – Corporate Merch",
     "bizDescription": "B2B merch platform. We create clothing that becomes part of your corporate DNA."
   },
   "nav": {
@@ -28,7 +28,7 @@
     "signIn": "Anmelden",
     "cartItems": "Warenkorb — {count} Artikel",
     "mainNav": "Hauptnavigation",
-    "logoLink": "U:DO CRAFT — zur Startseite",
+    "logoLink": "U:DO — zur Startseite",
     "skipToContent": "Zum Hauptinhalt springen",
     "designMerch": "Merch gestalten",
     "getQuote": "Angebot anfordern",
@@ -381,7 +381,7 @@
     },
     "columns": {
       "typical": "Typical supplier",
-      "udo": "U:DO Craft",
+      "udo": "U:DO",
       "printer": "Print shop"
     }
   },
@@ -431,12 +431,12 @@
   },
   "footer": {
     "tagline": "Kleidung mit deinem Design – vom Einzelstück bis zur Großbestellung.",
-    "copyright": "U:DO CRAFT. Alle Rechte vorbehalten.",
+    "copyright": "U:DO. Alle Rechte vorbehalten.",
     "readyToStart": "Bereit anzufangen?",
     "readyDesc": "Ab einem Stück · 7–14 Tage · Lieferung in die ganze Ukraine",
     "startProject": "Projekt starten",
     "ariaLabel": "Fußzeile",
-    "homeLink": "U:DO CRAFT — zur Startseite",
+    "homeLink": "U:DO — zur Startseite",
     "columns": {
       "products": {
         "title": "Produkte",
@@ -884,7 +884,7 @@
       "contacts": "Kontakt"
     },
     "book": "Buchen",
-    "footerCopyright": "U:DO CRAFT. Alle Rechte vorbehalten.",
+    "footerCopyright": "U:DO. Alle Rechte vorbehalten.",
     "menuOpen": "Menü öffnen",
     "menuClose": "Menü schließen",
     "homeLink": "Startseite"

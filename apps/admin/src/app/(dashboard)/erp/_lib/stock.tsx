@@ -16,7 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
-import type { ErpMaterial, ErpMaterialKind, ErpMaterialType } from "@udo-craft/shared";
+import type { ErpMaterial, ErpMaterialKind, ErpMaterialType } from "@udo/shared";
 
 export type MaterialWithType = ErpMaterial & { type?: ErpMaterialType | null };
 export type MaterialForm = Omit<ErpMaterial, "id"> & { id?: string };

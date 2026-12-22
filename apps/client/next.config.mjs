@@ -28,9 +28,9 @@ const CSP_REPORT_ONLY = [
 ].join("; ");
 
 const nextConfig = {
-  transpilePackages: ["@udo-craft/shared", "@udo-craft/ui", "@udo-craft/config", "@udo-craft/styles"],
+  transpilePackages: ["@udo/shared", "@udo/ui", "@udo/config", "@udo/styles"],
   experimental: {
-    optimizePackageImports: ['@udo-craft/ui'],
+    optimizePackageImports: ['@udo/ui'],
   },
   async headers() {
     return [

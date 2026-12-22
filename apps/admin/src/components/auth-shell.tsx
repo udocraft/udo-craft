@@ -3,7 +3,7 @@
 import * as React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { BrandLogoFull } from "@udo-craft/ui";
+import { BrandLogoFull } from "@udo/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -55,7 +55,7 @@ export function AuthShell({
       </div>
 
       <footer className="text-center text-xs text-muted-foreground">
-        Доступ лише для команди U:DO CRAFT
+        Доступ лише для команди U:DO
       </footer>
     </main>
   );

@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { generateInvoicePDF } from "@/lib/generate-invoice";
-import { Product, PrintZone, Material, ProductColorVariant, resolveProductImages, getCustomizableImages, discountPctForQty } from "@udo-craft/shared";
+import { Product, PrintZone, Material, ProductColorVariant, resolveProductImages, getCustomizableImages, discountPctForQty } from "@udo/shared";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Customizer } from "./_components/Customizer";

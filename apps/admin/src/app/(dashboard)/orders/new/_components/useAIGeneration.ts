@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import type { PrintLayer } from "@udo-craft/shared";
+import type { PrintLayer } from "@udo/shared";
 import { buildCanvasContext } from "../_lib/buildCanvasContext";
-import type { PrintTypePricingRow } from "@udo-craft/shared";
+import type { PrintTypePricingRow } from "@udo/shared";
 
 export interface UseAIGenerationOptions {
   activeSide: string;

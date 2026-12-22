@@ -1,4 +1,4 @@
-# U:DO Craft Project Instructions
+# U:DO Project Instructions
 
 ## 🏗 Architecture & Conventions
 - **Monorepo:** Use Turborepo. Apps: `admin`, `client`. Packages: `shared`, `ui`, `authz`.

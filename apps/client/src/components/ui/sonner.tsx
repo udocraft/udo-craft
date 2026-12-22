@@ -1,1 +1,1 @@
-export * from "@udo-craft/ui/components/ui/sonner"
+export * from "@udo/ui/components/ui/sonner"

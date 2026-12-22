@@ -1,6 +1,6 @@
 # UI refresh plan — "less generic, fewer boxes" (2026-11-24)
 
-Built on main after the B2C home / `/biz` / two-level header release, using `@udo-craft/ui` tokens.
+Built on main after the B2C home / `/biz` / two-level header release, using `@udo/ui` tokens.
 
 Goal: move the storefront from a boxed SaaS look to an editorial commerce look
 (references 1–12 from the brief). Fewer containers, full-bleed media, a clear

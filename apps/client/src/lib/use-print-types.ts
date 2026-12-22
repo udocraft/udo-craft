@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PRINT_TYPES, type PrintTypeDef } from "@udo-craft/shared";
+import { PRINT_TYPES, type PrintTypeDef } from "@udo/shared";
 
 const FALLBACK: PrintTypeDef[] = PRINT_TYPES.map((t) => ({ ...t }));
 let cache: PrintTypeDef[] | null = null;

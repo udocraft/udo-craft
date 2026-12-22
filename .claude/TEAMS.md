@@ -1,4 +1,4 @@
-# U:DO CRAFT agent teams and routing
+# U:DO agent teams and routing
 
 Project agents live in `.claude/agents/`. Orchestration runs on Opus, execution on Sonnet and Haiku.
 

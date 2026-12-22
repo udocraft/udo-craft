@@ -2,7 +2,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { createServiceClient } from "@/lib/supabase/service";
 import { validateFile } from "@/lib/validate-file";
 import { parseFilesBody } from "@/lib/api/request";
-import { UploadFilesRequestSchema } from "@udo-craft/shared";
+import { UploadFilesRequestSchema } from "@udo/shared";
 import { NextRequest, NextResponse } from "next/server";
 
 // SERVICE ROLE JUSTIFICATION:

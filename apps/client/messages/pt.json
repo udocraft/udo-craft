@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "U:DO CRAFT — roupa com o seu design",
+    "title": "U:DO — roupa com o seu design",
     "description": "Crie online uma t-shirt, hoodie ou manga comprida com a sua estampa. Produção em 7–14 dias, entrega em toda a Ucrânia.",
-    "productTitle": "{name} | Personalização e confeção | U:DO CRAFT",
+    "productTitle": "{name} | Personalização e confeção | U:DO",
     "productDescription": "Encomende o vestuário corporativo {name} com impressão ou bordado personalizado a partir de {min} unidades.",
-    "productNotFound": "Produto não encontrado | U:DO CRAFT",
-    "popupTitle": "Popup de merch para o teu evento | U:DO CRAFT",
+    "productNotFound": "Produto não encontrado | U:DO",
+    "popupTitle": "Popup de merch para o teu evento | U:DO",
     "popupDescription": "Um popup de merch móvel: os convidados personalizam a roupa e levam-na logo. Para eventos corporativos, conferências e festivais.",
-    "bizTitle": "U:DO CRAFT para empresas — merch corporativo",
+    "bizTitle": "U:DO para empresas — merch corporativo",
     "bizDescription": "B2B merch platform. We create clothing that becomes part of your corporate DNA."
   },
   "nav": {
@@ -28,7 +28,7 @@
     "signIn": "Iniciar sessão",
     "cartItems": "Carrinho — {count} artigos",
     "mainNav": "Navegação principal",
-    "logoLink": "U:DO CRAFT — voltar ao início",
+    "logoLink": "U:DO — voltar ao início",
     "skipToContent": "Saltar para o conteúdo principal",
     "designMerch": "Crie o seu merch",
     "getQuote": "Pedir orçamento",
@@ -381,7 +381,7 @@
     },
     "columns": {
       "typical": "Typical supplier",
-      "udo": "U:DO Craft",
+      "udo": "U:DO",
       "printer": "Print shop"
     }
   },
@@ -431,12 +431,12 @@
   },
   "footer": {
     "tagline": "Roupa com o seu design — de uma peça a grandes encomendas.",
-    "copyright": "U:DO CRAFT. Todos os direitos reservados.",
+    "copyright": "U:DO. Todos os direitos reservados.",
     "readyToStart": "Pronto para começar?",
     "readyDesc": "A partir de uma peça · 7–14 dias · Entrega em toda a Ucrânia",
     "startProject": "Iniciar projeto",
     "ariaLabel": "Rodapé",
-    "homeLink": "U:DO CRAFT — voltar ao início",
+    "homeLink": "U:DO — voltar ao início",
     "columns": {
       "products": {
         "title": "Produtos",
@@ -884,7 +884,7 @@
       "contacts": "Contacto"
     },
     "book": "Reservar",
-    "footerCopyright": "U:DO CRAFT. Todos os direitos reservados.",
+    "footerCopyright": "U:DO. Todos os direitos reservados.",
     "menuOpen": "Abrir menu",
     "menuClose": "Fechar menu",
     "homeLink": "Início"

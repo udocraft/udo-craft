@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# U:DO Craft Deployment Script
+# U:DO Deployment Script
 # Deploys admin and client apps to Vercel without manual project.json manipulation
 
 set -e
@@ -16,7 +16,7 @@ if [ -z "$VERCEL_TOKEN" ]; then
   exit 1
 fi
 
-echo "🚀 U:DO Craft Deployment"
+echo "🚀 U:DO Deployment"
 echo "========================"
 echo ""
 

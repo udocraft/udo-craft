@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { PRINT_TYPES, type PrintTypeDef } from "@udo-craft/shared";
+import { PRINT_TYPES, type PrintTypeDef } from "@udo/shared";
 
 export interface PrintTypeRow {
   id: string;

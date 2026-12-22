@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "U:DO CRAFT — ubrania z Twoim projektem",
+    "title": "U:DO — ubrania z Twoim projektem",
     "description": "Stwórz online T-shirt, bluzę lub longsleeve z własnym nadrukiem. Realizacja 7–14 dni, dostawa na terenie całej Ukrainy.",
-    "productTitle": "{name} | Personalizacja i szycie | U:DO CRAFT",
+    "productTitle": "{name} | Personalizacja i szycie | U:DO",
     "productDescription": "Zamów odzież firmową {name} z indywidualnym nadrukiem lub haftem od {min} sztuk.",
-    "productNotFound": "Nie znaleziono produktu | U:DO CRAFT",
-    "popupTitle": "Merch popup na Twoje wydarzenie | U:DO CRAFT",
+    "productNotFound": "Nie znaleziono produktu | U:DO",
+    "popupTitle": "Merch popup na Twoje wydarzenie | U:DO",
     "popupDescription": "Mobilny merch popup: goście personalizują ubrania i zabierają je od razu. Na eventy firmowe, konferencje i festiwale.",
-    "bizTitle": "U:DO CRAFT dla firm — merch firmowy",
+    "bizTitle": "U:DO dla firm — merch firmowy",
     "bizDescription": "B2B merch platform. We create clothing that becomes part of your corporate DNA."
   },
   "nav": {
@@ -28,7 +28,7 @@
     "signIn": "Zaloguj się",
     "cartItems": "Koszyk — {count} produktów",
     "mainNav": "Nawigacja główna",
-    "logoLink": "U:DO CRAFT — wróć na stronę główną",
+    "logoLink": "U:DO — wróć na stronę główną",
     "skipToContent": "Przejdź do głównej treści",
     "designMerch": "Zaprojektuj swój merch",
     "getQuote": "Poproś o wycenę",
@@ -381,7 +381,7 @@
     },
     "columns": {
       "typical": "Typical supplier",
-      "udo": "U:DO Craft",
+      "udo": "U:DO",
       "printer": "Print shop"
     }
   },
@@ -431,12 +431,12 @@
   },
   "footer": {
     "tagline": "Ubrania z Twoim projektem — od jednej sztuki po duże zamówienia.",
-    "copyright": "U:DO CRAFT. Wszelkie prawa zastrzeżone.",
+    "copyright": "U:DO. Wszelkie prawa zastrzeżone.",
     "readyToStart": "Gotowy do startu?",
     "readyDesc": "Od jednej sztuki · 7–14 dni · Dostawa na terenie całej Ukrainy",
     "startProject": "Rozpocznij projekt",
     "ariaLabel": "Stopka",
-    "homeLink": "U:DO CRAFT — powrót na stronę główną",
+    "homeLink": "U:DO — powrót na stronę główną",
     "columns": {
       "products": {
         "title": "Produkty",
@@ -884,7 +884,7 @@
       "contacts": "Kontakt"
     },
     "book": "Zarezerwuj",
-    "footerCopyright": "U:DO CRAFT. Wszelkie prawa zastrzeżone.",
+    "footerCopyright": "U:DO. Wszelkie prawa zastrzeżone.",
     "menuOpen": "Otwórz menu",
     "menuClose": "Zamknij menu",
     "homeLink": "Strona główna"

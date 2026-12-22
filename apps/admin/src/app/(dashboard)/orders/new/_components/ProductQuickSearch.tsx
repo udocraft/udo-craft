@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { Search, Shirt, X } from "lucide-react";
-import { Product } from "@udo-craft/shared";
+import { Product } from "@udo/shared";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 

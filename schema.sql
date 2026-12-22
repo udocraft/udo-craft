@@ -1,4 +1,4 @@
--- U:DO CRAFT (B2B Merch Automation)
+-- U:DO (B2B Merch Automation)
 -- Supabase PostgreSQL Schema - Idempotent Version
 -- Safe to run on existing database
 

@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import { buttonVariants } from "@udo-craft/ui/components/ui/button-variants";
+import { buttonVariants } from "@udo/ui/components/ui/button-variants";
 
 export default function NotFound() {
   return (

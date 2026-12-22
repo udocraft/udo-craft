@@ -69,7 +69,7 @@ insert into public.cms_content (slug, title, body) values
   'home_popup',
   'Popup-стенд',
   '{
-    "heading": "U:DO Craft Popup",
+    "heading": "U:DO Popup",
     "subheading": "Перетворіть ваш захід на незабутній досвід. Виїзний попап-стенд з живою кастомізацією мерчу — гості створюють унікальний одяг і забирають його одразу.",
     "cta_primary": "Дізнатись більше",
     "cta_secondary": "Обговорити захід",
@@ -97,7 +97,7 @@ insert into public.cms_content (slug, title, body) values
   'Футер',
   '{
     "tagline": "B2B мерч-платформа для команд, брендів та подій.",
-    "copyright": "U:DO CRAFT. Всі права захищені.",
+    "copyright": "U:DO. Всі права захищені.",
     "col_products_title": "Продукти",
     "col_company_title": "Компанія",
     "col_support_title": "Підтримка",
@@ -108,7 +108,7 @@ insert into public.cms_content (slug, title, body) values
   'seo_home',
   'SEO — Головна',
   '{
-    "title": "U:DO CRAFT — B2B мерч-платформа для команд і брендів",
+    "title": "U:DO — B2B мерч-платформа для команд і брендів",
     "description": "Корпоративний мерч від 10 одиниць. Футболки, худі, аксесуари з вашим логотипом. Онлайн-конструктор, 7–14 днів виробництво, доставка по Україні.",
     "keywords": "мерч, корпоративний одяг, футболки з логотипом, худі, B2B мерч Україна",
     "og_image": ""

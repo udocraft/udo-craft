@@ -1,5 +1,5 @@
 /**
- * Resend email templates for U:DO CRAFT Admin
+ * Resend email templates for U:DO Admin
  * All templates return React elements compatible with Resend's react renderer.
  */
 
@@ -22,7 +22,7 @@ function Shell({ children }: { children: React.ReactNode }) {
                     <tr>
                       <td style={{ backgroundColor: BRAND_COLOR, padding: "28px 40px" }}>
                         <p style={{ margin: 0, color: "#ffffff", fontSize: 20, fontWeight: 800, letterSpacing: "-0.3px" }}>
-                          U:DO CRAFT
+                          U:DO
                         </p>
                         <p style={{ margin: "2px 0 0", color: "rgba(255,255,255,0.6)", fontSize: 12 }}>
                           Адміністративна панель
@@ -40,7 +40,7 @@ function Shell({ children }: { children: React.ReactNode }) {
                       <td style={{ borderTop: "1px solid #f0f0f0", padding: "20px 40px", backgroundColor: "#fafafa" }}>
                         <p style={{ margin: 0, fontSize: 11, color: "#999", lineHeight: 1.5 }}>
                           Цей лист надіслано автоматично. Якщо ви не очікували його — просто проігноруйте.
-                          <br />© {new Date().getFullYear()} U:DO CRAFT
+                          <br />© {new Date().getFullYear()} U:DO
                         </p>
                       </td>
                     </tr>
@@ -115,9 +115,9 @@ export function InviteEmail({ email, tempPassword, loginUrl, inviterName }: {
 }) {
   return (
     <Shell>
-      <Heading>Вас запрошено до U:DO CRAFT</Heading>
+      <Heading>Вас запрошено до U:DO</Heading>
       <Body>
-        {inviterName ? `${inviterName} надав` : "Вам надано"} доступ до адміністративної панелі U:DO CRAFT.
+        {inviterName ? `${inviterName} надав` : "Вам надано"} доступ до адміністративної панелі U:DO.
         Використайте ці дані для першого входу — після входу вас попросять встановити власний пароль.
       </Body>
       <CredBox email={email} password={tempPassword} />
@@ -127,7 +127,7 @@ export function InviteEmail({ email, tempPassword, loginUrl, inviterName }: {
 }
 
 /** Sent for password reset — OTP code */
-export function ResetPasswordEmail({ otp, appName = "U:DO CRAFT Admin" }: {
+export function ResetPasswordEmail({ otp, appName = "U:DO Admin" }: {
   otp: string;
   appName?: string;
 }) {

@@ -2,7 +2,7 @@ import {
   isAdminPermission,
   permissionsForRoles,
   type AdminPermission,
-} from "@udo-craft/authz";
+} from "@udo/authz";
 
 export type PermissionInput = {
   /** Role names from active memberships (server-owned). */

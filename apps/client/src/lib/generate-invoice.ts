@@ -1,4 +1,4 @@
-import { PRINT_TYPES } from "@udo-craft/shared";
+import { PRINT_TYPES } from "@udo/shared";
 export interface InvoiceItem {
   productName: string;
   productImage?: string;
@@ -485,7 +485,7 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
     PAGE_W / 2, PAGE_H - 6, { align: "center" }
   );
 
-  doc.save(`udocraft-invoice-${Date.now()}.pdf`);
+  doc.save(`udo-invoice-${Date.now()}.pdf`);
   // Also open in new tab for mobile (where save may not work)
   const pdfBlob = doc.output("blob");
   const blobUrl = URL.createObjectURL(pdfBlob);

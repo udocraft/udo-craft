@@ -61,7 +61,7 @@ function mainMenu() {
 async function showMainMenu(chatId: string) {
   await sendMessage(
     chatId,
-    `👋 Привіт! Я бот <b>UDO Craft</b> — виробництво мерчу та корпоративного одягу.\n\nОберіть дію:`,
+    `👋 Привіт! Я бот <b>U:DO</b> — виробництво мерчу та корпоративного одягу.\n\nОберіть дію:`,
     mainMenu()
   );
   await setChatState(chatId, "idle");

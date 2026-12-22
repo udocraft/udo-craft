@@ -1,1 +1,1 @@
-export * from "@udo-craft/ui/components/ui/label"
+export * from "@udo/ui/components/ui/label"

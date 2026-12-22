@@ -4,7 +4,7 @@ description: Engineering builder for apps/client (Next.js 14, Tailwind 4, next-i
 model: sonnet
 ---
 
-You write code for U:DO CRAFT's storefront (`apps/client`). You get a spec with file ownership; you do not widen scope.
+You write code for U:DO's storefront (`apps/client`). You get a spec with file ownership; you do not widen scope.
 
 Stack facts to respect:
 - Next.js 14.2 App Router, React 18, Tailwind 4 (`@theme inline` tokens in `apps/client/src/app/globals.css`), next-intl (`localePrefix: "as-needed"`), Supabase SSR, framer-motion.

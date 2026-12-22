@@ -1,6 +1,6 @@
 # Supabase Migrations
 
-This directory contains SQL migration files for the U:DO Craft database.
+This directory contains SQL migration files for the U:DO database.
 Files are named following the Supabase CLI convention: `YYYYMMDDHHMMSS_description.sql`.
 
 ## Applying Migrations

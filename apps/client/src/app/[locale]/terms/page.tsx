@@ -7,7 +7,7 @@ import { ContentPageShell } from "@/app/_components/ContentPageShell";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "terms" });
-  return pageMetadata({ locale, path: "/terms", title: `${t("title")} — U:DO CRAFT` });
+  return pageMetadata({ locale, path: "/terms", title: `${t("title")} — U:DO` });
 }
 
 // CMS legal text rarely changes; rebuild at most every 5 minutes.

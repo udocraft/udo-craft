@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Minus, Plus } from "lucide-react";
-import { Section } from "@udo-craft/ui";
+import { Section } from "@udo/ui";
 
 /** B2C FAQ. Items come from getB2cFaqItems so the JSON-LD and the page stay identical. */
 export async function HomeFaq({

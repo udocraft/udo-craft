@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-const BASE_TITLE = "U:DO CRAFT — Нове замовлення";
+const BASE_TITLE = "U:DO — Нове замовлення";
 
 export function useLayersBadge(layerCount: number, baseTitle = BASE_TITLE) {
   useEffect(() => {

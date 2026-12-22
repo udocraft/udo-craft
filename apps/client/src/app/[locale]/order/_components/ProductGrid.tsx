@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import React from "react";
-import type { Product, Material, ProductColorVariant } from "@udo-craft/shared";
+import type { Product, Material, ProductColorVariant } from "@udo/shared";
 import { ProductCardDetailed } from "@/components/ProductCardDetailed";
 
 interface ProductWithConfig extends Product {

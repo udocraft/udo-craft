@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
-import { Section, SectionHeader } from "@udo-craft/ui";
+import { Section, SectionHeader } from "@udo/ui";
 import { Link } from "@/i18n/navigation";
 
 const STEPS = [

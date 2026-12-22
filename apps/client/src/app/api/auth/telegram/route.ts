@@ -4,7 +4,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { verifyTelegramLogin } from "@/lib/auth/telegram";
 import { issueSessionTokenHash } from "@/lib/auth/session-link";
 import { parseJsonBody } from "@/lib/api/request";
-import { TelegramLoginRequestSchema } from "@udo-craft/shared";
+import { TelegramLoginRequestSchema } from "@udo/shared";
 
 // POST /api/auth/telegram — body is the object returned by the Telegram Login widget.
 // Verifies the signature, finds or creates the linked account, and returns a token_hash

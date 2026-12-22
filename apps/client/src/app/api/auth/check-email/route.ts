@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { rateLimit } from "@/lib/rate-limit";
 import { findUserByEmail } from "@/lib/supabase/users";
-import { CheckEmailRequestSchema } from "@udo-craft/shared";
+import { CheckEmailRequestSchema } from "@udo/shared";
 import { parseJsonBody } from "@/lib/api/request";
 
 // Check if an email is already registered in Supabase Auth.

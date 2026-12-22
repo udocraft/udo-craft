@@ -1,5 +1,5 @@
 {
-  "name": "udo-craft",
+  "name": "udo",
   "version": "1.0.0",
   "private": true,
   "packageManager": "npm@10.9.0",
@@ -14,8 +14,8 @@
     "build": "npm run build:shared && npm run build:ui && npm run build:admin && npm run build:client",
     "build:admin": "npm run build --workspace=admin",
     "build:client": "npm run build --workspace=client",
-    "build:shared": "npm run build --workspace=@udo-craft/shared",
-    "build:ui": "npm run build --workspace=@udo-craft/ui",
+    "build:shared": "npm run build --workspace=@udo/shared",
+    "build:ui": "npm run build --workspace=@udo/ui",
     "dev": "npm run dev:admin & npm run dev:client",
     "dev:admin": "npm run dev --workspace=admin",
     "dev:client": "npm run dev --workspace=client",

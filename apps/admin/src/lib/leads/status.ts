@@ -1,4 +1,4 @@
-import { canTransitionLead, leadStatusLabel } from "@udo-craft/shared";
+import { canTransitionLead, leadStatusLabel } from "@udo/shared";
 
 /**
  * The one client-side path for changing an order status. The server checks the

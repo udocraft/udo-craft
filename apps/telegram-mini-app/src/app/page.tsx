@@ -39,7 +39,7 @@ export default function Home() {
       <header className="px-4 pt-4 pb-2">
         <div className="flex items-center justify-between mb-1">
           <div>
-            <h1 className="text-2xl font-bold">UDO Craft</h1>
+            <h1 className="text-2xl font-bold">U:DO</h1>
             <p className="text-sm" style={{ color: 'var(--tg-theme-hint-color)' }}>
               {user ? `Привіт, ${user.first_name}!` : 'Мерч та корпоративний одяг'}
             </p>

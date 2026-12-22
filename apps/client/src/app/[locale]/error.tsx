@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button } from "@udo-craft/ui";
+import { Button } from "@udo/ui";
 
 export default function GlobalError({
   error,

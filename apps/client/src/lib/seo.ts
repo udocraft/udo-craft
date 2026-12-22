@@ -63,7 +63,7 @@ export function pageMetadata({ locale, path, title, description, image, noindex 
   // so always name one: the product photo, else the locale's generated card.
   const images = image
     ? [{ url: image, alt: title }]
-    : [{ url: localizedUrl(locale, "/opengraph-image"), width: 1200, height: 630, alt: "U:DO CRAFT" }];
+    : [{ url: localizedUrl(locale, "/opengraph-image"), width: 1200, height: 630, alt: "U:DO" }];
   return {
     title,
     ...(description ? { description } : {}),
@@ -73,7 +73,7 @@ export function pageMetadata({ locale, path, title, description, image, noindex 
       title,
       ...(description ? { description } : {}),
       url: alternates.canonical as string,
-      siteName: "U:DO CRAFT",
+      siteName: "U:DO",
       locale: ogLocale(locale),
       type: "website",
       images,

@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import React, { useCallback, useState } from "react";
 import { RefreshCw, Search, X } from "lucide-react";
-import { ELEMENT_PRESETS, SHAPE_CATEGORIES } from "@udo-craft/shared";
+import { ELEMENT_PRESETS, SHAPE_CATEGORIES } from "@udo/shared";
 
 export interface ShapesPanelProps {
   onAddLayer: (file: File) => void;

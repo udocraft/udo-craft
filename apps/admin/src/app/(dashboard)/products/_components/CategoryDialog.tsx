@@ -14,7 +14,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import type { Category } from "@udo-craft/shared";
+import type { Category } from "@udo/shared";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

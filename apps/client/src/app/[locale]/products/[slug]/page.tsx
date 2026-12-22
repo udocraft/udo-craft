@@ -5,10 +5,10 @@ import { jsonLdHtml, localizedUrl, pageMetadata } from "@/lib/seo";
 import { cache } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowRight, BadgeCheck, Clock3, ShieldCheck, Star } from "lucide-react";
-import { Section } from "@udo-craft/ui";
-import { buttonVariants } from "@udo-craft/ui/components/ui/button-variants";
-import { normalizeProductMarketingMeta, type Material, type Product, type ProductColorVariant } from "@udo-craft/shared";
-import { getAllImages, resolveProductImages } from "@udo-craft/shared/product-images";
+import { Section } from "@udo/ui";
+import { buttonVariants } from "@udo/ui/components/ui/button-variants";
+import { normalizeProductMarketingMeta, type Material, type Product, type ProductColorVariant } from "@udo/shared";
+import { getAllImages, resolveProductImages } from "@udo/shared/product-images";
 import { Link } from "@/i18n/navigation";
 import { localizedField } from "@/lib/localized-field";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -133,7 +133,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
       description: summarize(description, 300),
       url: productUrl,
       sku: prod.slug || prod.id,
-      brand: { "@type": "Brand", name: "U:DO CRAFT" },
+      brand: { "@type": "Brand", name: "U:DO" },
       ...(allImages.length ? { image: allImages } : {}),
       // Priced products only: "from 0" is not a real offer and fails Rich Results.
       ...((prod.base_price_cents ?? 0) > 0
@@ -153,7 +153,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "U:DO CRAFT", item: localizedUrl(locale, "/") },
+        { "@type": "ListItem", position: 1, name: "U:DO", item: localizedUrl(locale, "/") },
         { "@type": "ListItem", position: 2, name, item: productUrl },
       ],
     },

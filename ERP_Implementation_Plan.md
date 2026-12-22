@@ -1,6 +1,6 @@
-# ERP System & Interactive Dashboard: Implementation Proposal for U:DO Craft
+# ERP System & Interactive Dashboard: Implementation Proposal for U:DO
 
-This document outlines the strategic roadmap for expanding the U:DO Craft ecosystem into a comprehensive Enterprise Resource Planning (ERP) platform. By integrating these modules with the existing Dashboard, we will create a unified operational hub for production, sales, and financial management.
+This document outlines the strategic roadmap for expanding the U:DO ecosystem into a comprehensive Enterprise Resource Planning (ERP) platform. By integrating these modules with the existing Dashboard, we will create a unified operational hub for production, sales, and financial management.
 
 ---
 

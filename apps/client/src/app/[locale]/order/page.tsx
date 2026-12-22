@@ -4,9 +4,9 @@ import { useTranslations } from "next-intl";
 
 import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import type { Product, PrintZone, PrintZonesMap, Material, ProductColorVariant } from "@udo-craft/shared";
-import { resolveProductImages, getCustomizableImages } from "@udo-craft/shared";
-import { LogoLoader } from "@udo-craft/ui";
+import type { Product, PrintZone, PrintZonesMap, Material, ProductColorVariant } from "@udo/shared";
+import { resolveProductImages, getCustomizableImages } from "@udo/shared";
+import { LogoLoader } from "@udo/ui";
 
 // Simple inline loader to avoid hydration issues
 function SimpleLoader() {

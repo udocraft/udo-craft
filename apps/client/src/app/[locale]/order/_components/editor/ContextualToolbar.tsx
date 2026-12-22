@@ -24,7 +24,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { TEXT_FONTS, type PrintLayer, type TextFontId, type PrintTypePricingRow } from "@udo-craft/shared";
+import { TEXT_FONTS, type PrintLayer, type TextFontId, type PrintTypePricingRow } from "@udo/shared";
 import type { TextLayerPatch } from "./TextPanel";
 import { INK_BLACK, INK_WHITE, PRINT_SWATCHES } from "@/lib/canvas-colors";
 

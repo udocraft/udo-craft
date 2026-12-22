@@ -1,1 +1,1 @@
-export * from "@udo-craft/ui/components/ui/scroll-area"
+export * from "@udo/ui/components/ui/scroll-area"

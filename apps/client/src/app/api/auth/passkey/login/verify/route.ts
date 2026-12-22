@@ -7,7 +7,7 @@ import {
 import { isoBase64URL } from "@simplewebauthn/server/helpers";
 import { createServiceClient } from "@/lib/supabase/service";
 import { parseJsonBody } from "@/lib/api/request";
-import { PasskeyVerifyRequestSchema } from "@udo-craft/shared";
+import { PasskeyVerifyRequestSchema } from "@udo/shared";
 import { rateLimit } from "@/lib/rate-limit";
 import {
   passkeyOrigin,

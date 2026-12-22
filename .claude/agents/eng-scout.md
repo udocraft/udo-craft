@@ -1,6 +1,6 @@
 ---
 name: eng-scout
-description: Read-only search and counting agent for U:DO CRAFT. Finds files, greps patterns, counts occurrences, maps importers and verifies audit claims from Plan.md. Use for any "where is", "how many", "who imports" question. Never edits.
+description: Read-only search and counting agent for U:DO. Finds files, greps patterns, counts occurrences, maps importers and verifies audit claims from Plan.md. Use for any "where is", "how many", "who imports" question. Never edits.
 model: haiku
 tools: Read, Grep, Glob, Bash
 ---

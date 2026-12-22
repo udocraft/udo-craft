@@ -1,11 +1,11 @@
 "use client";
 
-import { LEAD_STATUSES, LEAD_STATUS_LABELS, canTransitionLead, leadStatusLabel } from "@udo-craft/shared";
+import { LEAD_STATUSES, LEAD_STATUS_LABELS, canTransitionLead, leadStatusLabel } from "@udo/shared";
 import { updateLeadStatus } from "@/lib/leads/status";
 import { Suspense, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebouncedCallback } from "use-debounce";
-import { PREDEFINED_TAGS } from "@udo-craft/shared";
+import { PREDEFINED_TAGS } from "@udo/shared";
 import { createClient } from "@/lib/supabase/client";
 import { playNotificationTone } from "@/lib/notifications";
 import { Button } from "@/components/ui/button";
@@ -40,7 +40,7 @@ import { AdminToolbar, AdminSearch, AdminFilter, AdminFilterReset, AdminEmptySta
 import { KanbanColumn } from "./_components/KanbanColumn";
 import { OrderQuickSheet } from "./_components/OrderQuickSheet";
 import { useKanbanDrag, type Lead } from "./_components/useKanbanDrag";
-import type { Lead as SharedLead } from "@udo-craft/shared";
+import type { Lead as SharedLead } from "@udo/shared";
 
 // Typed Supabase Realtime payload for leads table
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -130,7 +130,7 @@ function getSourceLabel(lead: Lead) {
   const data = lead.customer_data;
   if (data.keycrm_global_source_uuid || data.keycrm_source_uuid || data.keycrm_source_id) return "KeyCRM";
   if (data.company) return data.company;
-  return "U:Do Craft";
+  return "U:DO";
 }
 
 function getPaymentLabel(status?: string) {
