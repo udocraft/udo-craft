@@ -10,9 +10,9 @@ import { buttonVariants } from "./button-variants"
 type ButtonProps = ButtonPrimitive.Props &
   VariantProps<typeof buttonVariants> & {
     /**
-     * Render the single child element (e.g. a `next/link`) as the button
-     * instead of a `<button>`. Maps to base-ui's `render` prop and sets
-     * `nativeButton={false}` so keyboard and ARIA semantics stay correct.
+     * Give the single child element (e.g. a `next/link`) the button styles
+     * instead of wrapping it. The child is cloned, not rendered through
+     * base-ui, which would add role="button" and announce a link as a button.
      */
     asChild?: boolean
   }
@@ -28,22 +28,17 @@ function Button({
   const classes = cn(buttonVariants({ variant, size, className }))
 
   if (asChild && React.isValidElement(children)) {
-    const child = children as React.ReactElement<{ children?: React.ReactNode }>
-    return (
-      <ButtonPrimitive
-        data-slot="button"
-        className={classes}
-        render={child}
-        nativeButton={false}
-        {...props}
-      >
-        {child.props.children}
-      </ButtonPrimitive>
-    )
+    const child = children as React.ReactElement<{ className?: string }>
+    return React.cloneElement(child, {
+      ...(props as Record<string, unknown>),
+      "data-slot": "button",
+      "data-size": size,
+      className: cn(classes, child.props.className),
+    } as Record<string, unknown>)
   }
 
   return (
-    <ButtonPrimitive data-slot="button" className={classes} {...props}>
+    <ButtonPrimitive data-slot="button" data-size={size} className={classes} {...props}>
       {children}
     </ButtonPrimitive>
   )

@@ -1,0 +1,31 @@
+{
+  "name": "@udo/storybook",
+  "version": "1.0.0",
+  "private": true,
+  "description": "U:DO design system: tokens, components and props, for client and admin.",
+  "scripts": {
+    "dev": "storybook dev -p 6006",
+    "build": "storybook build -o storybook-static",
+    "type-check": "tsc --noEmit",
+    "check": "node scripts/check-stories.mjs"
+  },
+  "dependencies": {
+    "@udo/ui": "^1.0.0"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "11.0.2",
+    "@storybook/addon-docs": "11.0.2",
+    "@storybook/addon-themes": "11.0.2",
+    "@storybook/react-vite": "11.0.2",
+    "@tailwindcss/vite": "^4.2.2",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "storybook": "11.0.2",
+    "tailwindcss": "^4.2.2",
+    "typescript": "^5",
+    "vite": "^8.0.0",
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.60.0"
+  },
+  "type": "module"
+}

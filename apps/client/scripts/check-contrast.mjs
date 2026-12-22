@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Token contrast check (Plan.md Phase 5). Reads the colour tokens from
- * src/app/globals.css (`@theme static` = light scope, `.inverse` = dark
+ * packages/styles/tokens.css (`@theme static` = light scope, `.inverse` = dark
  * sections) and verifies WCAG 2.2 contrast for every text/background pair:
  * text >= 4.5:1 (fails the script), UI components (focus ring, input border)
  * >= 3:1 (reported as WARN: a token change is a design decision).
@@ -13,19 +13,19 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const css = readFileSync(join(here, "../src/app/globals.css"), "utf8");
+const css = readFileSync(join(here, "../../../packages/styles/tokens.css"), "utf8");
 
 /** Body of the first `{...}` block that follows `marker`. */
 function block(marker) {
   const start = css.indexOf(marker);
-  if (start < 0) throw new Error(`globals.css: "${marker}" not found`);
+  if (start < 0) throw new Error(`tokens.css: "${marker}" not found`);
   const open = css.indexOf("{", start);
   let depth = 0;
   for (let i = open; i < css.length; i++) {
     if (css[i] === "{") depth++;
     if (css[i] === "}" && --depth === 0) return css.slice(open + 1, i);
   }
-  throw new Error(`globals.css: unbalanced braces after "${marker}"`);
+  throw new Error(`tokens.css: unbalanced braces after "${marker}"`);
 }
 
 function parseTokens(body) {
@@ -100,13 +100,16 @@ const PAIRS = [
   ["info-foreground", "info", TEXT, "info badge"],
   ["warning-foreground", "warning", TEXT, "warning badge"],
   ["primary-foreground", "destructive", TEXT, "destructive button (white text)"],
+  ["destructive", "background", TEXT, "error text"],
+  ["warning-strong", "background", TEXT, "warning text"],
+  ["warning-strong", "muted", TEXT, "warning text on muted"],
   ["ring", "background", UI, "focus ring (1.4.11)"],
   ["input", "background", UI, "input border (1.4.11)"],
 ];
 
 /** Pairs that do not apply in a scope (token not remapped and not used there). */
 // Inside .inverse, brand-coloured text uses --color-brand (lightened), not --color-primary.
-const SKIP = { inverse: new Set(["primary-foreground|primary-hover", "primary-foreground|destructive", "success-foreground|success", "info-foreground|info", "warning-foreground|warning", "primary|background"]) };
+const SKIP = { inverse: new Set(["primary-foreground|primary-hover", "primary-foreground|destructive", "destructive|background", "success-foreground|success", "info-foreground|info", "warning-foreground|warning", "primary|background"]) };
 
 let failures = 0;
 let warnings = 0;
