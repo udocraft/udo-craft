@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { DEFAULT_DISCOUNT_GRID } from "@udo-craft/shared";
+import { DEFAULT_DISCOUNT_GRID } from "@udo/shared";
 import { AdminTablePanel } from "@/components/admin-layout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";

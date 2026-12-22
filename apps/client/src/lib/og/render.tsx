@@ -34,7 +34,7 @@ export async function renderOgImage(locale: string) {
       >
         <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 40, fontWeight: 600, letterSpacing: -1 }}>
           <div style={{ width: 20, height: 20, borderRadius: 10, background: OG_ACCENT }} />
-          U:DO CRAFT
+          U:DO
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <div style={{ fontSize: 72, fontWeight: 600, lineHeight: 1.05, letterSpacing: -2, maxWidth: 980 }}>{t("title")}</div>

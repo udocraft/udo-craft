@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import type { PrintLayer } from "@udo-craft/shared";
+import type { PrintLayer } from "@udo/shared";
 import DrawingModal from "./DrawingModal";
 
 export interface DrawPanelProps {

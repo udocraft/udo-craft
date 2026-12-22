@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     getTranslations({ locale, namespace: "nav" }),
     getTranslations({ locale, namespace: "meta" }),
   ]);
-  return pageMetadata({ locale, path: "/order", title: `${tNav("designMerch")} — U:DO CRAFT`, description: tMeta("description") });
+  return pageMetadata({ locale, path: "/order", title: `${tNav("designMerch")} — U:DO`, description: tMeta("description") });
 }
 
 /** The order page is a client component, so locale + messages are set up here. The summary reads the `cabinet` namespace, the drawing studio `drawing`. */

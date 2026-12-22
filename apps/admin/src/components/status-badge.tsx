@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { LEAD_STATUS_LABELS as L, type LeadStatusValue } from "@udo-craft/shared";
+import { LEAD_STATUS_LABELS as L, type LeadStatusValue } from "@udo/shared";
 
 export type LeadStatus = LeadStatusValue;
 

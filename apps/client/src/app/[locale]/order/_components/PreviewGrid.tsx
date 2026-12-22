@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import type { PrintLayer, PrintZone } from "@udo-craft/shared";
+import type { PrintLayer, PrintZone } from "@udo/shared";
 import { useTranslations } from "next-intl";
 
 // Mockups are captured from a 520px fabric canvas, so zone coordinates share that space.

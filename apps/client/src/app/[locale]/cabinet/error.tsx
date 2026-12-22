@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { Link } from "@/i18n/navigation";
-import { Button } from "@udo-craft/ui";
+import { Button } from "@udo/ui";
 import { useTranslations } from "next-intl";
 
 export default function CabinetError({

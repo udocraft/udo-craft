@@ -1,6 +1,6 @@
-# U:DO Craft — Admin Dashboard
+# U:DO — Admin Dashboard
 
-Internal dashboard for managing the U:DO Craft print-on-demand business.
+Internal dashboard for managing the U:DO print-on-demand business.
 
 **URL:** [admin.u-do-craft.store](https://admin.u-do-craft.store)
 **Port (local):** 3001
@@ -89,7 +89,7 @@ Bidirectional chat with customers via Telegram bot integration. Messages stored 
 | Canvas | Fabric.js 5 |
 | Charts | Recharts 2 |
 | Backend | Supabase (Postgres + Auth + Storage + Realtime) |
-| Validation | Zod via `@udo-craft/shared` |
+| Validation | Zod via `@udo/shared` |
 | Notifications | Sonner |
 | Monitoring | Sentry 10 |
 | Analytics | Microsoft Clarity |
@@ -114,8 +114,8 @@ Refer to [GEMINI.md](./GEMINI.md) for detailed implementation rules.
 "recharts": "^2.12.0"           — analytics charts
 "@imgly/background-removal"     — AI background removal
 "@supabase/ssr"                 — Supabase SSR client
-"@udo-craft/shared"             — shared schemas, constants, useCustomizer hook
-"@udo-craft/ui"                 — MockupViewer, BrandLogo, ClarityInit
+"@udo/shared"             — shared schemas, constants, useCustomizer hook
+"@udo/ui"                 — MockupViewer, BrandLogo, ClarityInit
 "emoji-picker-react"            — emoji support in messages
 "next-themes"                   — dark/light mode
 ```

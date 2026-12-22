@@ -1,6 +1,6 @@
 # Changelog - Admin Dashboard
 
-All notable changes to the U:DO Craft Admin application will be documented in this file.
+All notable changes to the U:DO Admin application will be documented in this file.
 
 ## [Unreleased]
 

@@ -1,1 +1,1 @@
-export * from "@udo-craft/ui/components/ui/separator"
+export * from "@udo/ui/components/ui/separator"

@@ -1,13 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import { Check, Minus, X } from "lucide-react";
-import { Section, SectionHeader } from "@udo-craft/ui";
+import { Section, SectionHeader } from "@udo/ui";
 import { cmsText, cmsValue, type HomeCtx } from "./context";
 
 type Cell = "check" | "cross" | "partial" | `values.${string}`;
 
 const FEATURES = ["minOrder", "editor", "samples", "manager", "fixedPrice", "timeline", "quality", "popup", "design", "logistics"] as const;
 
-// Columns: typical supplier, U:DO Craft, print shop. One value per FEATURES row.
+// Columns: typical supplier, U:DO, print shop. One value per FEATURES row.
 const COLUMNS: { key: "typical" | "udo" | "printer"; cells: Cell[] }[] = [
   { key: "typical", cells: ["values.min500", "cross", "cross", "cross", "cross", "values.days30", "partial", "cross", "partial", "cross"] },
   { key: "udo", cells: ["values.minFrom10", "check", "check", "check", "check", "values.days7to14", "check", "check", "check", "check"] },

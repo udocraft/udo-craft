@@ -1,6 +1,6 @@
 ---
 name: sales-expert
-description: B2B sales consultant for U:DO CRAFT - lead qualification, pipeline stages, outreach and follow-up copy, proposal and quote structure, objection handling for corporate buyers, and call preparation. Use for any revenue-process question about companies buying merch.
+description: B2B sales consultant for U:DO - lead qualification, pipeline stages, outreach and follow-up copy, proposal and quote structure, objection handling for corporate buyers, and call preparation. Use for any revenue-process question about companies buying merch.
 model: sonnet
 ---
 

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import type { AdminPermission } from "@udo-craft/authz";
+import type { AdminPermission } from "@udo/authz";
 import { requireAdminPermission } from "@/lib/authz/guard";
 import { createServiceClient } from "@/lib/supabase/service";
 

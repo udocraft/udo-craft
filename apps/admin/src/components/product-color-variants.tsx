@@ -25,9 +25,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Plus, Trash2, Pencil, Check, Palette, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
-import { Material, ProductColorVariant } from "@udo-craft/shared";
-import type { ProductImage } from "@udo-craft/shared";
-import { ProductImageManager } from "@udo-craft/ui";
+import { Material, ProductColorVariant } from "@udo/shared";
+import type { ProductImage } from "@udo/shared";
+import { ProductImageManager } from "@udo/ui";
 
 // ── Color Variant Editor ─────────────────────────────────────────────────────
 

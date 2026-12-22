@@ -25,7 +25,7 @@ export function AuthModal({ open, onClose, onAuthSuccess, initialScreen = "login
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <DialogContent showCloseButton={false} className="max-w-md border-0 bg-transparent p-0 shadow-none ring-0 sm:max-w-md">
-        <DialogTitle className="sr-only">U:DO CRAFT account</DialogTitle>
+        <DialogTitle className="sr-only">U:DO account</DialogTitle>
         <div className="relative w-full overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-2xl">
           <button
             type="button"

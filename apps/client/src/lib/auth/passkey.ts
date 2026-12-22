@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 
 export const PASSKEY_COOKIE = "udo_passkey";
-export const PASSKEY_RP_NAME = "U:DO CRAFT";
+export const PASSKEY_RP_NAME = "U:DO";
 
 /** Relying party ID: the bare hostname. Set PASSKEY_RP_ID to pin it (e.g. "udocraft.com"). */
 export function passkeyRpId(req: NextRequest): string {

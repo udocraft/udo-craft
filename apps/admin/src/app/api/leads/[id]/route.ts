@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
-import { AdminLeadUpdateSchema, canTransitionLead, leadStatusLabel } from "@udo-craft/shared";
+import { AdminLeadUpdateSchema, canTransitionLead, leadStatusLabel } from "@udo/shared";
 
 function getServiceClient() {
   return createServiceClient(

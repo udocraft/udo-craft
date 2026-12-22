@@ -77,7 +77,7 @@ async function fetchFollowingRedirects(
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
     const response = await fetch(url, {
-      headers: { "User-Agent": "UdoCraftImageProxy/1.0" },
+      headers: { "User-Agent": "UDOImageProxy/1.0" },
       redirect: "manual",
       signal: controller.signal,
     });

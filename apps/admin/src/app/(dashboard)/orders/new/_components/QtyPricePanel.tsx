@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Loader2, Plus, Minus } from "lucide-react";
 import type { PrintLayer } from "@/components/print-types";
-import { findPrintType } from "@udo-craft/shared";
+import { findPrintType } from "@udo/shared";
 import { useActivePrintTypes } from "@/hooks/use-print-types";
 
 interface PrintTypePricingRow {

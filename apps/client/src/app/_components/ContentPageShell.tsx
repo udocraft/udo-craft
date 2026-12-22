@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { FooterSection } from "@/app/_sections/FooterSection";
-import { Container } from "@udo-craft/ui";
+import { Container } from "@udo/ui";
 import { sanitizeCmsHtml } from "@/lib/sanitize-cms-html";
 
 export async function ContentPageShell({

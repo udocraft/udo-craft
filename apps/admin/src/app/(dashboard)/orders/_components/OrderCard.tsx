@@ -1,7 +1,7 @@
 "use client";
 
 import { GripVertical } from "lucide-react";
-import { PREDEFINED_TAGS } from "@udo-craft/shared";
+import { PREDEFINED_TAGS } from "@udo/shared";
 import { cn } from "@/lib/utils";
 import type { Lead } from "./useKanbanDrag";
 

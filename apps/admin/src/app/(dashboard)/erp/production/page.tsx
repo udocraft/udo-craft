@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { Factory } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { leadStatusLabel } from "@udo-craft/shared";
+import { leadStatusLabel } from "@udo/shared";
 import { docNumber, PRODUCTION_STATUS_LABELS, useDocs, useLookups, type ProductionOrder } from "../_lib/documents";
 import { ListPage } from "@/components/page-templates";
 import { DocList } from "../_lib/doc-list";

@@ -1,1 +1,1 @@
-export * from "@udo-craft/ui/components/ui/popover"
+export * from "@udo/ui/components/ui/popover"

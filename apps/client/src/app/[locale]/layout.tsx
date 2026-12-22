@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { PageTracker } from "@/components/PageTracker";
-import { BootSplash } from "@udo-craft/ui";
+import { BootSplash } from "@udo/ui";
 import { Toaster } from "@/components/ui/sonner";
 import { ConsentBanner } from "@/components/consent/ConsentBanner";
 import { ConsentScripts } from "@/components/consent/ConsentScripts";
@@ -59,7 +59,7 @@ export async function generateMetadata({
     metadataBase: new URL(SITE_URL),
     title,
     description,
-    openGraph: { siteName: "U:DO CRAFT", type: "website", locale: ogLocale(locale) },
+    openGraph: { siteName: "U:DO", type: "website", locale: ogLocale(locale) },
     twitter: { card: "summary_large_image" },
   };
 }

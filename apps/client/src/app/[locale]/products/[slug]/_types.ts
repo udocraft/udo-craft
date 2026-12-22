@@ -1,4 +1,4 @@
-import type { Product, ProductMarketingMeta } from "@udo-craft/shared";
+import type { Product, ProductMarketingMeta } from "@udo/shared";
 
 export interface ProductWithMeta extends Omit<Product, "description" | "marketing_meta"> {
   description?: string;

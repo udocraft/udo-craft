@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "U:DO CRAFT — abbigliamento con il tuo design",
+    "title": "U:DO — abbigliamento con il tuo design",
     "description": "Crea online una t-shirt, una felpa o una maglia a maniche lunghe con la tua stampa. Realizzazione in 7–14 giorni, consegna in tutta l'Ucraina.",
-    "productTitle": "{name} | Personalizzazione e confezione | U:DO CRAFT",
+    "productTitle": "{name} | Personalizzazione e confezione | U:DO",
     "productDescription": "Ordina l'abbigliamento aziendale {name} con stampa o ricamo personalizzato da {min} pezzi.",
-    "productNotFound": "Prodotto non trovato | U:DO CRAFT",
-    "popupTitle": "Popup merch per il tuo evento | U:DO CRAFT",
+    "productNotFound": "Prodotto non trovato | U:DO",
+    "popupTitle": "Popup merch per il tuo evento | U:DO",
     "popupDescription": "Un popup merch mobile: gli ospiti personalizzano i capi e li portano via subito. Per eventi aziendali, conferenze e festival.",
-    "bizTitle": "U:DO CRAFT per le aziende — merch aziendale",
+    "bizTitle": "U:DO per le aziende — merch aziendale",
     "bizDescription": "B2B merch platform. We create clothing that becomes part of your corporate DNA."
   },
   "nav": {
@@ -28,7 +28,7 @@
     "signIn": "Accedi",
     "cartItems": "Carrello — {count} articoli",
     "mainNav": "Navigazione principale",
-    "logoLink": "U:DO CRAFT — torna alla home",
+    "logoLink": "U:DO — torna alla home",
     "skipToContent": "Vai al contenuto principale",
     "designMerch": "Crea il tuo merch",
     "getQuote": "Richiedi un preventivo",
@@ -381,7 +381,7 @@
     },
     "columns": {
       "typical": "Typical supplier",
-      "udo": "U:DO Craft",
+      "udo": "U:DO",
       "printer": "Print shop"
     }
   },
@@ -431,12 +431,12 @@
   },
   "footer": {
     "tagline": "Abbigliamento con il tuo design, dal pezzo unico ai grandi ordini.",
-    "copyright": "U:DO CRAFT. Tutti i diritti riservati.",
+    "copyright": "U:DO. Tutti i diritti riservati.",
     "readyToStart": "Pronto per iniziare?",
     "readyDesc": "Da un pezzo · 7–14 giorni · Consegna in tutta l'Ucraina",
     "startProject": "Avvia progetto",
     "ariaLabel": "Piè di pagina",
-    "homeLink": "U:DO CRAFT — torna alla home",
+    "homeLink": "U:DO — torna alla home",
     "columns": {
       "products": {
         "title": "Prodotti",
@@ -884,7 +884,7 @@
       "contacts": "Contatti"
     },
     "book": "Prenota",
-    "footerCopyright": "U:DO CRAFT. Tutti i diritti riservati.",
+    "footerCopyright": "U:DO. Tutti i diritti riservati.",
     "menuOpen": "Apri menu",
     "menuClose": "Chiudi menu",
     "homeLink": "Home"

@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { User, ShoppingBag, Menu, Phone, Mail, Shirt, ListChecks, Briefcase } from "lucide-react";
 import { socialLinks } from "@/components/social-links";
 import { useTranslations } from "next-intl";
-import { buttonVariants } from "@udo-craft/ui/components/ui/button-variants";
+import { buttonVariants } from "@udo/ui/components/ui/button-variants";
 import { BrandLogoFull } from "@/components/brand-logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { sound } from "@/lib/sound";

@@ -1,4 +1,4 @@
-# U:DO Craft ✦ B2B Merch Platform
+# U:DO ✦ B2B Merch Platform
 
 Custom print-on-demand B2B platform. Customers design and order branded merch; admins manage the full production pipeline, from lead to warehouse.
 
@@ -52,4 +52,4 @@ This is a **Turborepo** monorepo:
 - **Analytics:** Traffic tracking and financial reporting.
 
 ---
-© 2026 U:DO Craft. Built with precision for B2B merch automation.
+© 2026 U:DO. Built with precision for B2B merch automation.

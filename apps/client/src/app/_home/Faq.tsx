@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Minus, Plus } from "lucide-react";
-import { Section } from "@udo-craft/ui";
+import { Section } from "@udo/ui";
 import { Link } from "@/i18n/navigation";
 import type { HomeCtx } from "./context";
 

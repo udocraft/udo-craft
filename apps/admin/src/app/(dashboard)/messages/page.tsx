@@ -1,6 +1,6 @@
 "use client";
 
-import { LEAD_STATUS_LABELS } from "@udo-craft/shared";
+import { LEAD_STATUS_LABELS } from "@udo/shared";
 import { updateLeadStatus } from "@/lib/leads/status";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -21,7 +21,7 @@ import { toast } from "sonner";
 import { fmtTime, cn } from "@/lib/utils";
 import { DashboardPage } from "@/components/dashboard-page";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Avatar, AvatarFallback } from "@udo-craft/ui";
+import { Avatar, AvatarFallback } from "@udo/ui";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 

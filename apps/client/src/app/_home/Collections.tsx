@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
-import { Section, SectionHeader } from "@udo-craft/ui";
-import { buttonVariants } from "@udo-craft/ui/components/ui/button-variants";
+import { Section, SectionHeader } from "@udo/ui";
+import { buttonVariants } from "@udo/ui/components/ui/button-variants";
 import { Link } from "@/i18n/navigation";
 import { CollectionsGrid } from "./CollectionsGrid";
 import type { HomeCtx } from "./context";

@@ -1,6 +1,6 @@
 ---
 name: eng-fixer
-description: Fast, cheap fixer for easy, mechanical changes in U:DO CRAFT - typos, lint errors, a single class or token swap, a one-line guard, a renamed import. Only for tasks with a precise spec and file list.
+description: Fast, cheap fixer for easy, mechanical changes in U:DO - typos, lint errors, a single class or token swap, a one-line guard, a renamed import. Only for tasks with a precise spec and file list.
 model: haiku
 ---
 

@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
-import { Section } from "@udo-craft/ui";
+import { Section } from "@udo/ui";
 import { Link } from "@/i18n/navigation";
 
 /** One quiet line pointing companies to /biz. No B2B offers on the shopper home. */

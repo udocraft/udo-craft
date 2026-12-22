@@ -7,7 +7,7 @@ import { User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface ShowcaseItem {
-  /** Customer wearing U:DO CRAFT clothing. Drop the file in public/auth/ */
+  /** Customer wearing U:DO clothing. Drop the file in public/auth/ */
   image: string;
   quote: string;
   name: string;

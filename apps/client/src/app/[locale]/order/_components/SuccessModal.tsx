@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CheckCircle, Loader2 } from "lucide-react";
-import { buttonVariants } from "@udo-craft/ui/components/ui/button-variants";
+import { buttonVariants } from "@udo/ui/components/ui/button-variants";
 import { createClient } from "@/lib/supabase/client";
 import { Link } from "@/i18n/navigation";
 import { CONFETTI_COLORS } from "@/lib/canvas-colors";

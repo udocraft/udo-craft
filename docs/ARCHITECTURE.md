@@ -1,10 +1,10 @@
 # Technical Architecture
 
-This document describes the high-level architecture of U:DO Craft and how different modules interact.
+This document describes the high-level architecture of U:DO and how different modules interact.
 
 ## 🏗 Overview
 
-U:DO Craft is a specialized ERP and E-commerce platform for the print-on-demand industry. It uses a **Monorepo** structure to share logic between the customer-facing storefront and the internal management dashboard.
+U:DO is a specialized ERP and E-commerce platform for the print-on-demand industry. It uses a **Monorepo** structure to share logic between the customer-facing storefront and the internal management dashboard.
 
 ## 🗺 Product Areas
 

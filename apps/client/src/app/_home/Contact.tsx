@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { ArrowRight, Instagram, Send } from "lucide-react";
-import { Section } from "@udo-craft/ui";
-import { buttonVariants } from "@udo-craft/ui/components/ui/button-variants";
+import { Section } from "@udo/ui";
+import { buttonVariants } from "@udo/ui/components/ui/button-variants";
 import { Link } from "@/i18n/navigation";
 import { ContactForm } from "@/components/ContactForm";
 import { cmsAttrs, cmsText, cmsValue, type HomeCtx } from "./context";

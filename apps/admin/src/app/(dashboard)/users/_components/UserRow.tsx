@@ -2,7 +2,7 @@
 
 import { memo } from "react";
 import Link from "next/link";
-import { Avatar, AvatarFallback, AvatarImage } from "@udo-craft/ui";
+import { Avatar, AvatarFallback, AvatarImage } from "@udo/ui";
 import { Badge } from "@/components/ui/badge";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { type AdminUser, STAGE_BADGE, fmtDate, fmtMoney, initials, stageLabel } from "./user-utils";

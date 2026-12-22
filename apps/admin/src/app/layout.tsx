@@ -4,11 +4,11 @@ import { Toaster } from "@/components/ui/sonner";
 import { ClarityInit } from "@/components/clarity";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { BootSplash } from "@udo-craft/ui";
+import { BootSplash } from "@udo/ui";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "U:DO Craft — Адмін панель",
+  title: "U:DO — Адмін панель",
   description: "B2B мерч-автоматизація. Панель управління.",
 };
 

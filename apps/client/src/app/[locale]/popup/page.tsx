@@ -108,7 +108,7 @@ export default function PopupPage() {
         aria-label="Навігація"
       >
         <div className={`pointer-events-auto inline-flex items-center gap-2 h-12 px-3 rounded-full bg-background border border-border transition-shadow duration-300 ${scrolled ? "shadow-lg" : "shadow-md"}`}>
-          <Link href="/" aria-label="U:DO CRAFT" className="shrink-0 pl-1 pr-2">
+          <Link href="/" aria-label="U:DO" className="shrink-0 pl-1 pr-2">
             <BrandLogoFull className="h-6 w-auto" color="var(--color-primary)" />
           </Link>
           <div className="hidden md:block w-px h-5 bg-border shrink-0" />
@@ -351,7 +351,7 @@ export default function PopupPage() {
       <footer className="bg-gray-950 py-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <BrandLogoFull className="h-7 w-auto opacity-60" />
-          <p className="text-gray-600 text-xs">© {new Date().getFullYear()} U:DO CRAFT. Всі права захищені.</p>
+          <p className="text-gray-600 text-xs">© {new Date().getFullYear()} U:DO. Всі права захищені.</p>
         </div>
       </footer>
     </div>

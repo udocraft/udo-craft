@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { RegisterRequestSchema } from "@udo-craft/shared";
+import { RegisterRequestSchema } from "@udo/shared";
 import { parseJsonBody } from "@/lib/api/request";
 import { createServiceClient } from "@/lib/supabase/service";
 import { emailLimitKey } from "@/lib/auth/otp";

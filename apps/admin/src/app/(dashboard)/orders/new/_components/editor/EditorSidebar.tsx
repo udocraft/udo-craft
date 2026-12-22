@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ArrowLeft, Layers, LayoutList, Pencil, Type, Upload } from "lucide-react";
-import { type SidebarTabId } from "@udo-craft/shared";
+import { type SidebarTabId } from "@udo/shared";
 
 export interface EditorSidebarProps {
   activeTab: SidebarTabId | null;

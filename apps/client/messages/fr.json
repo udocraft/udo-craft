@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "U:DO CRAFT — des vêtements à votre image",
+    "title": "U:DO — des vêtements à votre image",
     "description": "Créez en ligne un t-shirt, un sweat ou un manches longues avec votre propre visuel. Fabrication en 7 à 14 jours, livraison en Ukraine.",
-    "productTitle": "{name} | Personnalisation et confection | U:DO CRAFT",
+    "productTitle": "{name} | Personnalisation et confection | U:DO",
     "productDescription": "Commandez le vêtement d'entreprise {name} avec impression ou broderie personnalisée à partir de {min} pièces.",
-    "productNotFound": "Produit introuvable | U:DO CRAFT",
-    "popupTitle": "Popup merch pour votre événement | U:DO CRAFT",
+    "productNotFound": "Produit introuvable | U:DO",
+    "popupTitle": "Popup merch pour votre événement | U:DO",
     "popupDescription": "Un popup merch mobile : les invités personnalisent leurs vêtements et repartent avec sur place. Pour événements d'entreprise, conférences et festivals.",
-    "bizTitle": "U:DO CRAFT pour les entreprises — merch d'entreprise",
+    "bizTitle": "U:DO pour les entreprises — merch d'entreprise",
     "bizDescription": "B2B merch platform. We create clothing that becomes part of your corporate DNA."
   },
   "nav": {
@@ -28,7 +28,7 @@
     "signIn": "Se connecter",
     "cartItems": "Panier — {count} articles",
     "mainNav": "Navigation principale",
-    "logoLink": "U:DO CRAFT — retour à l'accueil",
+    "logoLink": "U:DO — retour à l'accueil",
     "skipToContent": "Aller au contenu principal",
     "designMerch": "Créez votre merch",
     "getQuote": "Demander un devis",
@@ -381,7 +381,7 @@
     },
     "columns": {
       "typical": "Typical supplier",
-      "udo": "U:DO Craft",
+      "udo": "U:DO",
       "printer": "Print shop"
     }
   },
@@ -431,12 +431,12 @@
   },
   "footer": {
     "tagline": "Des vêtements à votre image, de la pièce unique à la grande commande.",
-    "copyright": "U:DO CRAFT. Tous droits réservés.",
+    "copyright": "U:DO. Tous droits réservés.",
     "readyToStart": "Prêt à commencer ?",
     "readyDesc": "Dès une pièce · 7 à 14 jours · Livraison partout en Ukraine",
     "startProject": "Démarrer le projet",
     "ariaLabel": "Pied de page",
-    "homeLink": "U:DO CRAFT — retour à l'accueil",
+    "homeLink": "U:DO — retour à l'accueil",
     "columns": {
       "products": {
         "title": "Produits",
@@ -884,7 +884,7 @@
       "contacts": "Contact"
     },
     "book": "Réserver",
-    "footerCopyright": "U:DO CRAFT. Tous droits réservés.",
+    "footerCopyright": "U:DO. Tous droits réservés.",
     "menuOpen": "Ouvrir le menu",
     "menuClose": "Fermer le menu",
     "homeLink": "Accueil"

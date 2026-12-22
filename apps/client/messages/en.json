@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "U:DO CRAFT — clothing with your design",
+    "title": "U:DO — clothing with your design",
     "description": "Create a T-shirt, hoodie or longsleeve with your own print online. Made in 7–14 days, delivered across Ukraine.",
-    "productTitle": "{name} | Custom branding & sewing | U:DO CRAFT",
+    "productTitle": "{name} | Custom branding & sewing | U:DO",
     "productDescription": "Order corporate apparel {name} with custom print or embroidery from {min} units.",
-    "productNotFound": "Product not found | U:DO CRAFT",
-    "popupTitle": "Merch pop-up for your event | U:DO CRAFT",
+    "productNotFound": "Product not found | U:DO",
+    "popupTitle": "Merch pop-up for your event | U:DO",
     "popupDescription": "A mobile merch pop-up: guests customize apparel and take it home on the spot. For corporate events, conferences and festivals.",
-    "bizTitle": "U:DO CRAFT for business — corporate merch",
+    "bizTitle": "U:DO for business — corporate merch",
     "bizDescription": "B2B merch platform. We create clothing that becomes part of your corporate DNA."
   },
   "nav": {
@@ -28,7 +28,7 @@
     "signIn": "Sign In",
     "cartItems": "Cart — {count} items",
     "mainNav": "Main navigation",
-    "logoLink": "U:DO CRAFT — back to home",
+    "logoLink": "U:DO — back to home",
     "skipToContent": "Skip to main content",
     "designMerch": "Design your merch",
     "getQuote": "Get a quote",
@@ -381,7 +381,7 @@
     },
     "columns": {
       "typical": "Typical supplier",
-      "udo": "U:DO Craft",
+      "udo": "U:DO",
       "printer": "Print shop"
     }
   },
@@ -431,12 +431,12 @@
   },
   "footer": {
     "tagline": "Clothing with your design — from a single piece to a large order.",
-    "copyright": "U:DO CRAFT. All rights reserved.",
+    "copyright": "U:DO. All rights reserved.",
     "readyToStart": "Ready to start?",
     "readyDesc": "From one item · 7–14 days · Delivery across Ukraine",
     "startProject": "Start project",
     "ariaLabel": "Footer",
-    "homeLink": "U:DO CRAFT — back to home",
+    "homeLink": "U:DO — back to home",
     "columns": {
       "products": {
         "title": "Products",
@@ -884,7 +884,7 @@
       "contacts": "Contacts"
     },
     "book": "Book",
-    "footerCopyright": "U:DO CRAFT. All rights reserved.",
+    "footerCopyright": "U:DO. All rights reserved.",
     "menuOpen": "Open menu",
     "menuClose": "Close menu",
     "homeLink": "Home"

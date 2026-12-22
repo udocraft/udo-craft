@@ -3,7 +3,7 @@ import { verifyRegistrationResponse, type RegistrationResponseJSON } from "@simp
 import { isoBase64URL } from "@simplewebauthn/server/helpers";
 import { createServiceClient } from "@/lib/supabase/service";
 import { parseJsonBody } from "@/lib/api/request";
-import { PasskeyVerifyRequestSchema } from "@udo-craft/shared";
+import { PasskeyVerifyRequestSchema } from "@udo/shared";
 import { rateLimit } from "@/lib/rate-limit";
 import { passkeyOrigin, passkeyRpId, passkeyCookieOptions, PASSKEY_COOKIE } from "@/lib/auth/passkey";
 import { openPayload } from "@/lib/auth/session-link";

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button, SectionHeader } from "@udo-craft/ui";
+import { Button, SectionHeader } from "@udo/ui";
 import type { Testimonial } from "./testimonials-data";
 
 interface Labels { eyebrow: string; heading: string; list: string; prev: string; next: string }

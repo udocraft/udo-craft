@@ -7,7 +7,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "cart" });
   // Per-visitor content: nothing for a search engine here.
-  return { title: `${t("title")} — U:DO CRAFT`, robots: { index: false, follow: false } };
+  return { title: `${t("title")} — U:DO`, robots: { index: false, follow: false } };
 }
 
 export default async function CartPage({ params }: { params: Promise<{ locale: string }> }) {

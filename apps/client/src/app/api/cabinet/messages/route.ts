@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
-import { CabinetMessageRequestSchema } from "@udo-craft/shared";
+import { CabinetMessageRequestSchema } from "@udo/shared";
 import { parseJsonBody } from "@/lib/api/request";
 import { ilikeExact } from "@/lib/auth/email-match";
 import { createServiceClient } from "@/lib/supabase/service";

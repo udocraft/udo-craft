@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
-import { Product, PrintZone, Material, ProductColorVariant, useCustomizer, discountPctForQty, DEFAULT_DISCOUNT_GRID, type SidebarTabId, resolveProductImages, getCustomizableImages } from "@udo-craft/shared";
+import { Product, PrintZone, Material, ProductColorVariant, useCustomizer, discountPctForQty, DEFAULT_DISCOUNT_GRID, type SidebarTabId, resolveProductImages, getCustomizableImages } from "@udo/shared";
 import { ArrowLeft, X, Loader2, Layers, Pencil, Type, Upload, LayoutList, MirrorRound, PackageOpen } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,7 @@ import TextPanel from "./editor/TextPanel";
 import UploadPanel from "./editor/UploadPanel";
 import MobileSheet from "./editor/MobileSheet";
 import LayersList from "@/components/layers-list";
-import type { TextComposition } from "@udo-craft/shared";
+import type { TextComposition } from "@udo/shared";
 import { useLayersBadge } from "@/hooks/useLayersBadge";
 
 const ProductCanvas = dynamic(() => import("@/components/product-canvas"), { ssr: false });
@@ -111,7 +111,7 @@ export function Customizer({ product, printZones, sizeChart, materials, variants
   const [drawingEditLayerId, setDrawingEditLayerId] = useState<string | null>(null);
 
   // Tab title badge
-  useLayersBadge(layers.length, `${product.name} — U:DO CRAFT Admin`);
+  useLayersBadge(layers.length, `${product.name} — U:DO Admin`);
 
   const productImages = getCustomizableImages(
     resolveProductImages(

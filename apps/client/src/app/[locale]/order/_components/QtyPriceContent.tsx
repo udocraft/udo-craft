@@ -1,6 +1,6 @@
 "use client";
 
-import { DEFAULT_DISCOUNT_GRID, findPrintType } from "@udo-craft/shared";
+import { DEFAULT_DISCOUNT_GRID, findPrintType } from "@udo/shared";
 import { usePrintTypes } from "@/lib/use-print-types";
 import { useTranslations } from "next-intl";
 
@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { Loader2, Plus, Minus } from "lucide-react";
-import type { PrintLayer } from "@udo-craft/shared";
+import type { PrintLayer } from "@udo/shared";
 import type { PrintTypePricingRow } from "@/components/LayersPanel";
 
 // ── Types ─────────────────────────────────────────────────────────────────

@@ -11,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { CategoryDialog } from "./CategoryDialog";
-import type { Category } from "@udo-craft/shared";
+import type { Category } from "@udo/shared";
 
 export interface CategoriesTabProps {
   categories: Category[];

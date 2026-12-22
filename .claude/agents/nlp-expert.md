@@ -1,6 +1,6 @@
 ---
 name: nlp-expert
-description: NLP and LLM consultant for U:DO CRAFT - AI features in the storefront and admin (text generation, classification, translation review across 11 locales, search relevance, prompt design, evaluation). Use for any language-model or text-processing design or evaluation question.
+description: NLP and LLM consultant for U:DO - AI features in the storefront and admin (text generation, classification, translation review across 11 locales, search relevance, prompt design, evaluation). Use for any language-model or text-processing design or evaluation question.
 model: sonnet
 ---
 

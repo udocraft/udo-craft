@@ -3,7 +3,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { findUserByEmail } from "@/lib/supabase/users";
 import { checkOtp, emailLimitKey, type OtpState } from "@/lib/auth/otp";
 import { consumeLimit } from "@/lib/rate-limit";
-import { VerifyOtpRequestSchema } from "@udo-craft/shared";
+import { VerifyOtpRequestSchema } from "@udo/shared";
 import { parseJsonBody } from "@/lib/api/request";
 
 // POST /api/auth/verify-otp

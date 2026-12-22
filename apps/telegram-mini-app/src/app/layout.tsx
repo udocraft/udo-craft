@@ -8,7 +8,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "UDO Craft - Telegram Mini App",
+  title: "U:DO - Telegram Mini App",
   description: "Custom merchandise and corporate clothing production",
 };
 

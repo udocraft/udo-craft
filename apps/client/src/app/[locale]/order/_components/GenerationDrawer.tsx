@@ -15,8 +15,8 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAIGeneration } from "./useAIGeneration";
 import { dataUrlToFile } from "../_lib/dataUrlToFile";
 
-import type { PrintLayer } from "@udo-craft/shared";
-import type { PrintTypePricingRow } from "@udo-craft/shared";
+import type { PrintLayer } from "@udo/shared";
+import type { PrintTypePricingRow } from "@udo/shared";
 import type { AiQuotaState } from "@/hooks/useAiQuota";
 
 const MAX_GENERATIONS = 1;

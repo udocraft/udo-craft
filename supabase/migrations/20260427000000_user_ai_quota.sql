@@ -1,6 +1,6 @@
 -- ============================================================
 -- AI Quota Migration
--- U:DO Craft — per-user AI generation quota tracking
+-- U:DO — per-user AI generation quota tracking
 --
 -- Apply with:  supabase db push  (or  supabase migration up)
 -- Idempotent:  safe to run multiple times

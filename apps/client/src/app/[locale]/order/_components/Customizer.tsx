@@ -3,8 +3,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import type { PrintLayer, SidebarTabId } from "@udo-craft/shared";
-import type { Product, PrintZone, Material, ProductColorVariant } from "@udo-craft/shared";
+import type { PrintLayer, SidebarTabId } from "@udo/shared";
+import type { Product, PrintZone, Material, ProductColorVariant } from "@udo/shared";
 import { QtyPriceContent } from "./QtyPriceContent";
 import { CustomizerLayout } from "./CustomizerLayout";
 import { CustomizerCanvas } from "./CustomizerCanvas";
@@ -21,7 +21,7 @@ import UploadPanel from "./editor/UploadPanel";
 import MobileSheet from "./editor/MobileSheet";
 import type { TextLayerPatch } from "./editor/TextPanel";
 import LayersList from "@/components/LayersList";
-import type { TextComposition } from "@udo-craft/shared";
+import type { TextComposition } from "@udo/shared";
 import { useLayersBadge } from "@/hooks/useLayersBadge";
 import type { AiQuotaState } from "@/hooks/useAiQuota";
 import { PaywallModal } from "@/components/PaywallModal";
@@ -227,7 +227,7 @@ export function Customizer({
   };
 
   // Tab title badge — shows layer count
-  useLayersBadge(s.layers.length, `${product.name} — U:DO CRAFT`);
+  useLayersBadge(s.layers.length, `${product.name} — U:DO`);
 
   // First-visit onboarding tour (once per browser)
   useEffect(() => {

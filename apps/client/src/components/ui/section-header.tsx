@@ -1,1 +1,1 @@
-export * from "@udo-craft/ui/components/ui/section-header"
+export * from "@udo/ui/components/ui/section-header"

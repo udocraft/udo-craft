@@ -1,10 +1,10 @@
 "use client";
 
-import { DEFAULT_DISCOUNT_GRID, discountPctForQty } from "@udo-craft/shared";
+import { DEFAULT_DISCOUNT_GRID, discountPctForQty } from "@udo/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BadgePercent, Check, ChevronDown, Clock3, Minus, Plus, ShieldCheck, Tags, Truck } from "lucide-react";
-import { Button } from "@udo-craft/ui";
+import { Button } from "@udo/ui";
 import { Link } from "@/i18n/navigation";
 import { SizeChartModal } from "@/components/SizeChartModal";
 import { ProductGallery } from "../_gallery";

@@ -2,7 +2,7 @@
 
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { ClarityInit } from "@udo-craft/ui";
+import { ClarityInit } from "@udo/ui";
 import { useConsent } from "@/lib/consent";
 
 const CLARITY_ID = "w7kk9avzfh";

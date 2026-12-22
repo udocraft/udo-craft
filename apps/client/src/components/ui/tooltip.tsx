@@ -1,1 +1,1 @@
-export * from "@udo-craft/ui/components/ui/tooltip"
+export * from "@udo/ui/components/ui/tooltip"

@@ -1,6 +1,6 @@
 # Admin Project Guide & UI Standards
 
-This document defines the foundational mandates for the U:DO Craft Admin application. All new features and refactors MUST adhere to these standards to ensure consistency and a high-quality user experience.
+This document defines the foundational mandates for the U:DO Admin application. All new features and refactors MUST adhere to these standards to ensure consistency and a high-quality user experience.
 
 ## Core Anatomy of an Admin Page
 

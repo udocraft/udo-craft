@@ -7,7 +7,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { passkeyRpId, passkeyCookieOptions, PASSKEY_COOKIE, PASSKEY_RP_NAME } from "@/lib/auth/passkey";
 import { sealPayload } from "@/lib/auth/session-link";
 import { parseJsonBody } from "@/lib/api/request";
-import { PasskeyRegisterOptionsRequestSchema } from "@udo-craft/shared";
+import { PasskeyRegisterOptionsRequestSchema } from "@udo/shared";
 
 // POST /api/auth/passkey/register/options — body: { name, email }
 export async function POST(req: NextRequest) {

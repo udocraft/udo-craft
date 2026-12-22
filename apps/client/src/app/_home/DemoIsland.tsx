@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Loader2, Upload, X } from "lucide-react";
-import { Button } from "@udo-craft/ui";
+import { Button } from "@udo/ui";
 import { useRouter } from "@/i18n/navigation";
 import { saveHandoffFile } from "@/lib/upload-handoff";
 

@@ -1,6 +1,6 @@
 # UI/UX Standards & Consistency Guide
 
-This document defines the mandatory UI/UX standards for both **Client** and **Admin** applications of U:DO Craft. All new features and refactors MUST adhere to these standards to ensure end-to-end consistency and a high-quality SaaS experience.
+This document defines the mandatory UI/UX standards for both **Client** and **Admin** applications of U:DO. All new features and refactors MUST adhere to these standards to ensure end-to-end consistency and a high-quality SaaS experience.
 
 ## 🏛 Core Mandates
 
@@ -10,7 +10,7 @@ This document defines the mandatory UI/UX standards for both **Client** and **Ad
 *   **Consistency:** If a component exists in `packages/ui`, use it. If not, create it there first if it's shared.
 
 ### Server components and links
-*   `Button asChild` loses its classes when the child is a client `Link` passed from a **server** component. In server code style links with `buttonVariants` (`@udo-craft/ui/components/ui/button-variants`, no `"use client"`): `<Link className={buttonVariants({ variant: "primary", size: "lg" })}>`. In client components `asChild` is fine.
+*   `Button asChild` loses its classes when the child is a client `Link` passed from a **server** component. In server code style links with `buttonVariants` (`@udo/ui/components/ui/button-variants`, no `"use client"`): `<Link className={buttonVariants({ variant: "primary", size: "lg" })}>`. In client components `asChild` is fine.
 *   Hex colours only in `src/lib/canvas-colors.ts` (garment, ink and canvas data). UI chrome uses tokens; dark bands use the `.inverse` scope.
 
 ### 2. Sizing & Touch Targets (Apple HIG Standard)
@@ -29,7 +29,7 @@ This document defines the mandatory UI/UX standards for both **Client** and **Ad
 ### 4. Responsive Layout Standards
 *   **Outer Padding:** Use `px-4 md:px-6` for headers, toolbars, and main content wrappers.
 *   **Content Padding:** Standardize on `p-6` (24px) for cards and inner sections.
-*   **Containers:** Use the `Container` primitive from `@udo-craft/ui` (`default` = `max-w-6xl`, `prose` = `max-w-3xl`) with the `--spacing-gutter` gutter, and `Section` / `SectionHeader` for page bands. Tokens live in `apps/client/src/app/globals.css` (`@theme`).
+*   **Containers:** Use the `Container` primitive from `@udo/ui` (`default` = `max-w-6xl`, `prose` = `max-w-3xl`) with the `--spacing-gutter` gutter, and `Section` / `SectionHeader` for page bands. Tokens live in `apps/client/src/app/globals.css` (`@theme`).
 *   **Type & colour:** No `text-[...]` or `bg-[#...]` classes (ESLint blocks them). Use the type scale (`text-xs` is the 12px floor, `text-eyebrow`, `text-h1`…`text-h4`, `text-lede`) and colour tokens; wrap dark sections in `.inverse` (or `Section tone="inverse"`).
 
 ## 🛠 Role-Specific Layouts

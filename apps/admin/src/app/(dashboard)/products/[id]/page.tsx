@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { DashboardPage } from "@/components/dashboard-page";
 import { ProductForm, type ProductFormData } from "../_components/ProductForm";
-import type { ProductImage, ProductMarketingMeta } from "@udo-craft/shared";
+import type { ProductImage, ProductMarketingMeta } from "@udo/shared";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 

@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import React, { useState } from "react";
-import type { Product, Material, ProductColorVariant, PrintLayer } from "@udo-craft/shared";
+import type { Product, Material, ProductColorVariant, PrintLayer } from "@udo/shared";
 import LayersPanel, { type PrintTypePricingRow } from "@/components/LayersPanel";
 import { ArrowLeft, Check } from "lucide-react";
 import type { TextLayerPatch } from "./editor/TextPanel";

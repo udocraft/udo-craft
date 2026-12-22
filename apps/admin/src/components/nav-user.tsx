@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { Avatar, AvatarFallback, AvatarImage } from "@udo-craft/ui";
+import { Avatar, AvatarFallback, AvatarImage } from "@udo/ui";
 import {
   DropdownMenu,
   DropdownMenuContent,

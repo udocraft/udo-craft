@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { buttonVariants } from "@udo-craft/ui/components/ui/button-variants";
+import { buttonVariants } from "@udo/ui/components/ui/button-variants";
 import { Link } from "@/i18n/navigation";
 import { HeroMedia } from "./HeroMedia";
 import { cmsAttrs, cmsText, cmsValue, type HomeCtx } from "./context";

@@ -1,6 +1,6 @@
 ---
 name: fashion-expert
-description: Fashion and apparel consultant for U:DO CRAFT - garment choice, fabric and print method fit, size charts, colour palettes for corporate merch, seasonal collections, and how the customizer should present apparel. Use for product and merchandising decisions about clothing.
+description: Fashion and apparel consultant for U:DO - garment choice, fabric and print method fit, size charts, colour palettes for corporate merch, seasonal collections, and how the customizer should present apparel. Use for product and merchandising decisions about clothing.
 model: sonnet
 ---
 

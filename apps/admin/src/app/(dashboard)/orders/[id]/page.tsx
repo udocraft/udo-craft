@@ -1,6 +1,6 @@
 "use client";
 
-import { LEAD_STATUSES, LEAD_STATUS_LABELS, canTransitionLead } from "@udo-craft/shared";
+import { LEAD_STATUSES, LEAD_STATUS_LABELS, canTransitionLead } from "@udo/shared";
 import { updateLeadStatus } from "@/lib/leads/status";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { fmtTime } from "@/lib/utils";
-import { PREDEFINED_TAGS } from "@udo-craft/shared";
+import { PREDEFINED_TAGS } from "@udo/shared";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 

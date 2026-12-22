@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Section, SectionHeader } from "@udo-craft/ui";
+import { Section, SectionHeader } from "@udo/ui";
 import { StepsProgress } from "./StepsProgress";
 
 const STEPS = ["0", "1", "2"] as const;

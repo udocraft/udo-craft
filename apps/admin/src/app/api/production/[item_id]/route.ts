@@ -1,6 +1,6 @@
 import { requireAdminPermission } from "@/lib/authz/guard";
 import { NextResponse } from "next/server";
-import { OrderItem } from "@udo-craft/shared";
+import { OrderItem } from "@udo/shared";
 
 export async function GET(request: Request, { params }: { params: { item_id: string } }) {
   const authz = await requireAdminPermission("erp.read");

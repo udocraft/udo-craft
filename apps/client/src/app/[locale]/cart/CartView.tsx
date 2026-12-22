@@ -2,7 +2,7 @@
 
 import { ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Button } from "@udo-craft/ui";
+import { Button } from "@udo/ui";
 import { Link } from "@/i18n/navigation";
 import { MockupViewer } from "@/components/MockupViewer";
 import { useCart } from "@/hooks/useCart";

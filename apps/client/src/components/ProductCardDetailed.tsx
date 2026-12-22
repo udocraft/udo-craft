@@ -7,8 +7,8 @@ import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { localizedField } from "@/lib/localized-field";
 import { Plus } from "lucide-react";
-import type { Product, ProductColorVariant, Material } from "@udo-craft/shared";
-import { resolveProductImages, getAllImages } from "@udo-craft/shared/product-images";
+import type { Product, ProductColorVariant, Material } from "@udo/shared";
+import { resolveProductImages, getAllImages } from "@udo/shared/product-images";
 import { NEUTRAL_SWATCH, isLightSwatch } from "@/lib/canvas-colors";
 
 interface ProductCardDetailedProps {

@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import React from "react";
 import { ArrowLeft, Layers, LayoutList, Loader2, Palette, Pencil, PackageOpen, Type, Upload } from "lucide-react";
-import { type SidebarTabId } from "@udo-craft/shared";
+import { type SidebarTabId } from "@udo/shared";
 import { CustomizerMobileSheet } from "./CustomizerMobileSheet";
 
 // ── Mobile tab config ─────────────────────────────────────────────────────

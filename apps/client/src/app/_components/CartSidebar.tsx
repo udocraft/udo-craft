@@ -6,7 +6,7 @@ import { MockupViewer } from "@/components/MockupViewer";
 import type { CartItem } from "@/hooks/useCart";
 import { useTranslations } from "next-intl";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Button } from "@udo-craft/ui";
+import { Button } from "@udo/ui";
 
 interface CartSidebarProps {
   open: boolean;

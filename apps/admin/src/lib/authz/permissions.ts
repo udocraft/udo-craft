@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import type { AdminPermission } from "@udo-craft/authz";
+import type { AdminPermission } from "@udo/authz";
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 

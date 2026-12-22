@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import React, { useRef, useState, useEffect } from "react";
 import { GripVertical, Trash2, Type, Copy } from "lucide-react";
-import { findPrintType, printTypeBg, type PrintLayer, type PrintTypeDef, type PrintTypeId } from "@udo-craft/shared";
+import { findPrintType, printTypeBg, type PrintLayer, type PrintTypeDef, type PrintTypeId } from "@udo/shared";
 import { usePrintTypes } from "@/lib/use-print-types";
 import { CHECKER_LIGHT, INK_BLACK } from "@/lib/canvas-colors";
 

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { LucideIcon } from "lucide-react";
-import { Container } from "@udo-craft/ui";
+import { Container } from "@udo/ui";
 
 interface MaterialSectionProps {
   id: string;

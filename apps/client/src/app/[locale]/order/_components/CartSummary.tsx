@@ -8,7 +8,7 @@ import { getSessionId, getVisitorId, track } from "@/lib/analytics";
 import { FileDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { sound } from "@/lib/sound";
-import type { PrintLayer } from "@udo-craft/shared";
+import type { PrintLayer } from "@udo/shared";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ContactForm, checkoutErrors, type CheckoutField } from "./ContactForm";

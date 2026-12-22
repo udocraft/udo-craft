@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { ELEMENT_PRESETS } from "@udo-craft/shared";
+import { ELEMENT_PRESETS } from "@udo/shared";
 
 // ── Types ─────────────────────────────────────────────────────────────────
 

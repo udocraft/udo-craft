@@ -25,7 +25,7 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
 
   const jsonLd = [
     organizationJsonLd(SITE_URL, tMeta("description"), ctx.cms),
-    { "@context": "https://schema.org", "@type": "WebSite", name: "U:DO CRAFT", url: SITE_URL, inLanguage: locale },
+    { "@context": "https://schema.org", "@type": "WebSite", name: "U:DO", url: SITE_URL, inLanguage: locale },
     faqJsonLd(faqItems),
   ];
 

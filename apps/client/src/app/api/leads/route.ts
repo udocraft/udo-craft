@@ -1,10 +1,10 @@
-import { CreateLeadRequestSchema } from "@udo-craft/shared";
+import { CreateLeadRequestSchema } from "@udo/shared";
 import { parseJsonBody } from "@/lib/api/request";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getSupabaseServiceEnv } from "@/lib/supabase/env";
 import { sendOrderConfirmation, sendContactNotification } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
-import { priceOrderLine, type PricedLayer, type PrintPricingRow } from "@udo-craft/shared";
+import { priceOrderLine, type PricedLayer, type PrintPricingRow } from "@udo/shared";
 import { NextRequest, NextResponse } from "next/server";
 
 // SERVICE ROLE JUSTIFICATION:

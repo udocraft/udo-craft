@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { Instagram, Send, ArrowRight, Check, Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { resetConsent } from "@/lib/consent";
-import { Button } from "@udo-craft/ui";
+import { Button } from "@udo/ui";
 import { FooterWordmark } from "./FooterWordmark";
 
 interface FooterSectionProps {

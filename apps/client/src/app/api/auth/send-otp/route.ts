@@ -5,7 +5,7 @@ import { findUserByEmail } from "@/lib/supabase/users";
 import { emailLimitKey, generateOtp, hashOtp, OTP_TTL_MS } from "@/lib/auth/otp";
 import { sealRegisterToken } from "@/lib/auth/register-token";
 import { consumeLimit } from "@/lib/rate-limit";
-import { SendOtpRequestSchema } from "@udo-craft/shared";
+import { SendOtpRequestSchema } from "@udo/shared";
 import { parseJsonBody } from "@/lib/api/request";
 
 let resendClient: Resend | null = null;
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
       registerToken = sealRegisterToken(email, otp);
     }
 
-    const subject = isReset ? "Відновлення паролю — U:DO CRAFT" : "Підтвердження email — U:DO CRAFT";
+    const subject = isReset ? "Відновлення паролю — U:DO" : "Підтвердження email — U:DO";
     const heading = isReset ? "Відновлення паролю" : "Підтвердіть ваш email";
     const bodyText = isReset
       ? "Ви запросили відновлення паролю. Введіть код нижче:"
@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
           <!-- Header -->
           <tr>
             <td style="background:#eeeeff;padding:32px 40px;text-align:center;border-bottom:1px solid #ddddf5;">
-              <img src="${logoUrl}" alt="U:DO CRAFT" width="140" height="auto" style="display:block;margin:0 auto;max-width:140px;height:auto;" />
+              <img src="${logoUrl}" alt="U:DO" width="140" height="auto" style="display:block;margin:0 auto;max-width:140px;height:auto;" />
             </td>
           </tr>
           <!-- Body -->
@@ -117,7 +117,7 @@ export async function POST(req: NextRequest) {
           <!-- Footer -->
           <tr>
             <td style="padding:20px 40px;border-top:1px solid #f0f0f0;text-align:center;">
-              <p style="margin:0;font-size:12px;color:#bbb;font-family:'Cousine','Courier New',Courier,monospace;">© 2025 U:DO CRAFT · <a href="${appUrl}" style="color:#1B18AC;text-decoration:none;">u-do-craft.store</a></p>
+              <p style="margin:0;font-size:12px;color:#bbb;font-family:'Cousine','Courier New',Courier,monospace;">© 2025 U:DO · <a href="${appUrl}" style="color:#1B18AC;text-decoration:none;">u-do-craft.store</a></p>
             </td>
           </tr>
         </table>
@@ -128,7 +128,7 @@ export async function POST(req: NextRequest) {
 </html>`;
 
     const { error } = await getResend().emails.send({
-      from: "U:DO CRAFT <noreply@u-do-craft.store>",
+      from: "U:DO <noreply@u-do-craft.store>",
       to: email,
       subject,
       html,

@@ -10,7 +10,7 @@ interface BrandLogoProps {
 }
 
 /**
- * U:DO CRAFT brand logo.
+ * U:DO brand logo.
  * Uses currentColor by default — wrap in a text-* class to tint it.
  * Pass color="var(--brand-primary)" or a hex to pin the color explicitly.
  */
@@ -36,7 +36,7 @@ export function BrandLogo({ compact = false, className, color = "currentColor" }
         viewBox="0 0 78 24"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        aria-label="U:DO Craft"
+        aria-label="U:DO"
         role="img"
       >
         <path d="M0 0H8.72727V10.9091H10.9091V0H19.6364V14.1818C19.6364 20.4545 15.2406 24 9.81818 24C4.39575 24 0 20.1818 0 14.1818V0Z" fill={color} />
@@ -57,7 +57,7 @@ export function BrandLogoFull({ className, color = "currentColor" }: { className
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
-      aria-label="U:DO CRAFT"
+      aria-label="U:DO"
       role="img"
     >
       <path d="M0 0H87.2727V109.091H109.091V0H196.364V141.818C196.364 204.545 152.406 240 98.1818 240C43.9575 240 0 201.818 0 141.818V0Z" fill={color} />
