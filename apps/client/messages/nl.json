@@ -1228,7 +1228,9 @@
       "retry": "Opnieuw proberen",
       "retryShort": "Opnieuw",
       "settings": "Instellingen",
-      "size": "Maat"
+      "size": "Maat",
+      "add": "Toevoegen",
+      "done": "Klaar"
     },
     "tabs": {
       "prints": "Prints",
@@ -1296,7 +1298,9 @@
       "noteLabel": "Let op:",
       "noteText": "Prijzen zijn indicatief. De eindprijs kan veranderen nadat een medewerker de bestelling bevestigt.",
       "itemNote": "Notitie bij dit item",
-      "notePlaceholder": "Speciale wensen..."
+      "notePlaceholder": "Speciale wensen...",
+      "decrease": "Aantal verlagen",
+      "increase": "Aantal verhogen"
     },
     "layout": {
       "removeBgTitle": "Achtergrond verwijderen met AI",
@@ -1382,7 +1386,8 @@
         "decorative": "Decoratief",
         "handwritten": "Handgeschreven",
         "technical": "Technisch"
-      }
+      },
+      "font": "Lettertype"
     },
     "prints": {
       "prompts": {
@@ -1444,7 +1449,10 @@
         "neck_inner": "Binnenlabel",
         "sleeve_left": "Linkermouw",
         "sleeve_right": "Rechtermouw"
-      }
+      },
+      "noPhotoTitle": "Nog geen foto",
+      "noPhotoText": "Je kunt toch ontwerpen. De drukformaten blijven gelijk.",
+      "photoFailed": "Productfoto kon niet worden geladen"
     },
     "layers": {
       "layer": "Laag",
@@ -1452,7 +1460,8 @@
       "setupText": "Kies type en formaat van de bedrukking. De prijs wordt automatisch bijgewerkt.",
       "printType": "Type bedrukking",
       "printSize": "Formaat bedrukking",
-      "image": "Afbeelding"
+      "image": "Afbeelding",
+      "style": "Stijl"
     },
     "paywall": {
       "title": "Voor AI heb je een account nodig",
@@ -1483,7 +1492,7 @@
       },
       "layers": {
         "title": "Lagen",
-        "body": "Alle elementen van je ontwerp in één lijst. Herschikken, dupliceren, verwijderen. De gekozen laag heeft een eigen balk boven het canvas."
+        "body": "Alle elementen van je ontwerp in één lijst. Herschikken, dupliceren, verwijderen. Kies een laag om de instellingen te openen."
       },
       "mode": {
         "title": "Ontwerp en voorbeeld",
@@ -1524,6 +1533,16 @@
       "emptyBody": "Voeg in ontwerpmodus een afbeelding, tekst of print toe en we tonen het kledingstuk vanuit meerdere hoeken.",
       "backToDesign": "Terug naar ontwerp",
       "readOnly": "Alleen voorbeeld."
+    },
+    "buy": {
+      "chooseSize": "Kies een maat",
+      "choosePrintSize": "Kies een drukformaat"
+    },
+    "leave": {
+      "title": "Editor verlaten?",
+      "text": "Niet-opgeslagen wijzigingen gaan verloren.",
+      "stay": "Blijven",
+      "go": "Verlaten"
     }
   },
   "sizeChart": {

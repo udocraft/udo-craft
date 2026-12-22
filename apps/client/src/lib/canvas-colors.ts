@@ -84,3 +84,24 @@ export const TOOL_ART = {
   eraserEdge: "#d97f8e",
   highlight: "#ffffff",
 } as const;
+
+/** WCAG relative luminance of a #rrggbb colour; null when it is not one. */
+function luminance(hex: string): number | null {
+  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!match) return null;
+  const [r, g, b] = match.slice(1).map((part) => {
+    const v = parseInt(part, 16) / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Starting colour for new text: the wanted ink, or white or black where it would not show on the garment. */
+export function readableInk(ink: string, garment?: string | null): string {
+  const a = luminance(ink);
+  const b = garment ? luminance(garment) : null;
+  if (a === null || b === null) return ink;
+  const contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  if (contrast >= 2) return ink;
+  return b < 0.18 ? INK_WHITE : INK_BLACK;
+}

@@ -1228,7 +1228,9 @@
       "retry": "Réessayer",
       "retryShort": "Réessayer",
       "settings": "Réglages",
-      "size": "Taille"
+      "size": "Taille",
+      "add": "Ajouter",
+      "done": "Terminé"
     },
     "tabs": {
       "prints": "Visuels",
@@ -1296,7 +1298,9 @@
       "noteLabel": "Important :",
       "noteText": "Les prix sont indicatifs. Le prix final peut changer après confirmation par un conseiller.",
       "itemNote": "Note pour cet article",
-      "notePlaceholder": "Demandes particulières..."
+      "notePlaceholder": "Demandes particulières...",
+      "decrease": "Diminuer la quantité",
+      "increase": "Augmenter la quantité"
     },
     "layout": {
       "removeBgTitle": "Suppression de l'arrière-plan par IA",
@@ -1382,7 +1386,8 @@
         "decorative": "Décorative",
         "handwritten": "Manuscrite",
         "technical": "Technique"
-      }
+      },
+      "font": "Police"
     },
     "prints": {
       "prompts": {
@@ -1444,7 +1449,10 @@
         "neck_inner": "Étiquette intérieure",
         "sleeve_left": "Manche gauche",
         "sleeve_right": "Manche droite"
-      }
+      },
+      "noPhotoTitle": "Pas encore de photo",
+      "noPhotoText": "Vous pouvez quand même créer. Les tailles d’impression restent les mêmes.",
+      "photoFailed": "Impossible de charger la photo du produit"
     },
     "layers": {
       "layer": "Calque",
@@ -1452,7 +1460,8 @@
       "setupText": "Choisissez le type et la taille d'impression. Le prix se met à jour automatiquement.",
       "printType": "Type d'impression",
       "printSize": "Taille d'impression",
-      "image": "Image"
+      "image": "Image",
+      "style": "Style"
     },
     "paywall": {
       "title": "L'IA nécessite un compte",
@@ -1483,7 +1492,7 @@
       },
       "layers": {
         "title": "Calques",
-        "body": "Tous les éléments de votre design dans une liste. Réordonnez, dupliquez, supprimez. Le calque sélectionné a sa propre barre au-dessus."
+        "body": "Tous les éléments de votre design dans une liste. Réordonnez, dupliquez, supprimez. Sélectionnez un calque pour ouvrir ses réglages."
       },
       "mode": {
         "title": "Design et aperçu",
@@ -1524,6 +1533,16 @@
       "emptyBody": "Ajoutez une image, du texte ou un imprimé en mode design et nous montrerons le vêtement sous plusieurs angles.",
       "backToDesign": "Retour au design",
       "readOnly": "Aperçu uniquement."
+    },
+    "buy": {
+      "chooseSize": "Choisir une taille",
+      "choosePrintSize": "Choisir la taille d’impression"
+    },
+    "leave": {
+      "title": "Quitter l’éditeur ?",
+      "text": "Les modifications non enregistrées seront perdues.",
+      "stay": "Rester",
+      "go": "Quitter"
     }
   },
   "sizeChart": {

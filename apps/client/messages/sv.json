@@ -1228,7 +1228,9 @@
       "retry": "Försök igen",
       "retryShort": "Försök igen",
       "settings": "Inställningar",
-      "size": "Storlek"
+      "size": "Storlek",
+      "add": "Lägg till",
+      "done": "Klar"
     },
     "tabs": {
       "prints": "Tryck",
@@ -1296,7 +1298,9 @@
       "noteLabel": "Obs:",
       "noteText": "Priserna är ungefärliga. Slutpriset kan ändras när en handläggare bekräftat beställningen.",
       "itemNote": "Anteckning för artikeln",
-      "notePlaceholder": "Särskilda önskemål..."
+      "notePlaceholder": "Särskilda önskemål...",
+      "decrease": "Minska antal",
+      "increase": "Öka antal"
     },
     "layout": {
       "removeBgTitle": "Tar bort bakgrunden med AI",
@@ -1382,7 +1386,8 @@
         "decorative": "Dekorativ",
         "handwritten": "Handskrivet",
         "technical": "Teknisk"
-      }
+      },
+      "font": "Typsnitt"
     },
     "prints": {
       "prompts": {
@@ -1444,7 +1449,10 @@
         "neck_inner": "Innerlapp",
         "sleeve_left": "Vänster ärm",
         "sleeve_right": "Höger ärm"
-      }
+      },
+      "noPhotoTitle": "Inget foto än",
+      "noPhotoText": "Du kan designa ändå. Tryckstorlekarna är desamma.",
+      "photoFailed": "Produktfotot kunde inte laddas"
     },
     "layers": {
       "layer": "Lager",
@@ -1452,7 +1460,8 @@
       "setupText": "Välj trycktyp och storlek. Priset uppdateras automatiskt.",
       "printType": "Trycktyp",
       "printSize": "Tryckstorlek",
-      "image": "Bild"
+      "image": "Bild",
+      "style": "Stil"
     },
     "paywall": {
       "title": "AI kräver ett konto",
@@ -1483,7 +1492,7 @@
       },
       "layers": {
         "title": "Lager",
-        "body": "Alla element i designen i en lista. Ändra ordning, duplicera, ta bort. Det valda lagret har en egen verktygsrad ovanför ytan."
+        "body": "Alla element i designen i en lista. Ändra ordning, duplicera, ta bort. Välj ett lager för att öppna dess inställningar."
       },
       "mode": {
         "title": "Design och förhandsvisning",
@@ -1524,6 +1533,16 @@
       "emptyBody": "Lägg till en bild, text eller ett tryck i designläget så visar vi plagget från flera vinklar.",
       "backToDesign": "Tillbaka till design",
       "readOnly": "Endast förhandsvisning."
+    },
+    "buy": {
+      "chooseSize": "Välj storlek",
+      "choosePrintSize": "Välj tryckstorlek"
+    },
+    "leave": {
+      "title": "Lämna redigeraren?",
+      "text": "Osparade ändringar går förlorade.",
+      "stay": "Stanna",
+      "go": "Lämna"
     }
   },
   "sizeChart": {

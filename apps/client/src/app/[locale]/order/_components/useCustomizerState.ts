@@ -12,6 +12,9 @@ import type { CartItem } from "./Customizer";
 import { useCustomizerDraft } from "./useCustomizerDraft";
 import type { CustomizerSharePayload } from "../_lib/customizerShare";
 import { hydrateSharePayload } from "../_lib/customizerShare";
+import { INK_BLACK, readableInk } from "@/lib/canvas-colors";
+import { LayerHistory } from "../_lib/layerHistory";
+import { closestPrintSize } from "../_lib/printSize";
 
 interface ProductWithConfig extends Product {
   size_chart_id?: string | null;
@@ -47,15 +50,14 @@ export function useCustomizerState({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const canvasSaveRef = useRef<(() => string) | null>(null);
   const fabricCanvasRef = useRef<import("fabric").fabric.Canvas | null>(null);
-  const [mobileSheet, setMobileSheet] = useState<"config" | "price" | null>(null);
   const [activeTab, setActiveTab] = useState<SidebarTabId | null>(null);
   const [mounted, setMounted] = useState(false);
 
   // ── Undo/redo history ─────────────────────────────────────────────────
-  const [undoStack, setUndoStack] = useState<PrintLayer[][]>([]);
-  const [redoStack, setRedoStack] = useState<PrintLayer[][]>([]);
-  const undoStackRef = useRef<PrintLayer[][]>([]);
-  const redoStackRef = useRef<PrintLayer[][]>([]);
+  const history = useRef(new LayerHistory()).current;
+  const [historyState, setHistoryState] = useState({ canUndo: false, canRedo: false });
+  /** Goes up on undo and redo, so the canvas knows to move its objects. */
+  const [historyTick, setHistoryTick] = useState(0);
 
   const {
     layers,
@@ -105,7 +107,8 @@ export function useCustomizerState({
   const [offsetTopMm, setOffsetTopMm] = useState(0);
   const [itemNote, setItemNote] = useState(sharedDraft?.itemNote ?? draft?.itemNote ?? "");
   const [printPricing, setPrintPricing] = useState<PrintTypePricingRow[]>([]);
-  const [layerScales, setLayerScales] = useState<Record<string, number>>({});
+  /** The last layer resized by hand and its longer side on the canvas. */
+  const [resized, setResized] = useState<{ id: string; sizePx: number } | null>(null);
   const [removingBg, setRemovingBg] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
 
@@ -162,47 +165,53 @@ export function useCustomizerState({
     ? t("state.chooseGarmentSize")
     : hasIncompletePrintSizes ? t("state.choosePrintSizes") : null;
 
-  const addLayer = (file: File) => addLayerFromHook(file, activeSide, printPricing);
+  // ── History-aware setLayersWithRef ────────────────────────────────────
+  const syncHistory = useCallback(() => {
+    setHistoryState({ canUndo: history.canUndo, canRedo: history.canRedo });
+  }, [history]);
+
+  const recordHistory = useCallback(() => {
+    history.record(layersRef.current);
+    syncHistory();
+  }, [history, layersRef, syncHistory]);
+
+  const setLayersWithHistory = useCallback((updater: PrintLayer[] | ((prev: PrintLayer[]) => PrintLayer[])) => {
+    recordHistory();
+    setLayersWithRef(updater);
+  }, [recordHistory, setLayersWithRef]);
+
+  const applyHistory = useCallback((layersAfter: PrintLayer[] | null) => {
+    if (!layersAfter) return;
+    setLayersWithRef(layersAfter);
+    syncHistory();
+    setHistoryTick((n) => n + 1);
+  }, [setLayersWithRef, syncHistory]);
+
+  const handleUndo = useCallback(() => applyHistory(history.undo(layersRef.current)), [applyHistory, history, layersRef]);
+  const handleRedo = useCallback(() => applyHistory(history.redo(layersRef.current)), [applyHistory, history, layersRef]);
+
+  const addLayer = (file: File) => { recordHistory(); addLayerFromHook(file, activeSide, printPricing); };
   const addLayerFull = (file: File, side: string, pricing: typeof printPricing) =>
     addLayerFromHook(file, side, pricing);
-  const addTextLayer = () => addTextLayerFromHook(activeSide, printPricing);
-
-  // ── History-aware setLayersWithRef ────────────────────────────────────
-  const setLayersWithHistory = useCallback((updater: PrintLayer[] | ((prev: PrintLayer[]) => PrintLayer[])) => {
-    // Snapshot current state before applying change
-    const snapshot = layersRef.current;
-    undoStackRef.current = [...undoStackRef.current, snapshot].slice(-50); // max 50 steps
-    redoStackRef.current = [];
-    setUndoStack(undoStackRef.current);
-    setRedoStack([]);
-    setLayersWithRef(updater);
-  }, [layersRef, setLayersWithRef]);
-
-  const handleUndo = useCallback(() => {
-    if (undoStackRef.current.length === 0) return;
-    const stack = [...undoStackRef.current];
-    const snapshot = stack.pop()!;
-    redoStackRef.current = [...redoStackRef.current, layersRef.current];
-    undoStackRef.current = stack;
-    setUndoStack(stack);
-    setRedoStack(redoStackRef.current);
-    setLayersWithRef(snapshot);
-  }, [layersRef, setLayersWithRef]);
-
-  const handleRedo = useCallback(() => {
-    if (redoStackRef.current.length === 0) return;
-    const stack = [...redoStackRef.current];
-    const snapshot = stack.pop()!;
-    undoStackRef.current = [...undoStackRef.current, layersRef.current];
-    redoStackRef.current = stack;
-    setUndoStack(undoStackRef.current);
-    setRedoStack(stack);
-    setLayersWithRef(snapshot);
-  }, [layersRef, setLayersWithRef]);
+  const addTextLayer = () => { recordHistory(); addTextLayerFromHook(activeSide, printPricing); };
 
   const layerHandlers = useLayerHandlers({
     activeLayerId, printPricing, quantity, setActiveLayerId, setLayersWithRef: setLayersWithHistory, layersRef,
   });
+
+  // Resizing a print on the canvas picks the closest print size. Part of the resize itself, so
+  // it is not a separate undo step.
+  const { handleSizeLabelChange: matchPrintSize } = useLayerHandlers({
+    activeLayerId, printPricing, quantity, setActiveLayerId, setLayersWithRef, layersRef,
+  });
+  useEffect(() => {
+    const layer = resized && layersRef.current.find((l) => l.id === resized.id);
+    if (!layer) return;
+    const rows = printPricing.filter((r) => r.print_type === layer.type);
+    const size = closestPrintSize(rows, resized.sizePx, product.px_to_mm_ratio || 0);
+    if (size && size.size_label !== layer.sizeLabel) matchPrintSize(layer.id, size.size_label);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resized]);
 
   // Paste handler
   useEffect(() => {
@@ -223,7 +232,7 @@ export function useCustomizerState({
           const placeholder = new File([], "text-layer.txt", { type: "text/plain" });
           const minSizeRow = printPricing.filter((r) => r.print_type === "dtf").sort((a, b) => (a.size_min_cm + a.size_max_cm) / 2 - (b.size_min_cm + b.size_max_cm) / 2)[0];
           const layer: PrintLayer = {
-            id, file: placeholder, url: "", type: "dtf", side: activeSide, kind: "text", textContent: text, textFont: "Montserrat", textColor: "#000000", textFontSize: 48, sizeLabel: minSizeRow?.size_label, sizeMinCm: minSizeRow?.size_min_cm, sizeMaxCm: minSizeRow?.size_max_cm,
+            id, file: placeholder, url: "", type: "dtf", side: activeSide, kind: "text", textContent: text, textFont: "Montserrat", textColor: readableInk(INK_BLACK, materials.find((m) => m.id === selectedVariant?.material_id)?.hex_code), textFontSize: 48, sizeLabel: minSizeRow?.size_label, sizeMinCm: minSizeRow?.size_min_cm, sizeMaxCm: minSizeRow?.size_max_cm,
           };
           setLayersWithHistory((prev) => [...prev, layer]);
           setActiveLayerId(id);
@@ -233,7 +242,7 @@ export function useCustomizerState({
     window.addEventListener("paste", handlePaste);
     return () => window.removeEventListener("paste", handlePaste);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeSide, printPricing]);
+  }, [activeSide, printPricing, materials, selectedVariant]);
 
   // Auto-capture mockup on side change
   useEffect(() => {
@@ -277,12 +286,12 @@ export function useCustomizerState({
     fileInputRef, canvasSaveRef, fabricCanvasRef, captureRef, layersRef,
     // state
     mounted, layers, activeLayerId, setActiveLayerId, mockups, setMockups,
-    setLayersWithRef, setLayersWithHistory, mobileSheet, setMobileSheet, activeTab, setActiveTab,
+    setLayersWithRef, setLayersWithHistory, activeTab, setActiveTab,
     selectedSize, setSelectedSize, selectedColor, setSelectedColor,
     selectedVariant, setSelectedVariant,
     quantity, setQuantity, qtyStr, setQtyStr,
     activeSide, setActiveSide, offsetTopMm, setOffsetTopMm,
-    itemNote, setItemNote, printPricing, layerScales, setLayerScales,
+    itemNote, setItemNote, printPricing, setResized,
     removingBg, setRemovingBg, addingToCart,
     // derived
     discountPct, unitPrice, discounted, printCostPerUnit, total,
@@ -290,7 +299,7 @@ export function useCustomizerState({
     // actions
     addLayer, addLayerFull, addTextLayer, handleAddToCart, clearDraft, ...layerHandlers,
     handleUndo, handleRedo,
-    canUndo: undoStack.length > 0,
-    canRedo: redoStack.length > 0,
+    ...historyState,
+    historyTick,
   };
 }

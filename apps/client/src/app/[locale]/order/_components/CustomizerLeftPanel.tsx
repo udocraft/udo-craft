@@ -130,18 +130,11 @@ export function CustomizerLeftPanel({
           onSelect={onLayerSelect}
           onDelete={onLayerDelete}
           onDuplicate={onLayerDuplicate}
-          onTypeChange={onLayerTypeChange}
-          onSizeLabelChange={onLayerSizeLabelChange}
           onReorder={onLayerReorder}
           onAddClick={onAddClick}
           onAddText={onAddText}
-          onTextChange={onTextChange}
           fileInputRef={fileInputRef}
           onFileChange={onFileChange}
-          pricing={printPricing}
-          quantity={quantity}
-          layerScales={layerScales}
-          pxToMmRatio={product.px_to_mm_ratio || 0}
           disabled={removingBg}
         />
       </div>

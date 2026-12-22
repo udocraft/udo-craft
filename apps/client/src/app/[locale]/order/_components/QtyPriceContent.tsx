@@ -88,10 +88,13 @@ export function QtyPriceContent({
         <button
           onClick={() => { const n = Math.max(1, quantity - 1); setQuantity(n); setQtyStr(String(n)); }}
           disabled={disabled}
-          className="cursor-pointer size-8 rounded-lg border border-border flex items-center justify-center text-base font-medium hover:bg-muted transition-colors shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+          aria-label={t("qty.decrease")}
+          className="cursor-pointer size-11 rounded-lg border border-border flex items-center justify-center text-base font-medium hover:bg-muted transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed"
         >−</button>
         <input
           type="number"
+          inputMode="numeric"
+          aria-label={t("common.qty")}
           min={1}
           value={qtyStr}
           disabled={disabled}
@@ -105,12 +108,13 @@ export function QtyPriceContent({
             setQuantity(safe);
             setQtyStr(String(safe));
           }}
-          className="flex-1 min-w-0 text-center text-xl font-bold tabular-nums border border-border rounded-lg py-1.5 focus:outline-none focus:ring-1 focus:ring-primary bg-transparent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-1 min-w-0 text-center text-xl font-bold tabular-nums border border-border h-11 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary bg-transparent [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none disabled:opacity-50 disabled:cursor-not-allowed"
         />
         <button
           onClick={() => { const n = quantity + 1; setQuantity(n); setQtyStr(String(n)); }}
           disabled={disabled}
-          className="cursor-pointer size-8 rounded-lg border border-border flex items-center justify-center text-base font-medium hover:bg-muted transition-colors shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+          aria-label={t("qty.increase")}
+          className="cursor-pointer size-11 rounded-lg border border-border flex items-center justify-center text-base font-medium hover:bg-muted transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:cursor-not-allowed"
         >+</button>
       </div>
 
@@ -215,7 +219,7 @@ export function QtyPriceContent({
                         {sizeLabel && (
                           <span className="text-xs px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground font-medium">{sizeLabel}</span>
                         )}
-                        <span className="text-xs text-muted-foreground opacity-60">{layer.side}</span>
+                        <span className="text-xs text-muted-foreground">{layer.side}</span>
                       </div>
                       {hasDiscount && (
                         <p className="text-xs text-muted-foreground mt-0.5">
@@ -224,7 +228,7 @@ export function QtyPriceContent({
                         </p>
                       )}
                       {!sizeLabel && (
-                        <p className="text-xs text-amber-600 mt-0.5">{t("qty.chooseSize")}</p>
+                        <p className="text-xs text-warning-strong mt-0.5">{t("qty.chooseSize")}</p>
                       )}
                     </div>
                     <p className="text-sm font-semibold shrink-0 tabular-nums">
@@ -280,9 +284,10 @@ export function QtyPriceContent({
           type="button"
           onClick={() => setNoteOpen((v) => !v)}
           disabled={disabled}
-          className="w-full flex items-center justify-between px-3 py-2.5 text-left hover:bg-muted/40 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          aria-expanded={noteOpen}
+          className="min-h-11 w-full flex items-center justify-between px-3 py-2.5 text-left hover:bg-muted/40 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("qty.itemNote")}</span>
+          <span className="text-sm font-medium text-foreground">{t("qty.itemNote")}</span>
           {noteOpen ? <Minus className="size-3.5 text-muted-foreground shrink-0" /> : <Plus className="size-3.5 text-muted-foreground shrink-0" />}
         </button>
         <AnimatePresence initial={false}>
@@ -302,7 +307,7 @@ export function QtyPriceContent({
                   disabled={disabled}
                   placeholder={t("qty.notePlaceholder")}
                   rows={2}
-                  className="w-full resize-none rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors placeholder:text-muted-foreground disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full resize-none rounded-lg border border-border bg-muted/30 px-3 py-2 text-base outline-none focus:border-primary md:text-sm focus:ring-1 focus:ring-primary transition-colors placeholder:text-muted-foreground disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
             </motion.div>

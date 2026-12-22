@@ -50,43 +50,45 @@ export default function TextPanel({ onAddTextLayer, onAddComposition }: TextPane
 
   return (
     <div className="flex flex-col h-full overflow-y-auto">
-      {/* Search */}
-      <div className="px-3 pt-3 pb-2">
-        <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder={t("textPanel.search")}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-input bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          />
-        </div>
-      </div>
-
       {/* Add text box button */}
-      <div className="px-3 pb-3">
+      <div className="px-4 pt-1 pb-3">
         <button
           type="button"
           onClick={onAddTextLayer}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+          className="w-full flex items-center justify-center min-h-11 gap-2 py-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
         >
           <Type className="size-4" />
           {t("textPanel.add")}
         </button>
       </div>
 
+      {/* Search */}
+      <div className="px-4 pb-3">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+          <input
+            type="search"
+            aria-label={t("textPanel.search")}
+            placeholder={t("textPanel.search")}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="h-11 w-full pl-9 pr-3 text-base md:text-sm rounded-lg border border-input bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          />
+        </div>
+      </div>
+
       {/* Compositions grid */}
-      <div className="px-3 pb-4 grid grid-cols-2 gap-2">
+      <div className="px-4 pb-4 grid grid-cols-2 gap-2 sm:max-lg:grid-cols-3">
         {filtered.map((comp) => (
           <button
             key={comp.id}
             type="button"
             onClick={() => onAddComposition(comp)}
-            className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border bg-muted/30 hover:border-primary hover:bg-primary/5 transition-all p-3 min-h-[80px] text-center"
+            className="flex flex-col items-center justify-center gap-1 rounded-xl border border-border bg-muted/30 hover:border-primary hover:bg-primary/5 transition-all p-3 min-h-[80px] text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {/* Visual preview — CSS only */}
+            {/* A picture of the print in its own colours; the label below names it. */}
             <span
+              aria-hidden="true"
               style={{
                 fontFamily: comp.layers[0].textFont,
                 fontSize: Math.min(comp.layers[0].textFontSize / 3, 18),
@@ -101,6 +103,7 @@ export default function TextPanel({ onAddTextLayer, onAddComposition }: TextPane
             </span>
             {comp.layers[1] && (
               <span
+                aria-hidden="true"
                 style={{
                   fontFamily: comp.layers[1].textFont,
                   fontSize: Math.min(comp.layers[1].textFontSize / 4, 12),

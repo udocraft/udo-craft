@@ -1,24 +1,26 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import type { PrintLayer, SidebarTabId } from "@udo/shared";
+import type { PrintLayer, PrintTypeId, SidebarTabId } from "@udo/shared";
 import type { Product, PrintZone, Material, ProductColorVariant } from "@udo/shared";
 import { QtyPriceContent } from "./QtyPriceContent";
-import { CustomizerLayout } from "./CustomizerLayout";
+import { CustomizerLayout, useVisibleArea, type EditorLayout } from "./CustomizerLayout";
+import { ProductOptions } from "./ProductOptions";
 import { CustomizerCanvas } from "./CustomizerCanvas";
 import { Button } from "@/components/ui/button";
-import { Check, Copy, HelpCircle, Loader2, MessageSquare, Save, Share2, X } from "lucide-react";
+import { Check, ChevronUp, Copy, Loader2, MessageSquare, Save, Share2 } from "lucide-react";
 import { useCustomizerState } from "./useCustomizerState";
 import { CustomizerTour, TOUR_STORAGE_KEY } from "./CustomizerTour";
 import { PreviewGrid } from "./PreviewGrid";
-import EditorSidebar from "./editor/EditorSidebar";
+import EditorTools from "./editor/EditorSidebar";
 import PrintsPanel from "./editor/PrintsPanel";
 import DrawPanel from "./editor/DrawPanel";
 import TextPanel from "./editor/TextPanel";
 import UploadPanel from "./editor/UploadPanel";
 import MobileSheet from "./editor/MobileSheet";
+import { LayerActions, LayerSettings, type LayerSettingsGroup } from "./editor/LayerSettings";
 import type { TextLayerPatch } from "./editor/TextPanel";
 import LayersList from "@/components/LayersList";
 import type { TextComposition } from "@udo/shared";
@@ -26,7 +28,7 @@ import { useLayersBadge } from "@/hooks/useLayersBadge";
 import type { AiQuotaState } from "@/hooks/useAiQuota";
 import { PaywallModal } from "@/components/PaywallModal";
 import { AuthModal } from "@/components/AuthModal";
-import { cancelRemoveBg } from "@/lib/remove-bg-client";
+import { cancelRemoveBg, removeBgClient } from "@/lib/remove-bg-client";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -34,7 +36,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { CustomizerShareComment, LoadedCustomizerShare, ShareAccess } from "../_lib/customizerShare";
 import { buildSharePayload } from "../_lib/customizerShare";
-import { isLightSwatch } from "@/lib/canvas-colors";
+import { nextBuyStep } from "../_lib/buyStep";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { INK_BLACK, readableInk } from "@/lib/canvas-colors";
+import { cn } from "@/lib/utils";
 
 interface ProductWithConfig extends Product {
   size_chart_id?: string | null;
@@ -109,6 +114,7 @@ export function Customizer({
   aiQuota,
   onAuthSuccess,
 }: CustomizerProps) {
+  const area = useVisibleArea();
   const s = useCustomizerState({
     product, printZones, materials, variants, 
     onAdd: (item) => onAdd({ ...item, cartItemId }),
@@ -118,7 +124,16 @@ export function Customizer({
 
   const [mode, setMode] = useState<"edit" | "preview">("edit");
   const [tourOpen, setTourOpen] = useState(false);
-  const [mobilePriceOpen, setMobilePriceOpen] = useState(false);
+  /** Phones: the panel with colour, size, quantity and the price breakdown. */
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const [sizeRequest, setSizeRequest] = useState(0);
+  /** Set when the buy button sends the customer to a print that has no size yet. */
+  const [printRequest, setPrintRequest] = useState(0);
+  const [leaveOpen, setLeaveOpen] = useState(false);
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const isWide = useMediaQuery("(min-width: 1280px)");
+  const isSideways = useMediaQuery("(orientation: landscape) and (max-height: 500px)");
+  const layout: EditorLayout = isDesktop ? "desktop" : isSideways ? "sideways" : "phone";
   const [paywallOpen, setPaywallOpen] = useState(false);
   const tShare = useTranslations("share");
   const t = useTranslations("editor");
@@ -138,6 +153,17 @@ export function Customizer({
   const canEditShare = !initialShare || initialShare.access === "edit";
   const canCommentShare = initialShare?.access === "comment" || initialShare?.access === "edit";
   const isReadOnly = isSharedSession && (!canEditShare || !isAuthenticated);
+
+  // The editor covers the page: keep the keyboard and screen readers out of what is behind it.
+  // Notifications and dialogs stay reachable.
+  useEffect(() => {
+    let page: Element | null = document.getElementById("main");
+    while (page?.parentElement && page.parentElement !== document.body) page = page.parentElement;
+    const covered = [page, document.querySelector(".skip-link"), document.querySelector(".consent-banner")]
+      .filter((el): el is Element => el !== null && !el.hasAttribute("inert"));
+    covered.forEach((el) => el.setAttribute("inert", ""));
+    return () => covered.forEach((el) => el.removeAttribute("inert"));
+  }, []);
   const currentPayload = useMemo(() => buildSharePayload({
     productId: product.id,
     selectedColor: s.selectedColor,
@@ -229,15 +255,25 @@ export function Customizer({
   // Tab title badge — shows layer count
   useLayersBadge(s.layers.length, `${product.name} — U:DO`);
 
+  const startTour = useCallback(() => {
+    // The tour points at the tools and the canvas, so nothing may cover them.
+    setMode("edit");
+    setOptionsOpen(false);
+    s.setActiveTab(null);
+    s.setActiveLayerId(null);
+    setTourOpen(true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // First-visit onboarding tour (once per browser)
   useEffect(() => {
     if (isReadOnly) return;
     let seen = false;
     try { seen = localStorage.getItem(TOUR_STORAGE_KEY) === "1"; } catch { /* storage blocked */ }
     if (seen) return;
-    const timer = setTimeout(() => setTourOpen(true), 900);
+    const timer = setTimeout(startTour, 900);
     return () => clearTimeout(timer);
-  }, [isReadOnly]);
+  }, [isReadOnly, startTour]);
 
   const productImages: Record<string, string> =
     (s.selectedVariant?.images && Object.keys(s.selectedVariant.images).length > 0
@@ -256,7 +292,8 @@ export function Customizer({
       const dataUrl = s.captureRef.current?.() ?? "";
       if (dataUrl.startsWith("data:image")) s.setMockups((prev) => ({ ...prev, [s.activeSide]: dataUrl }));
       s.setActiveTab(null);
-      setMobilePriceOpen(false);
+      s.setActiveLayerId(null);
+      setOptionsOpen(false);
     }
     setMode(next);
   };
@@ -270,7 +307,6 @@ export function Customizer({
       if (initialFileAdded.current === initialFile) return;
       initialFileAdded.current = initialFile;
       s.addLayer(initialFile);
-      s.setActiveTab("layers");
     };
     if (s.printPricing.length > 0) { add(); return; }
     const timer = setTimeout(add, 2500);
@@ -281,21 +317,44 @@ export function Customizer({
   if (!s.mounted) return null;
 
   const handleClose = () => {
-    if (s.layers.length > 0) {
-      if (!confirm(t("common.leaveConfirm"))) return;
+    if (s.layers.length > 0 && !isReadOnly) setLeaveOpen(true);
+    else onClose();
+  };
+
+  /** On phones the new layer's settings take the place of the tool that added it. */
+  const closeToolOnPhone = () => { if (!isDesktop) s.setActiveTab(null); };
+
+  const selectLayer = (id: string | null) => {
+    s.setActiveLayerId(id);
+    if (id && !isDesktop) {
+      s.setActiveTab(null);
+      setOptionsOpen(false);
     }
-    onClose();
+  };
+
+  const openTab = (tab: SidebarTabId | null) => {
+    setOptionsOpen(false);
+    if (tab && mode === "preview") setMode("edit");
+    s.setActiveTab(tab);
+  };
+
+  const openOptions = () => {
+    s.setActiveTab(null);
+    s.setActiveLayerId(null);
+    setOptionsOpen(true);
   };
 
   const addLayer = (file: File) => {
     if (isReadOnly) return;
     s.addLayer(file);
-    s.setActiveTab("layers");
+    closeToolOnPhone();
   };
+  const garmentHex = materials.find((m) => m.id === s.selectedVariant?.material_id)?.hex_code;
   const addTextLayer = () => {
     if (isReadOnly) return;
     s.addTextLayer();
-    s.setActiveTab("layers");
+    s.setLayersWithRef((prev) => prev.map((l, i) => (i === prev.length - 1 ? { ...l, textColor: readableInk(l.textColor ?? INK_BLACK, garmentHex) } : l)));
+    closeToolOnPhone();
   };
 
   const handleAddComposition = (composition: TextComposition) => {
@@ -318,18 +377,19 @@ export function Customizer({
       textContent: cl.textContent,
       textFont: cl.textFont,
       textFontSize: cl.textFontSize,
-      textColor: cl.textColor,
+      textColor: readableInk(cl.textColor, garmentHex),
       textAlign: cl.textAlign,
       textBold: cl.textBold,
       textItalic: cl.textItalic,
       textCurve: cl.textCurve,
       transform: cl.offsetY
-        ? { left: 0, top: 260 + (cl.offsetY ?? 0), scaleX: 1, scaleY: 1, angle: 0, flipX: false }
+        // Offsets were drawn for full-size text; prints start at the smallest size.
+        ? { left: 0, top: 260 + cl.offsetY * 0.4, scaleX: 1, scaleY: 1, angle: 0, flipX: false }
         : undefined,
     }));
-    s.setLayersWithRef((prev) => [...prev, ...newLayers]);
+    s.setLayersWithHistory((prev) => [...prev, ...newLayers]);
     s.setActiveLayerId(newLayers[0].id);
-    s.setActiveTab("layers");
+    closeToolOnPhone();
   };
 
   const selectedLayer = s.layers.find((l) => l.id === s.activeLayerId) ?? null;
@@ -340,17 +400,10 @@ export function Customizer({
     layers: s.layers,
     activeSide: s.activeSide,
     activeLayerId: s.activeLayerId,
-    onSelect: s.setActiveLayerId,
+    onSelect: selectLayer,
     onDelete: s.handleDelete,
     onDuplicate: s.duplicateLayer,
-    onReorder: (layers: PrintLayer[]) => s.setLayersWithRef(layers),
-    onTypeChange: s.handleTypeChange,
-    onSizeLabelChange: s.handleSizeLabelChange,
-    onTextChange: (id: string, patch: TextLayerPatch) => s.handleTextChange(id, patch),
-    pricing: s.printPricing,
-    quantity: s.quantity,
-    layerScales: s.layerScales,
-    pxToMmRatio: product.px_to_mm_ratio || 0,
+    onReorder: (layers: PrintLayer[]) => s.setLayersWithHistory(layers),
   };
 
   // ── Panel content helper ──────────────────────────────────────────────
@@ -396,10 +449,9 @@ export function Customizer({
     );
     if (tab === "upload") return <UploadPanel activeSide={s.activeSide} onFileAdd={addLayer} />;
     if (tab === "layers") return (
-      <div className="p-3">
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">{t("tabs.layers")}</p>
+      <div className="px-4 pb-4">
         {s.layers.filter((l) => l.side === s.activeSide).length === 0 ? (
-          <p className="text-xs text-muted-foreground text-center py-8">{t("customizer.noLayers")}</p>
+          <p className="text-sm text-muted-foreground text-center py-8">{t("customizer.noLayers")}</p>
         ) : (
           <LayersList {...layerHandlerProps} />
         )}
@@ -414,141 +466,153 @@ export function Customizer({
     return "";
   };
 
-  // ── Sidebar (desktop icon strip) ─────────────────────────────────────
+  // ── Layer settings ────────────────────────────────────────────────────
 
-  const sidebar = <EditorSidebar activeTab={s.activeTab} onTabChange={s.setActiveTab} onBack={handleClose} layerCount={s.layers.length} />;
+  const removeBackground = async (layer: PrintLayer) => {
+    s.setRemovingBg(true);
+    try {
+      s.handleRemoveBg(layer.id, await removeBgClient(layer.url));
+    } catch {
+      toast.error(t("canvas.removeBgFailed"));
+    } finally {
+      s.setRemovingBg(false);
+    }
+  };
 
-  // ── Animated panel column (desktop) ──────────────────────────────────
+  const centerLayer = () => {
+    const fabricCanvas = s.fabricCanvasRef.current;
+    const object = fabricCanvas?.getActiveObject();
+    if (!fabricCanvas || !object) return;
+    // Layer positions are in the 520-unit design space, whatever the size on screen.
+    object.set({ left: (520 - object.getScaledWidth()) / 2, top: (520 - object.getScaledHeight()) / 2 });
+    object.setCoords();
+    fabricCanvas.fire("object:modified", { target: object });
+  };
 
-  const panel = (
-    <motion.div
-      animate={{ width: s.activeTab ? 280 : 0, opacity: s.activeTab ? 1 : 0 }}
-      transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      className="overflow-hidden border-r border-border bg-card h-full"
-      style={{ minWidth: 0 } as React.CSSProperties}
-    >
-      <div className="w-[280px] h-full overflow-y-auto">
-        {panelContent(s.activeTab)}
-      </div>
-    </motion.div>
-  );
-
-  // ── Right panel ───────────────────────────────────────────────────────
-
-  // Product thumbnail for the info card
-  const productThumb = (s.selectedVariant?.images && Object.keys(s.selectedVariant.images).length > 0
-    ? Object.values(s.selectedVariant.images as Record<string, string>)[0]
-    : Object.values(product.images ?? {})[0]) ?? "";
-
-  const productInfoCard = (
-    <div className="flex items-center gap-3 pb-3 mb-3 border-b border-border">
-      {productThumb && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={productThumb} alt={product.name}
-          className="size-14 rounded-xl object-cover border border-border shrink-0 bg-muted" />
-      )}
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold leading-tight truncate">{product.name}</p>
-        <p className="text-xs text-muted-foreground mt-0.5">{t("common.fromPrice", { price: (product.base_price_cents / 100).toFixed(0) })}</p>
-      </div>
-      <button
-        type="button"
-        onClick={handleClose}
-        className="shrink-0 text-xs font-medium text-primary hover:underline focus-visible:outline-none whitespace-nowrap"
-      >
-        {t("common.change")}
-      </button>
-    </div>
-  );
-
-  const rightPanel = (
-    <>
-      {productInfoCard}
-      {/* Color picker */}
-      {variants.length > 0 && (
-        <div className="space-y-1.5 pb-3 mb-1">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("common.color")}</p>
-          <div className="flex gap-2 flex-wrap">
-            {variants.map((v) => {
-              const mat = materials.find((m) => m.id === v.material_id);
-              if (!mat) return null;
-              const isSelected = s.selectedVariant?.id === v.id;
-              const isWhite = isLightSwatch(mat.hex_code);
-              return (
-                <button key={v.id} onClick={() => { if (!isReadOnly) { s.setSelectedColor(mat.name); s.setSelectedVariant(v); } }}
-                  title={mat.name} aria-label={mat.name} aria-pressed={isSelected}
-                  className={`relative size-7 rounded-full transition-all flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${isSelected ? "ring-2 ring-primary ring-offset-2 scale-110" : "hover:scale-105"} ${isWhite ? "border border-border" : ""}`}
-                  style={{ backgroundColor: mat.hex_code }}>
-                  {isSelected && <span className="absolute inset-0 flex items-center justify-center text-xs" style={{ color: isWhite ? "var(--foreground)" : "var(--primary-foreground)" }}>✓</span>}
-                </button>
-              );
-            })}
-          </div>
-          {s.selectedColor && <p className="text-xs text-muted-foreground">{s.selectedColor}</p>}
-        </div>
-      )}
-      {/* Size picker */}
-      {Array.isArray(product.available_sizes) && (product.available_sizes as string[]).length > 0 && (
-        <div className="space-y-1.5 pb-3 mb-3 border-b border-border">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("common.size")}</p>
-          <div className="flex gap-1.5 flex-wrap">
-            {(product.available_sizes as string[]).map((size) => (
-              <button key={size} onClick={() => { if (!isReadOnly) s.setSelectedSize(size); }} aria-pressed={s.selectedSize === size}
-                className={`min-w-[36px] h-9 px-2 rounded-lg text-sm font-semibold border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${s.selectedSize === size ? "bg-foreground text-background border-foreground shadow-sm" : "border-border hover:border-foreground/40 hover:bg-muted/50"}`}>
-                {size}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      <QtyPriceContent
-      product={product as any}
-      quantity={s.quantity}
-      qtyStr={s.qtyStr}
-      setQuantity={s.setQuantity}
-      setQtyStr={s.setQtyStr}
-      discountPct={s.discountPct}
-      unitPrice={s.unitPrice}
-      discounted={s.discounted}
-      printCostPerUnit={s.printCostPerUnit}
-      total={s.total}
-      layers={s.layers}
+  const layerSettings = (layer: PrintLayer) => (
+    <LayerSettings
+      key={`${layer.id}-${printRequest}`}
+      layer={layer}
       pricing={s.printPricing}
-      itemNote={s.itemNote}
-      setItemNote={s.setItemNote}
-      onAddToCart={() => void s.handleAddToCart()}
-      loading={s.addingToCart || s.removingBg}
-      showTitle={false}
-      addDisabled={!!s.addDisabledReason || s.removingBg}
-      addDisabledReason={s.addDisabledReason || (s.removingBg ? t("common.removingBg") : null)}
-      disabled={s.removingBg || isReadOnly}
-      hideButton
+      quantity={s.quantity}
+      onPatch={(patch) => s.handleTextChange(layer.id, patch as TextLayerPatch)}
+      onTypeChange={(type: PrintTypeId) => s.handleTypeChange(layer.id, type)}
+      onSizeChange={(sizeLabel) => {
+        // Choosing a size wins over an earlier resize by hand.
+        const object = s.fabricCanvasRef.current?.getObjects().find((o) => (o as { _layerId?: string })._layerId === layer.id);
+        if (object) (object as { _userScaled?: boolean })._userScaled = false;
+        s.handleSizeLabelChange(layer.id, sizeLabel);
+      }}
+      onRemoveBackground={() => void removeBackground(layer)}
+      removingBackground={s.removingBg}
+      onEditDrawing={() => { s.setActiveTab("draw"); setDrawingEditLayerId(layer.id); }}
+      tabbed={!isDesktop}
+      initialGroup={(printRequest > 0 && !layer.sizeLabel ? "print" : undefined) as LayerSettingsGroup | undefined}
     />
-    </>
   );
 
-  const stickyButton = (
-    <div className="space-y-2" data-tour="actions">
-      {(s.addDisabledReason && !s.addingToCart && !s.removingBg) && (
-        <p className="text-xs text-destructive text-center">{s.addDisabledReason}</p>
-      )}
-      {!isReadOnly && <Button
-        className="w-full h-11 text-sm font-semibold"
-        disabled={s.addingToCart || s.removingBg || !!s.addDisabledReason}
-        onClick={() => void s.handleAddToCart()}
-      >
-        {(s.addingToCart || s.removingBg)
-          ? <><Loader2 className="size-3.5 animate-spin mr-1.5" />{s.removingBg ? t("common.removingBg") : t("common.adding")}</>
-          : t("common.addToOrder")}
-      </Button>}
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full h-11 text-sm font-semibold"
-        onClick={() => void openShare()}
-      >
-        <Share2 className="size-4" /> {isSharedSession ? tShare("accessTitle") : tShare("title")}
-      </Button>
+  const layerActions = (layer: PrintLayer) => (
+    <LayerActions
+      onCenter={centerLayer}
+      onDuplicate={() => s.duplicateLayer(layer.id)}
+      onDelete={() => { s.handleDelete(layer.id); s.setActiveLayerId(null); }}
+    />
+  );
+
+  const layerTitle = (layer: PrintLayer) =>
+    layer.kind === "text" ? t("tabs.text") : layer.kind === "drawing" ? t("tabs.draw") : t("layers.image");
+
+  // ── Product options ───────────────────────────────────────────────────
+
+  const options = (
+    <ProductOptions
+      product={product}
+      thumbnail={Object.values(productImages)[0] ?? Object.values(product.images ?? {})[0] ?? ""}
+      variants={variants}
+      materials={materials}
+      selectedVariantId={s.selectedVariant?.id}
+      selectedColor={s.selectedColor}
+      selectedSize={s.selectedSize}
+      onColor={(name, variant) => { s.setSelectedColor(name); s.setSelectedVariant(variant); }}
+      onSize={s.setSelectedSize}
+      onChangeProduct={handleClose}
+      readOnly={isReadOnly}
+      sizeRequest={sizeRequest}
+    >
+      <QtyPriceContent
+        product={product as any}
+        quantity={s.quantity}
+        qtyStr={s.qtyStr}
+        setQuantity={s.setQuantity}
+        setQtyStr={s.setQtyStr}
+        discountPct={s.discountPct}
+        unitPrice={s.unitPrice}
+        discounted={s.discounted}
+        printCostPerUnit={s.printCostPerUnit}
+        total={s.total}
+        layers={s.layers}
+        pricing={s.printPricing}
+        itemNote={s.itemNote}
+        setItemNote={s.setItemNote}
+        onAddToCart={null}
+        showTitle={false}
+        disabled={s.removingBg || isReadOnly}
+        hideButton
+      />
+    </ProductOptions>
+  );
+
+  // ── Buy bar ───────────────────────────────────────────────────────────
+
+  const buyStep = nextBuyStep({ sizes: product.available_sizes, selectedSize: s.selectedSize, layers: s.layers });
+
+  /** The button is never dead: it leads to the choice that is still missing. */
+  const buy = () => {
+    if (mode === "preview" && buyStep.step !== "ready") setMode("edit");
+    if (buyStep.step === "size") {
+      openOptions();
+      setSizeRequest((n) => n + 1);
+    } else if (buyStep.step === "printSize") {
+      setOptionsOpen(false);
+      s.setActiveTab(null);
+      if (buyStep.layer.side !== s.activeSide) s.setActiveSide(buyStep.layer.side);
+      s.setActiveLayerId(buyStep.layer.id);
+      setPrintRequest((n) => n + 1);
+    } else void s.handleAddToCart();
+  };
+
+  const busy = s.addingToCart || s.removingBg;
+  const summary = `${[s.selectedColor, s.selectedSize].filter(Boolean).join(" · ")} × ${s.quantity}`;
+  const price = <span className="block text-lg font-semibold leading-tight tabular-nums">{s.total.toFixed(0)} ₴</span>;
+  const buyBar = (
+    <div className="shrink-0 border-t border-border bg-card px-4 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
+      <div className={cn("mx-auto flex w-full max-w-2xl items-center justify-between gap-3", isDesktop && "flex-col items-stretch gap-2")}>
+        {isDesktop ? (
+          <p className="flex items-baseline justify-between gap-3">
+            <span className="min-w-0 truncate text-sm text-muted-foreground">{summary}</span>
+            {price}
+          </p>
+        ) : (
+          <button
+            type="button" data-tour="price" aria-expanded={optionsOpen} aria-label={`${t("common.qtyPrice")}: ${s.total.toFixed(0)} ₴, ${summary}`}
+            onClick={() => (optionsOpen ? setOptionsOpen(false) : openOptions())}
+            className="-ml-2 flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span className="min-w-0">
+              {price}
+              <span className="block truncate text-xs text-muted-foreground">{summary}</span>
+            </span>
+            <ChevronUp className={cn("size-4 shrink-0 text-muted-foreground transition-transform", optionsOpen && "rotate-180")} aria-hidden="true" />
+          </button>
+        )}
+        {!isReadOnly && (
+          <Button data-tour="actions" type="button" className={cn("shrink-0 font-semibold", isDesktop && "w-full")} disabled={busy} onClick={buy}>
+            {busy ? (
+              <><Loader2 className="size-4 animate-spin" aria-hidden="true" /> {t(s.removingBg ? "common.removingBg" : "common.adding")}</>
+            ) : t(buyStep.step === "size" ? "buy.chooseSize" : buyStep.step === "printSize" ? "buy.choosePrintSize" : isDesktop ? "common.addToOrder" : "common.add")}
+          </Button>
+        )}
+      </div>
     </div>
   );
 
@@ -570,131 +634,141 @@ export function Customizer({
       captureRef={s.captureRef}
       fabricCanvasRef={s.fabricCanvasRef}
       onSideChange={(side) => {
-        const imgs = s.selectedVariant?.images && Object.keys(s.selectedVariant.images).length > 0
-          ? s.selectedVariant.images : product.images ?? {};
-        if (!(imgs as Record<string, string>)[side]) return;
+        s.setActiveLayerId(null);
         s.setActiveSide(side);
       }}
       onSave={(dataUrl, side, mm) => { s.setMockups((prev) => ({ ...prev, [side]: dataUrl })); s.setOffsetTopMm(mm); }}
       onOffsetChange={s.setOffsetTopMm}
-      onLayerSelect={s.setActiveLayerId}
-      onRemoveBg={s.handleRemoveBg}
-      onRemoveBgStateChange={s.setRemovingBg}
+      onLayerSelect={selectLayer}
       onLayerDelete={s.handleDelete}
       onLayerDuplicate={(layer) => { s.setLayersWithHistory((prev) => [...prev, layer]); s.setActiveLayerId(layer.id); }}
-      onLayerTransformChange={(id, transform) => {
-        s.setLayerScales((prev) => ({ ...prev, [id]: transform.scaleX }));
+      onLayerResized={(id, transform) => s.setLayersWithRef((prev) => prev.map((l) => (l.id === id ? { ...l, transform } : l)))}
+      onLayerTransformChange={(id, transform, sizePx) => {
+        if (sizePx) s.setResized({ id, sizePx });
         s.setLayersWithHistory((prev) => prev.map((l) => l.id === id ? { ...l, transform: transform as PrintLayer["transform"] } : l));
       }}
       onTextChange={s.handleTextChange}
       onLayerPatch={(id, patch) => s.handleTextChange(id, patch as any)}
       onUndo={s.handleUndo}
       onRedo={s.handleRedo}
-      canUndo={s.canUndo}
-      canRedo={s.canRedo}
-      onOpenDrawingStudio={(layerId) => {
-        s.setActiveLayerId(layerId);
-        s.setActiveTab("draw");
-        setDrawingEditLayerId(layerId);
-      }}
+      historyTick={s.historyTick}
+      hideSides={!isDesktop && (!!s.activeTab || optionsOpen || !!selectedLayer)}
       readOnly={isReadOnly}
     />
   );
 
-  const modeBar = (
-    <div className="relative flex w-full items-center justify-center">
-      <div data-tour="mode" role="group" aria-label={t("mode.label")} className="inline-flex h-11 items-center rounded-full border border-border bg-card p-0.5">
-        {([["edit", t("mode.edit")], ["preview", t("mode.preview")]] as const).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={mode === id}
-            onClick={() => changeMode(id)}
-            className={`h-10 min-w-[84px] rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${mode === id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <button
-        type="button"
-        onClick={() => setTourOpen(true)}
-        aria-label={t("tour.replay")}
-        title={t("tour.replay")}
-        className="absolute right-0 flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <HelpCircle className="size-5" aria-hidden="true" />
-      </button>
-    </div>
+  // ── Panels ────────────────────────────────────────────────────────────
+
+  const showLayer = mode === "edit" && !isReadOnly ? selectedLayer : null;
+
+  const toolWidth = isWide ? 280 : 248;
+  const toolPanel = (
+    <motion.div
+      initial={false}
+      animate={{ width: s.activeTab ? toolWidth : 0 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className={cn("h-full overflow-hidden bg-card", s.activeTab && "border-r border-border")}
+    >
+      {s.activeTab && (
+        <div className="flex h-full flex-col" style={{ width: toolWidth }}>
+          <h2 className="shrink-0 px-4 pb-2 pt-4 text-base font-semibold">{tabLabel(s.activeTab)}</h2>
+          <div className="min-h-0 flex-1 overflow-y-auto">{panelContent(s.activeTab)}</div>
+        </div>
+      )}
+    </motion.div>
   );
+
+  const sidePanel = showLayer ? (
+    <section aria-label={layerTitle(showLayer)}>
+      <div className="flex items-center pl-4 pr-2 pt-2">
+        <h2 className="min-w-0 flex-1 truncate text-base font-semibold">{layerTitle(showLayer)}</h2>
+        {layerActions(showLayer)}
+      </div>
+      <div className="pt-2">{layerSettings(showLayer)}</div>
+      <div className="px-4 pb-4">
+        <Button type="button" variant="outline" className="w-full" onClick={() => s.setActiveLayerId(null)}>{t("common.done")}</Button>
+      </div>
+    </section>
+  ) : (
+    <section data-tour="price" aria-label={t("common.qtyPrice")} className="pt-4">{options}</section>
+  );
+
+  const sheet = { editorHeight: area.height, fill: layout === "sideways" };
+  let dock: React.ReactNode;
+  if (optionsOpen) {
+    dock = <MobileSheet key="options" {...sheet} autoFocus={sizeRequest === 0} title={t("common.qtyPrice")} onClose={() => setOptionsOpen(false)}>{options}</MobileSheet>;
+  } else if (s.activeTab) {
+    dock = <MobileSheet key={s.activeTab} {...sheet} autoFocus title={tabLabel(s.activeTab)} onClose={() => s.setActiveTab(null)}>{panelContent(s.activeTab)}</MobileSheet>;
+  } else if (showLayer) {
+    dock = <MobileSheet key="layer" {...sheet} fit title={layerTitle(showLayer)} actions={layerActions(showLayer)} onClose={() => s.setActiveLayerId(null)}>{layerSettings(showLayer)}</MobileSheet>;
+  } else {
+    dock = (
+      <>
+        <div className={cn("shrink-0 border-border", layout === "sideways" ? "border-b" : "border-t")}>
+          <EditorTools orientation="bar" activeTab={null} onTabChange={openTab} layerCount={s.layers.length} />
+        </div>
+        {layout === "sideways" && <div className="min-h-0 flex-1 overflow-y-auto pt-3">{options}</div>}
+      </>
+    );
+  }
 
   return createPortal(
     <>
       <CustomizerLayout
+        layout={layout}
+        area={area}
         productName={product.name}
-        total={s.total}
-        mobileSheet={s.mobileSheet}
-        setMobileSheet={s.setMobileSheet}
+        onClose={handleClose}
+        mode={mode}
+        onModeChange={changeMode}
+        history={isReadOnly ? undefined : { canUndo: s.canUndo, canRedo: s.canRedo, onUndo: s.handleUndo, onRedo: s.handleRedo }}
+        onShare={() => void openShare()}
+        shareLabel={isSharedSession ? tShare("accessTitle") : tShare("title")}
+        onHelp={startTour}
+        rail={<EditorTools orientation="rail" activeTab={s.activeTab} onTabChange={openTab} layerCount={s.layers.length} />}
+        toolPanel={toolPanel}
+        sidePanel={sidePanel}
+        dock={dock}
+        buyBar={buyBar}
         addingToCart={s.addingToCart}
         removingBg={s.removingBg}
         onCancelRemoveBg={() => { cancelRemoveBg(); s.setRemovingBg(false); }}
-        sidebar={sidebar}
-        panel={panel}
-        activeTab={s.activeTab}
-        onTabChange={(tab) => { setMobilePriceOpen(false); s.setActiveTab(tab); }}
-        onPriceOpen={() => { s.setActiveTab(null); setMobilePriceOpen(true); }}
-        topBar={modeBar}
         canvas={
           <>
-            <div data-tour="canvas" className={mode === "preview" ? "hidden" : "flex w-full flex-col items-center"}>{canvas}</div>
+            <div data-tour="canvas" className={mode === "preview" ? "hidden" : "min-h-0 flex-1 p-3 xl:p-6"}>{canvas}</div>
             {mode === "preview" && (
-              <PreviewGrid
-                mockups={s.mockups}
-                layers={s.layers}
-                printZones={printZones}
-                productImages={productImages}
-                productName={product.name}
-                colorName={s.selectedColor}
-                onBackToDesign={() => changeMode("edit")}
-              />
+              <div className="flex min-h-0 flex-1 justify-center overflow-y-auto p-4 lg:p-8">
+                <PreviewGrid
+                  mockups={s.mockups}
+                  layers={s.layers}
+                  printZones={printZones}
+                  productImages={productImages}
+                  productName={product.name}
+                  colorName={s.selectedColor}
+                  onBackToDesign={() => changeMode("edit")}
+                />
+              </div>
             )}
           </>
         }
-        rightPanel={rightPanel}
-        stickyButton={stickyButton}
-        onClose={onClose}
-        layerCount={s.layers.length}
-        mobileTabSheet={
-          <MobileSheet
-            open={!!s.activeTab && !mobilePriceOpen}
-            onClose={() => s.setActiveTab(null)}
-            title={tabLabel(s.activeTab)}
-          >
-            <div className="p-4">{panelContent(s.activeTab)}</div>
-          </MobileSheet>
-        }
-        mobilePriceSheet={mobilePriceOpen ? (
-          <div className="fixed inset-x-0 top-0 bottom-14 z-[9994] flex flex-col justify-end" onClick={() => setMobilePriceOpen(false)}>
-            <div className="absolute inset-0 bg-black/40" />
-            <div className="relative bg-background border-t border-border flex flex-col" style={{ maxHeight: "calc(100dvh - 56px - 44px)" }} onClick={(e) => e.stopPropagation()}>
-              <div className="flex justify-center pt-2.5 pb-1 shrink-0"><div className="w-10 h-1 rounded-full bg-border" /></div>
-              <div className="flex items-center justify-between px-4 pb-3 shrink-0">
-                <p className="text-sm font-semibold">{t("common.qtyPrice")}</p>
-                <button onClick={() => setMobilePriceOpen(false)} aria-label={t("common.close")} className="size-7 rounded-full flex items-center justify-center hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><X className="size-4" /></button>
-              </div>
-              <div className="overflow-y-auto px-4 pb-2">{rightPanel}</div>
-              <div className="shrink-0 border-t border-border px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-                {stickyButton}
-              </div>
-            </div>
-          </div>
-        ) : null}
       />
 
       <CustomizerTour open={tourOpen} onClose={closeTour} />
 
       {/* PaywallModal — shown when unauthenticated user clicks an AI feature */}
       <PaywallModal open={paywallOpen} onClose={() => setPaywallOpen(false)} onAuthSuccess={onAuthSuccess} />
+      <Dialog open={leaveOpen} onOpenChange={setLeaveOpen}>
+        <DialogContent showCloseButton={false} className="gap-5 p-5">
+          <DialogHeader>
+            <DialogTitle>{t("leave.title")}</DialogTitle>
+            <DialogDescription>{t("leave.text")}</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-2">
+            <Button type="button" variant="outline" onClick={onClose}>{t("leave.go")}</Button>
+            <Button type="button" onClick={() => setLeaveOpen(false)}>{t("leave.stay")}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
       <Dialog open={shareOpen} onOpenChange={setShareOpen}>
         <DialogContent className="bottom-0 left-0 top-auto max-h-[92svh] max-w-none translate-x-0 translate-y-0 gap-5 overflow-y-auto rounded-b-none rounded-t-2xl p-5 pb-[max(20px,env(safe-area-inset-bottom))] sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl">
           <DialogHeader className="pr-8">

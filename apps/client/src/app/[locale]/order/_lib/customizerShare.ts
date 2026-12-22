@@ -13,6 +13,7 @@ export interface SerializedShareLayer {
   sizeMaxCm?: number;
   priceCents?: number;
   transform?: PrintLayer["transform"];
+  opacity?: number;
   textContent?: string;
   textFont?: PrintLayer["textFont"];
   textColor?: string;
@@ -77,6 +78,7 @@ export function serializeShareLayer(layer: PrintLayer): SerializedShareLayer | n
     sizeMaxCm: layer.sizeMaxCm,
     priceCents: layer.priceCents,
     transform: layer.transform,
+    opacity: layer.opacity,
     textContent: layer.textContent,
     textFont: layer.textFont,
     textColor: layer.textColor,

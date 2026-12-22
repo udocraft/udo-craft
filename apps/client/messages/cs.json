@@ -1228,7 +1228,9 @@
       "retry": "Zkusit znovu",
       "retryShort": "Znovu",
       "settings": "Nastavení",
-      "size": "Velikost"
+      "size": "Velikost",
+      "add": "Přidat",
+      "done": "Hotovo"
     },
     "tabs": {
       "prints": "Potisky",
@@ -1296,7 +1298,9 @@
       "noteLabel": "Upozornění:",
       "noteText": "Ceny jsou orientační. Konečná cena se může změnit po potvrzení manažerem.",
       "itemNote": "Poznámka k položce",
-      "notePlaceholder": "Zvláštní přání..."
+      "notePlaceholder": "Zvláštní přání...",
+      "decrease": "Snížit množství",
+      "increase": "Zvýšit množství"
     },
     "layout": {
       "removeBgTitle": "Odstraňujeme pozadí pomocí AI",
@@ -1382,7 +1386,8 @@
         "decorative": "Dekorativní",
         "handwritten": "Ručně psané",
         "technical": "Technické"
-      }
+      },
+      "font": "Písmo"
     },
     "prints": {
       "prompts": {
@@ -1444,7 +1449,10 @@
         "neck_inner": "Vnitřní štítek",
         "sleeve_left": "Levý rukáv",
         "sleeve_right": "Pravý rukáv"
-      }
+      },
+      "noPhotoTitle": "Zatím bez fotky",
+      "noPhotoText": "Navrhovat můžete i tak. Velikosti potisku zůstávají stejné.",
+      "photoFailed": "Fotku produktu se nepodařilo načíst"
     },
     "layers": {
       "layer": "Vrstva",
@@ -1452,7 +1460,8 @@
       "setupText": "Vyberte typ a velikost potisku. Cena se aktualizuje automaticky.",
       "printType": "Typ potisku",
       "printSize": "Velikost potisku",
-      "image": "Obrázek"
+      "image": "Obrázek",
+      "style": "Styl"
     },
     "paywall": {
       "title": "AI vyžaduje účet",
@@ -1483,7 +1492,7 @@
       },
       "layers": {
         "title": "Vrstvy",
-        "body": "Všechny prvky návrhu v jednom seznamu. Měňte pořadí, duplikujte, mažte. Vybraná vrstva má vlastní lištu nad plátnem."
+        "body": "Všechny prvky návrhu v jednom seznamu. Měňte pořadí, duplikujte, mažte. Výběrem vrstvy otevřete její nastavení."
       },
       "mode": {
         "title": "Návrh a náhled",
@@ -1524,6 +1533,16 @@
       "emptyBody": "Přidejte v režimu návrhu obrázek, text nebo potisk a ukážeme oblečení z několika úhlů.",
       "backToDesign": "Zpět k návrhu",
       "readOnly": "Pouze náhled."
+    },
+    "buy": {
+      "chooseSize": "Vyberte velikost",
+      "choosePrintSize": "Vyberte velikost potisku"
+    },
+    "leave": {
+      "title": "Opustit editor?",
+      "text": "Neuložené změny budou ztraceny.",
+      "stay": "Zůstat",
+      "go": "Odejít"
     }
   },
   "sizeChart": {

@@ -36,6 +36,7 @@ interface SerializedLayer {
   sizeMaxCm?: number;
   priceCents?: number;
   transform?: PrintLayer["transform"];
+  opacity?: number;
   // text fields
   textContent?: string;
   textFont?: PrintLayer["textFont"];
@@ -88,6 +89,7 @@ function serializeLayer(l: PrintLayer): SerializedLayer | null {
     sizeMaxCm: l.sizeMaxCm,
     priceCents: l.priceCents,
     transform: l.transform,
+    opacity: l.opacity,
     textContent: l.textContent,
     textFont: l.textFont,
     textColor: l.textColor,
@@ -127,6 +129,7 @@ function deserializeLayer(s: SerializedLayer): PrintLayer {
     sizeMaxCm: s.sizeMaxCm,
     priceCents: s.priceCents,
     transform: s.transform,
+    opacity: s.opacity,
     textContent: s.textContent,
     textFont: s.textFont,
     textColor: s.textColor,
