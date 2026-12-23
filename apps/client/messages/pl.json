@@ -3,7 +3,7 @@
     "title": "U:DO — ubrania z Twoim projektem",
     "description": "Stwórz online T-shirt, bluzę lub longsleeve z własnym nadrukiem. Realizacja 7–14 dni, dostawa na terenie całej Ukrainy.",
     "productTitle": "{name} | Personalizacja i szycie | U:DO",
-    "productDescription": "Zamów odzież firmową {name} z indywidualnym nadrukiem lub haftem od {min} sztuk.",
+    "productDescription": "Zamów odzież firmową {name} z indywidualnym nadrukiem lub haftem od {min, plural, =1 {jednej sztuki} other {# sztuk}}.",
     "productNotFound": "Nie znaleziono produktu | U:DO",
     "popupTitle": "Merch popup na Twoje wydarzenie | U:DO",
     "popupDescription": "Mobilny merch popup: goście personalizują ubrania i zabierają je od razu. Na eventy firmowe, konferencje i festiwale.",
@@ -75,14 +75,14 @@
     "heading": "Platforma",
     "headingHighlight": "merchandisingu korporacyjnego",
     "desc1": "Od startupów po duże korporacje — pomagamy zespołom tworzyć merch, z którego są dumne.",
-    "desc2": "Od 10 sztuk, bez ukrytych opłat, własna produkcja, osobisty opiekun, gwarancja jakości.",
+    "desc2": "Od jednej sztuki, bez ukrytych opłat, własna produkcja, osobisty opiekun, gwarancja jakości.",
     "features": {
       "editor": {
         "title": "Edytor online",
         "desc": "Prześlij logo, umieść na produkcie i od razu zobaczysz efekt."
       },
       "minOrder": {
-        "title": "Od 10 sztuk",
+        "title": "Od jednej sztuki",
         "desc": "Idealne dla startupów i małych zespołów."
       },
       "pricing": {
@@ -115,7 +115,7 @@
     "solutionHeading": "Merch, który staje się częścią Twojej marki",
     "solutionsLabel": "Zalety U:DO",
     "solutions": {
-      "minOrder": "Od 10 sztuk bez dopłaty",
+      "minOrder": "Od jednej sztuki bez dopłaty",
       "editor": "Edytor online — efekt widoczny od razu",
       "samples": "Próbki przed produkcją (Box of Touch)",
       "price": "Stała cena w fakturze"
@@ -320,7 +320,7 @@
   "comparison": {
     "values": {
       "min500": "500+ szt.",
-      "minFrom10": "od 10 szt.",
+      "minFromOne": "od 1 szt.",
       "min100": "100+ szt.",
       "days30": "30+ dni",
       "days7to14": "7–14 dni",
@@ -392,7 +392,7 @@
     "items": {
       "0": {
         "question": "Jaka jest minimalna ilość zamówienia?",
-        "answer": "Od 10 sztuk. Brak dopłaty za małe partie."
+        "answer": "Od jednej sztuki. Brak dopłaty za małe partie."
       },
       "1": {
         "question": "Ile kosztuje nadruk?",
@@ -421,7 +421,7 @@
     "heading": "Twój merch — w 14 dni",
     "desc": "Od pomysłu do gotowego produktu. Edytor online, osobisty opiekun, gwarancja jakości.",
     "cta": "Rozpocznij projekt",
-    "footer": "Od 10 sztuk · Bez ukrytych opłat · Dostawa w cenie"
+    "footer": "Od jednej sztuki · Bez ukrytych opłat · Dostawa na terenie całej Ukrainy"
   },
   "contact": {
     "phone": "Telefon",
@@ -1674,10 +1674,10 @@
     "bulkConsultation": "Uzyskaj konsultację w sprawie nakładu",
     "units": "Jednostki",
     "centimetres": "Centymetry",
-    "inches": "Cale"
+    "inches": "Cale",
+    "minQty": "{min, plural, =1 {Od jednej sztuki} other {Od # sztuk}}"
   },
   "productStandard": {
-    "badgeMinQty": "Od 10 sztuk",
     "badgeDelivery": "Dostawa na terenie Ukrainy",
     "badgeQuality": "Kontrola jakości",
     "groupCustomisation": "Personalizacja",

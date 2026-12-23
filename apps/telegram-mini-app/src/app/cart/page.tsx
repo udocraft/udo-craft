@@ -191,7 +191,7 @@ export default function CartPage() {
                 <span className="font-bold">{fmtPrice(totalCents)}</span>
               </div>
               <p className="text-xs" style={{ color: 'var(--tg-theme-hint-color)' }}>
-                Мінімальне замовлення: від 10 одиниць
+                Мінімальне замовлення: від однієї речі
               </p>
             </div>
           </div>

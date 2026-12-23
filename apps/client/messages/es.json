@@ -3,7 +3,7 @@
     "title": "U:DO — ropa con tu diseño",
     "description": "Crea online una camiseta, sudadera o manga larga con tu propio estampado. Fabricación en 7–14 días, envío a toda Ucrania.",
     "productTitle": "{name} | Personalización y confección | U:DO",
-    "productDescription": "Pide la prenda corporativa {name} con impresión o bordado personalizado desde {min} unidades.",
+    "productDescription": "Pide la prenda corporativa {name} con impresión o bordado personalizado desde {min, plural, =1 {una unidad} other {# unidades}}.",
     "productNotFound": "Producto no encontrado | U:DO",
     "popupTitle": "Popup de merch para tu evento | U:DO",
     "popupDescription": "Un popup de merch móvil: los invitados personalizan la ropa y se la llevan al momento. Para eventos corporativos, conferencias y festivales.",
@@ -75,14 +75,14 @@
     "heading": "Plataforma de",
     "headingHighlight": "merchandising corporativo",
     "desc1": "De startups a grandes corporaciones — ayudamos a los equipos a crear merch del que se enorgullezcan.",
-    "desc2": "Desde 10 unidades, sin cargos ocultos, producción propia, gestor personal, garantía de calidad.",
+    "desc2": "Desde una unidad, sin cargos ocultos, producción propia, gestor personal, garantía de calidad.",
     "features": {
       "editor": {
         "title": "Editor online",
         "desc": "Sube tu logo, colócalo en el producto y ve el resultado al instante."
       },
       "minOrder": {
-        "title": "Desde 10 unidades",
+        "title": "Desde una unidad",
         "desc": "Perfecto para startups y equipos pequeños."
       },
       "pricing": {
@@ -115,7 +115,7 @@
     "solutionHeading": "Merch que se convierte en parte de tu marca",
     "solutionsLabel": "Ventajas U:DO",
     "solutions": {
-      "minOrder": "Desde 10 unidades sin sobrecargo",
+      "minOrder": "Desde una unidad sin sobrecargo",
       "editor": "Editor online — resultado inmediato",
       "samples": "Muestras antes de producción (Box of Touch)",
       "price": "Precio fijo en la factura"
@@ -320,7 +320,7 @@
   "comparison": {
     "values": {
       "min500": "500+ uds.",
-      "minFrom10": "desde 10 uds.",
+      "minFromOne": "desde 1 ud.",
       "min100": "100+ uds.",
       "days30": "30+ días",
       "days7to14": "7–14 días",
@@ -392,7 +392,7 @@
     "items": {
       "0": {
         "question": "¿Cuál es el pedido mínimo?",
-        "answer": "Desde 10 unidades. Sin sobrecargo para tiradas pequeñas."
+        "answer": "Desde una unidad. Sin sobrecargo para tiradas pequeñas."
       },
       "1": {
         "question": "¿Cuánto cuesta la impresión?",
@@ -421,7 +421,7 @@
     "heading": "Tu merch — en 14 días",
     "desc": "De la idea al producto terminado. Editor online, gestor personal, garantía de calidad.",
     "cta": "Iniciar proyecto",
-    "footer": "Desde 10 unidades · Sin cargos ocultos · Envío incluido"
+    "footer": "Desde una unidad · Sin cargos ocultos · Envío a toda Ucrania"
   },
   "contact": {
     "phone": "Teléfono",
@@ -1674,10 +1674,10 @@
     "bulkConsultation": "Pedir asesoramiento sobre la tirada",
     "units": "Unidades",
     "centimetres": "Centímetros",
-    "inches": "Pulgadas"
+    "inches": "Pulgadas",
+    "minQty": "{min, plural, =1 {Desde una unidad} other {Desde # unidades}}"
   },
   "productStandard": {
-    "badgeMinQty": "Desde 10 unidades",
     "badgeDelivery": "Entrega en toda Ucrania",
     "badgeQuality": "Control de calidad",
     "groupCustomisation": "Personalización",

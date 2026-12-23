@@ -3,7 +3,7 @@
     "title": "U:DO — abbigliamento con il tuo design",
     "description": "Crea online una t-shirt, una felpa o una maglia a maniche lunghe con la tua stampa. Realizzazione in 7–14 giorni, consegna in tutta l'Ucraina.",
     "productTitle": "{name} | Personalizzazione e confezione | U:DO",
-    "productDescription": "Ordina l'abbigliamento aziendale {name} con stampa o ricamo personalizzato da {min} pezzi.",
+    "productDescription": "Ordina l'abbigliamento aziendale {name} con stampa o ricamo personalizzato da {min, plural, =1 {un pezzo} other {# pezzi}}.",
     "productNotFound": "Prodotto non trovato | U:DO",
     "popupTitle": "Popup merch per il tuo evento | U:DO",
     "popupDescription": "Un popup merch mobile: gli ospiti personalizzano i capi e li portano via subito. Per eventi aziendali, conferenze e festival.",
@@ -75,14 +75,14 @@
     "heading": "Piattaforma di",
     "headingHighlight": "merchandising aziendale",
     "desc1": "Da startup a grandi aziende — aiutiamo i team a creare merch di cui andare fieri.",
-    "desc2": "Da 10 pezzi, senza costi nascosti, produzione propria, account manager personale, garanzia qualità.",
+    "desc2": "Da un pezzo, senza costi nascosti, produzione propria, account manager personale, garanzia qualità.",
     "features": {
       "editor": {
         "title": "Editor online",
         "desc": "Carica il logo, posizionalo sul prodotto e vedi subito il risultato."
       },
       "minOrder": {
-        "title": "Da 10 pezzi",
+        "title": "Da un pezzo",
         "desc": "Perfetto per startup e piccoli team."
       },
       "pricing": {
@@ -115,7 +115,7 @@
     "solutionHeading": "Merch che diventa parte del tuo brand",
     "solutionsLabel": "Vantaggi U:DO",
     "solutions": {
-      "minOrder": "Da 10 pezzi senza sovrapprezzo",
+      "minOrder": "Da un pezzo senza sovrapprezzo",
       "editor": "Editor online — risultato immediato",
       "samples": "Campioni prima della produzione (Box of Touch)",
       "price": "Prezzo fisso in fattura"
@@ -320,7 +320,7 @@
   "comparison": {
     "values": {
       "min500": "500+ pz",
-      "minFrom10": "da 10 pz",
+      "minFromOne": "da 1 pz",
       "min100": "100+ pz",
       "days30": "30+ giorni",
       "days7to14": "7–14 giorni",
@@ -392,7 +392,7 @@
     "items": {
       "0": {
         "question": "Qual è la quantità minima?",
-        "answer": "Da 10 pezzi. Nessun sovrapprezzo per tirature piccole."
+        "answer": "Da un pezzo. Nessun sovrapprezzo per tirature piccole."
       },
       "1": {
         "question": "Quanto costa la stampa?",
@@ -421,7 +421,7 @@
     "heading": "Il tuo merch — in 14 giorni",
     "desc": "Dall'idea al prodotto finito. Editor online, account manager, garanzia qualità.",
     "cta": "Avvia progetto",
-    "footer": "Da 10 pezzi · Senza costi nascosti · Spedizione inclusa"
+    "footer": "Da un pezzo · Senza costi nascosti · Consegna in tutta l'Ucraina"
   },
   "contact": {
     "phone": "Telefono",
@@ -1674,10 +1674,10 @@
     "bulkConsultation": "Richiedi una consulenza sulla tiratura",
     "units": "Unità",
     "centimetres": "Centimetri",
-    "inches": "Pollici"
+    "inches": "Pollici",
+    "minQty": "{min, plural, =1 {Da un pezzo} other {Da # pezzi}}"
   },
   "productStandard": {
-    "badgeMinQty": "Da 10 pezzi",
     "badgeDelivery": "Consegna in tutta l'Ucraina",
     "badgeQuality": "Controllo qualità",
     "groupCustomisation": "Personalizzazione",

@@ -3,7 +3,7 @@
     "title": "U:DO – Kleidung mit deinem Design",
     "description": "Gestalte T-Shirt, Hoodie oder Longsleeve online mit deinem eigenen Print. Fertigung in 7–14 Tagen, Lieferung in die ganze Ukraine.",
     "productTitle": "{name} | Individuelle Veredelung & Fertigung | U:DO",
-    "productDescription": "Bestellen Sie Firmenkleidung {name} mit individuellem Druck oder Stickerei ab {min} Stück.",
+    "productDescription": "Bestellen Sie Firmenkleidung {name} mit individuellem Druck oder Stickerei ab {min, plural, =1 {einem Stück} other {# Stück}}.",
     "productNotFound": "Produkt nicht gefunden | U:DO",
     "popupTitle": "Merch-Popup für Ihre Veranstaltung | U:DO",
     "popupDescription": "Ein mobiles Merch-Popup: Gäste gestalten Kleidung selbst und nehmen sie sofort mit. Für Firmenevents, Konferenzen und Festivals.",
@@ -75,14 +75,14 @@
     "heading": "Plattform für",
     "headingHighlight": "Corporate Merchandise",
     "desc1": "Von Startups bis zu Großunternehmen — wir helfen Teams, Merch zu erstellen, auf den sie stolz sind.",
-    "desc2": "Ab 10 Stück, keine versteckten Gebühren, eigene Produktion, persönlicher Ansprechpartner, Qualitätsgarantie.",
+    "desc2": "Ab einem Stück, keine versteckten Gebühren, eigene Produktion, persönlicher Ansprechpartner, Qualitätsgarantie.",
     "features": {
       "editor": {
         "title": "Online-Editor",
         "desc": "Logo hochladen, auf dem Produkt platzieren und sofort das Ergebnis sehen. Kein Hin und Her."
       },
       "minOrder": {
-        "title": "Ab 10 Stück",
+        "title": "Ab einem Stück",
         "desc": "Ideal für Startups und kleine Teams. Kein Aufschlag für Kleinmengen."
       },
       "pricing": {
@@ -115,7 +115,7 @@
     "solutionHeading": "Merch, der Teil Ihrer Marke wird",
     "solutionsLabel": "U:DO Vorteile",
     "solutions": {
-      "minOrder": "Ab 10 Stück ohne Aufschlag",
+      "minOrder": "Ab einem Stück ohne Aufschlag",
       "editor": "Online-Editor — Ergebnis sofort sichtbar",
       "samples": "Muster vor der Produktion (Box of Touch)",
       "price": "Festpreis in der Rechnung"
@@ -320,7 +320,7 @@
   "comparison": {
     "values": {
       "min500": "500+ Stk.",
-      "minFrom10": "ab 10 Stk.",
+      "minFromOne": "ab 1 Stk.",
       "min100": "100+ Stk.",
       "days30": "30+ Tage",
       "days7to14": "7–14 Tage",
@@ -392,7 +392,7 @@
     "items": {
       "0": {
         "question": "Was ist die Mindestbestellmenge?",
-        "answer": "Ab 10 Stück. Kein Aufschlag für kleine Auflagen — ideal zum Ausprobieren."
+        "answer": "Ab einem Stück. Kein Aufschlag für kleine Auflagen — ideal zum Ausprobieren."
       },
       "1": {
         "question": "Was kostet der Druck?",
@@ -421,7 +421,7 @@
     "heading": "Ihr Merch — in 14 Tagen",
     "desc": "Von der Idee zum fertigen Produkt. Online-Editor, persönlicher Ansprechpartner, Qualitätsgarantie.",
     "cta": "Projekt starten",
-    "footer": "Ab 10 Stück · Keine versteckten Gebühren · Lieferung inklusive"
+    "footer": "Ab einem Stück · Keine versteckten Gebühren · Lieferung in die ganze Ukraine"
   },
   "contact": {
     "phone": "Telefon",
@@ -1674,10 +1674,10 @@
     "bulkConsultation": "Beratung zur Auflage erhalten",
     "units": "Einheiten",
     "centimetres": "Zentimeter",
-    "inches": "Zoll"
+    "inches": "Zoll",
+    "minQty": "{min, plural, =1 {Ab einem Stück} other {Ab # Stück}}"
   },
   "productStandard": {
-    "badgeMinQty": "Ab 10 Stück",
     "badgeDelivery": "Lieferung innerhalb der Ukraine",
     "badgeQuality": "Qualitätskontrolle",
     "groupCustomisation": "Individualisierung",
