@@ -199,7 +199,6 @@ export function CartSummary({ cart, contact, setContact, setStep, onEditCartItem
       await generateInvoicePDF({
         items: cart.map((item) => ({
           productName: item.productName,
-          productImage: item.productImage,
           size: item.size, color: item.color, quantity: item.quantity,
           listPriceCents: item.productPrice,
           unitPriceCents: item.unitPriceCents,
