@@ -15,6 +15,7 @@ export const ADMIN_PERMISSIONS = [
   "cms.manage",
   "ai.generate",
   "integrations.manage",
+  "company.manage",
   "payments.manage",
   "payments.refund",
   "orders.manage",

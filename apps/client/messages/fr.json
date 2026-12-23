@@ -20,9 +20,7 @@
     "openMenu": "Ouvrir le menu",
     "menu": "Menu",
     "language": "Langue",
-    "directionsPrompt": "Ouvrir l’itinéraire dans Plans ?",
     "directionsOpen": "Ouvrir Plans",
-    "directionsCancel": "Annuler",
     "closeMenu": "Fermer le menu",
     "goToAccount": "Accéder au compte",
     "signIn": "Se connecter",
@@ -54,8 +52,7 @@
   "homeContact": {
     "heading": "Contactez-nous",
     "subtext": "Parlez-nous de votre projet — nous enverrons une proposition sous 24 heures.",
-    "address": "Lviv, rue Dzherelna 69",
-    "visitNote": "visite du showroom sur rendez-vous · lun⁠–⁠jeu 10:00⁠–⁠18:00, ven 10:00⁠–⁠16:00"
+    "visitNote": "visite du showroom sur rendez-vous"
   },
   "hero": {
     "heading": "Des vêtements qui deviennent l’ADN de votre entreprise",
@@ -427,8 +424,10 @@
     "footer": "Dès 10 unités · Sans frais cachés · Livraison incluse"
   },
   "contact": {
-    "phone": "Phone",
-    "address": "Address"
+    "phone": "Téléphone",
+    "address": "Adresse",
+    "legalTitle": "Mentions légales",
+    "legalCode": "Numéro d’immatriculation / fiscal"
   },
   "footer": {
     "tagline": "Des vêtements à votre image, de la pièce unique à la grande commande.",
@@ -576,7 +575,7 @@
         },
         "pickup": {
           "label": "Retrait",
-          "desc": "Lviv, rue Dzherelna 69, bureau 10"
+          "desc": "{address}{office, select, none {} other {, bureau {office}}}"
         }
       },
       "deadline": "Date souhaitée",

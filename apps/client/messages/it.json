@@ -20,9 +20,7 @@
     "openMenu": "Apri menu",
     "menu": "Menu",
     "language": "Lingua",
-    "directionsPrompt": "Aprire le indicazioni in Mappe?",
     "directionsOpen": "Apri Mappe",
-    "directionsCancel": "Annulla",
     "closeMenu": "Chiudi menu",
     "goToAccount": "Vai all'account",
     "signIn": "Accedi",
@@ -54,8 +52,7 @@
   "homeContact": {
     "heading": "Contattaci",
     "subtext": "Raccontaci il tuo progetto — invieremo una proposta entro 24 ore.",
-    "address": "Leopoli, via Dzherelna 69",
-    "visitNote": "visita allo showroom su appuntamento · lun⁠–⁠gio 10:00⁠–⁠18:00, ven 10:00⁠–⁠16:00"
+    "visitNote": "visita allo showroom su appuntamento"
   },
   "hero": {
     "heading": "Abbigliamento che diventa parte del DNA della tua azienda",
@@ -427,8 +424,10 @@
     "footer": "Da 10 pezzi · Senza costi nascosti · Spedizione inclusa"
   },
   "contact": {
-    "phone": "Phone",
-    "address": "Address"
+    "phone": "Telefono",
+    "address": "Indirizzo",
+    "legalTitle": "Dati aziendali",
+    "legalCode": "Numero di registro / fiscale"
   },
   "footer": {
     "tagline": "Abbigliamento con il tuo design, dal pezzo unico ai grandi ordini.",
@@ -576,7 +575,7 @@
         },
         "pickup": {
           "label": "Ritiro",
-          "desc": "Leopoli, via Dzherelna 69, ufficio 10"
+          "desc": "{address}{office, select, none {} other {, ufficio {office}}}"
         }
       },
       "deadline": "Data desiderata",

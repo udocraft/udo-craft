@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { DEFAULT_COMPANY, invoiceSupplier } from "@udo/shared/company";
 import { amountInWords, drawInvoice } from "@udo/shared/invoice";
 import { jsPDF } from "jspdf";
 import { describe, expect, it } from "vitest";
@@ -32,6 +33,7 @@ describe("drawInvoice", () => {
     drawInvoice(doc, { regular: font("regular"), bold: font("bold") }, {
       title: "Рахунок № A1B2C3D4",
       date: new Date("2026-12-23T12:00:00Z"),
+      supplier: invoiceSupplier(DEFAULT_COMPANY),
       buyer: { company: "ТОВ «Дуже Довга Назва Компанії для Перевірки Переносу Рядка»", edrpou: "12345678", name: "Тест Тестовий", email: "test@example.com", phone: "+380 00 000 00 00" },
       rows: Array.from({ length: count }, (_, i) => ({
         name: i % 2 ? "Худі з довгою назвою, щільний трикотаж з начосом 360 г/м²" : "Футболка базова",

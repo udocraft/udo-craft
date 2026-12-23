@@ -1,20 +1,24 @@
-import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
+import { getLocale, getTranslations } from "next-intl/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { FooterSection } from "@/app/_sections/FooterSection";
 import { Container } from "@udo/ui";
 import { sanitizeCmsHtml } from "@/lib/sanitize-cms-html";
-import { DEFAULT_CONTACTS } from "@/lib/contacts";
+import { getSiteContacts } from "@/lib/site-contacts";
 
 export async function ContentPageShell({
   title,
   html,
   emptyMessage,
+  children,
 }: {
   title: string;
   html: string | null;
   emptyMessage: string;
+  /** Shown under the text. */
+  children?: ReactNode;
 }) {
-  const tFooter = await getTranslations("footer");
+  const [tFooter, contacts] = await Promise.all([getTranslations("footer"), getLocale().then(getSiteContacts)]);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -29,13 +33,13 @@ export async function ContentPageShell({
           ) : (
             <p className="text-muted-foreground">{emptyMessage}</p>
           )}
+          {children}
         </Container>
       </main>
       <FooterSection
         tagline={tFooter("tagline")}
         copyright={tFooter("copyright")}
-        instagram="https://www.instagram.com/u.do.craft/"
-        telegram={DEFAULT_CONTACTS.telegram}
+        contacts={contacts}
       />
     </div>
   );

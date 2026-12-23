@@ -20,9 +20,7 @@
     "openMenu": "Otevřít menu",
     "menu": "Menu",
     "language": "Jazyk",
-    "directionsPrompt": "Otevřít trasu v Mapách?",
     "directionsOpen": "Otevřít Mapy",
-    "directionsCancel": "Zrušit",
     "closeMenu": "Zavřít menu",
     "goToAccount": "Přejít na účet",
     "signIn": "Přihlásit se",
@@ -54,8 +52,7 @@
   "homeContact": {
     "heading": "Kontaktujte nás",
     "subtext": "Řekněte nám o svém projektu — nabídku pošleme do 24 hodin.",
-    "address": "Lvov, Dzherelna 69",
-    "visitNote": "návštěva showroomu po domluvě · po⁠–⁠čt 10:00⁠–⁠18:00, pá 10:00⁠–⁠16:00"
+    "visitNote": "návštěva showroomu po domluvě"
   },
   "hero": {
     "heading": "Oblečení, které se stane součástí DNA vaší firmy",
@@ -427,8 +424,10 @@
     "footer": "Od 10 kusů · Bez skrytých poplatků · Doprava v ceně"
   },
   "contact": {
-    "phone": "Phone",
-    "address": "Address"
+    "phone": "Telefon",
+    "address": "Adresa",
+    "legalTitle": "Údaje o firmě",
+    "legalCode": "Registrační / daňové číslo"
   },
   "footer": {
     "tagline": "Oblečení s vaším designem — od jednoho kusu po velkou objednávku.",
@@ -576,7 +575,7 @@
         },
         "pickup": {
           "label": "Osobní odběr",
-          "desc": "Lvov, ul. Dzherelna 69, kancelář 10"
+          "desc": "{address}{office, select, none {} other {, kancelář {office}}}"
         }
       },
       "deadline": "Požadovaný termín",

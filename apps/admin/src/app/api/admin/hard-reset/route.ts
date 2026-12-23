@@ -4,6 +4,7 @@ import { requireAdminPermission } from "@/lib/authz/guard";
 import { logAdminAuditEvent } from "@/lib/authz/audit";
 import { RESET_GROUPS, isResetPhrase, resolveResetGroups } from "@/lib/data-reset";
 import { createServiceClient } from "@/lib/supabase/service";
+import { COMPANY_SLUG } from "@udo/shared/company";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,10 @@ const isMissingTable = (error: { code?: string; message: string }) =>
 /** PostgREST deletes only with a filter, so every row is matched by its key. */
 const keyColumn = (table: string) => (table === "user_ai_quota" ? "user_id" : "id");
 
+/** Company details live next to the site texts but are settings, so erasing the texts keeps them. */
+const erasable = <T,>(query: T, table: string): T =>
+  table === "cms_content" ? (query as unknown as { neq(column: string, value: string): T }).neq("slug", COMPANY_SLUG) : query;
+
 // GET /api/admin/hard-reset — whether erasing is switched on, and how many records each group holds.
 // A count of null means it could not be read.
 export async function GET() {
@@ -27,7 +32,7 @@ export async function GET() {
   const service = createServiceClient();
   const groups = await Promise.all(RESET_GROUPS.map(async (group) => {
     const counts = await Promise.all(group.tables.map(async (table) => {
-      const { count, error } = await service.from(table).select("*", { count: "exact", head: true });
+      const { count, error } = await erasable(service.from(table).select("*", { count: "exact", head: true }), table);
       if (!error) return count ?? 0;
       return isMissingTable(error) ? 0 : null;
     }));
@@ -69,7 +74,7 @@ export async function POST(request: NextRequest) {
 
   for (const group of groups) {
     for (const table of group.tables) {
-      const { count, error } = await service.from(table).delete({ count: "exact" }).not(keyColumn(table), "is", null);
+      const { count, error } = await erasable(service.from(table).delete({ count: "exact" }).not(keyColumn(table), "is", null), table);
       if (!error) {
         results.push({ table, deleted: count ?? null });
       } else if (isMissingTable(error)) {

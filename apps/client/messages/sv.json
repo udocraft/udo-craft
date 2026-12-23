@@ -20,9 +20,7 @@
     "openMenu": "Öppna meny",
     "menu": "Meny",
     "language": "Språk",
-    "directionsPrompt": "Öppna vägbeskrivning i Kartor?",
     "directionsOpen": "Öppna Kartor",
-    "directionsCancel": "Avbryt",
     "closeMenu": "Stäng meny",
     "goToAccount": "Till kontot",
     "signIn": "Logga in",
@@ -54,8 +52,7 @@
   "homeContact": {
     "heading": "Kontakta oss",
     "subtext": "Berätta om ditt projekt — vi skickar ett förslag inom 24 timmar.",
-    "address": "Lviv, Dzherelna 69",
-    "visitNote": "besök i showroomet efter bokning · mån⁠–⁠tor 10:00⁠–⁠18:00, fre 10:00⁠–⁠16:00"
+    "visitNote": "besök i showroomet efter bokning"
   },
   "hero": {
     "heading": "Kläder som blir en del av ditt företags DNA",
@@ -427,8 +424,10 @@
     "footer": "Från 10 exemplar · Inga dolda kostnader · Leverans ingår"
   },
   "contact": {
-    "phone": "Phone",
-    "address": "Address"
+    "phone": "Telefon",
+    "address": "Adress",
+    "legalTitle": "Företagsuppgifter",
+    "legalCode": "Registrerings- / skattenummer"
   },
   "footer": {
     "tagline": "Kläder med din design — från ett enda plagg till stora beställningar.",
@@ -576,7 +575,7 @@
         },
         "pickup": {
           "label": "Upphämtning",
-          "desc": "Lviv, Dzherelna-gatan 69, kontor 10"
+          "desc": "{address}{office, select, none {} other {, kontor {office}}}"
         }
       },
       "deadline": "Önskat datum",

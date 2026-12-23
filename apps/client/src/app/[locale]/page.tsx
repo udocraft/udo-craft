@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HomeSections } from "@/app/_home/HomeSections";
 import { faqJsonLd, loadHomeData, organizationJsonLd } from "@/app/_home/data";
+import { getCompany } from "@/lib/site-contacts";
 import { getB2cFaqItems } from "@/app/_home/b2c-faq";
 import { jsonLdHtml, pageMetadata, SITE_URL } from "@/lib/seo";
 
@@ -24,7 +25,7 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
   ]);
 
   const jsonLd = [
-    organizationJsonLd(SITE_URL, tMeta("description"), ctx.cms),
+    organizationJsonLd(SITE_URL, tMeta("description"), await getCompany()),
     { "@context": "https://schema.org", "@type": "WebSite", name: "U:DO", url: SITE_URL, inLanguage: locale },
     faqJsonLd(faqItems),
   ];

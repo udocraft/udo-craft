@@ -20,9 +20,7 @@
     "openMenu": "Menü öffnen",
     "menu": "Menü",
     "language": "Sprache",
-    "directionsPrompt": "Route in Karten öffnen?",
     "directionsOpen": "Karten öffnen",
-    "directionsCancel": "Abbrechen",
     "closeMenu": "Menü schließen",
     "goToAccount": "Zum Konto",
     "signIn": "Anmelden",
@@ -54,8 +52,7 @@
   "homeContact": {
     "heading": "Kontaktieren Sie uns",
     "subtext": "Erzählen Sie uns von Ihrem Projekt — Sie erhalten innerhalb von 24 Stunden ein Angebot.",
-    "address": "Lwiw, Dscherelna-Str. 69",
-    "visitNote": "Showroom-Besuch nach Vereinbarung · Mo⁠–⁠Do 10:00⁠–⁠18:00, Fr 10:00⁠–⁠16:00"
+    "visitNote": "Showroom-Besuch nach Vereinbarung"
   },
   "hero": {
     "heading": "Kleidung, die Teil Ihrer Unternehmens-DNA wird",
@@ -427,8 +424,10 @@
     "footer": "Ab 10 Stück · Keine versteckten Gebühren · Lieferung inklusive"
   },
   "contact": {
-    "phone": "Phone",
-    "address": "Address"
+    "phone": "Telefon",
+    "address": "Adresse",
+    "legalTitle": "Unternehmensangaben",
+    "legalCode": "Register- / Steuernummer"
   },
   "footer": {
     "tagline": "Kleidung mit deinem Design – vom Einzelstück bis zur Großbestellung.",
@@ -576,7 +575,7 @@
         },
         "pickup": {
           "label": "Abholung",
-          "desc": "Lwiw, Dzherelna-Str. 69, Büro 10"
+          "desc": "{address}{office, select, none {} other {, Büro {office}}}"
         }
       },
       "deadline": "Gewünschter Termin",
