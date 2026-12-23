@@ -129,6 +129,7 @@
     "heading": "Katalog",
     "allProducts": "Alla produkter",
     "all": "Alla",
+    "failed": "Det gick inte att läsa in katalogen",
     "empty": "Inga produkter i den här kategorin",
     "prevPage": "Föregående",
     "nextPage": "Nästa",
@@ -1272,7 +1273,6 @@
       "linkFailed": "Det gick inte att öppna länken",
       "linkProductGone": "Produkten i länken finns inte längre",
       "catalogFailed": "Det gick inte att läsa in katalogen",
-      "catalogFailedReload": "Det gick inte att läsa in katalogen. Ladda om sidan.",
       "printSelected": "Trycket ”{name}” valt – välj ett plagg"
     },
     "grid": {

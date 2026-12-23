@@ -22,7 +22,7 @@ function pick<T extends object>(rows: T[] | null, fields: readonly string[]): Re
   );
 }
 
-const EMPTY = (locale: string): HomeCtx => ({ locale, products: [], categories: [], materials: [], colorVariants: [], cms: {} });
+const EMPTY = (locale: string): HomeCtx => ({ locale, products: [], productsFailed: true, categories: [], materials: [], colorVariants: [], cms: {} });
 
 /**
  * Catalog + published CMS for the home page and /biz. Never throws for data errors
@@ -53,6 +53,7 @@ export async function loadHomeData(locale: string): Promise<HomeCtx> {
     return {
       locale,
       products: pick(prodRes.data, PRODUCT_FIELDS) as unknown as HomeProduct[],
+      productsFailed: Boolean(prodRes.error),
       categories: pick(catRes.data, CATEGORY_FIELDS) as unknown as HomeCategory[],
       materials: (matRes.data || []) as unknown as Material[],
       colorVariants: (varRes.data || []) as unknown as ProductColorVariant[],

@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@udo/ui";
+import { buttonVariants } from "@udo/ui/components/ui/button-variants";
 import type { Material, ProductColorVariant } from "@udo/shared";
 import { ProductCardDetailed } from "@/components/ProductCardDetailed";
 import { localizedField } from "@/lib/localized-field";
@@ -15,17 +17,20 @@ const PER_PAGE = 4;
 /** Client island: category filter, pager and add-to-order. */
 export function CollectionsGrid({
   products,
+  failed,
   categories,
   materials,
   colorVariants,
 }: {
   products: HomeProduct[];
+  failed: boolean;
   categories: HomeCategory[];
   materials: Material[];
   colorVariants: ProductColorVariant[];
 }) {
   const locale = useLocale();
   const t = useTranslations("collections");
+  const tError = useTranslations("errorPage");
   const router = useRouter();
   const [category, setCategory] = useState<string | null>(null);
   const [page, setPage] = useState(0);
@@ -45,6 +50,17 @@ export function CollectionsGrid({
         ? "border-foreground bg-foreground text-background"
         : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground"
     }`;
+
+  // This page is a copy up to a minute old, so reloading could show the same failure.
+  // The order page reads the catalogue afresh.
+  if (failed) {
+    return (
+      <div role="alert" className="flex flex-col items-center gap-4 py-16 text-center">
+        <p className="text-muted-foreground">{t("failed")}</p>
+        <Link href="/order" prefetch={false} className={buttonVariants({ variant: "outline" })}>{tError("retry")}</Link>
+      </div>
+    );
+  }
 
   return (
     <div>

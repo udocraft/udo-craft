@@ -129,6 +129,7 @@
     "heading": "Katalog",
     "allProducts": "Wszystkie produkty",
     "all": "Wszystkie",
+    "failed": "Nie udało się wczytać katalogu",
     "empty": "Brak produktów w tej kategorii",
     "prevPage": "Poprzednia",
     "nextPage": "Następna",
@@ -1272,7 +1273,6 @@
       "linkFailed": "Nie udało się otworzyć linku",
       "linkProductGone": "Produkt z tego linku nie jest już dostępny",
       "catalogFailed": "Nie udało się wczytać katalogu",
-      "catalogFailedReload": "Nie udało się wczytać katalogu. Odśwież stronę.",
       "printSelected": "Wybrano nadruk „{name}” — wybierz produkt"
     },
     "grid": {

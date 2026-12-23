@@ -129,6 +129,7 @@
     "heading": "Catalog",
     "allProducts": "All Products",
     "all": "All",
+    "failed": "Couldn't load the catalog",
     "empty": "No products in this category yet",
     "prevPage": "Previous",
     "nextPage": "Next",
@@ -1272,7 +1273,6 @@
       "linkFailed": "Couldn't open the link",
       "linkProductGone": "The product from this link is no longer available",
       "catalogFailed": "Couldn't load the catalog",
-      "catalogFailedReload": "Couldn't load the catalog. Try refreshing the page.",
       "printSelected": "Print “{name}” selected — now pick an item"
     },
     "grid": {

@@ -129,6 +129,7 @@
     "heading": "Catalogo",
     "allProducts": "Tutti i prodotti",
     "all": "Tutti",
+    "failed": "Impossibile caricare il catalogo",
     "empty": "Nessun prodotto in questa categoria",
     "prevPage": "Precedente",
     "nextPage": "Successivo",
@@ -1272,7 +1273,6 @@
       "linkFailed": "Impossibile aprire il link",
       "linkProductGone": "Il prodotto di questo link non è più disponibile",
       "catalogFailed": "Impossibile caricare il catalogo",
-      "catalogFailedReload": "Impossibile caricare il catalogo. Prova ad aggiornare la pagina.",
       "printSelected": "Stampa «{name}» scelta: ora scegli un capo"
     },
     "grid": {

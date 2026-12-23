@@ -1,7 +1,5 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-
 import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import type { Product, PrintZone, PrintZonesMap, Material, ProductColorVariant } from "@udo/shared";
@@ -18,7 +16,6 @@ interface ProductWithConfig extends Product {
 interface SizeChart { id: string; name: string; rows: Record<string, string>[]; }
 
 function OrderPageLoader() {
-  const t = useTranslations("editor");
   const searchParams = useSearchParams();
 
   const [products, setProducts] = useState<ProductWithConfig[]>([]);
@@ -28,7 +25,8 @@ function OrderPageLoader() {
   const [variants, setVariants] = useState<ProductColorVariant[]>([]);
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -45,10 +43,10 @@ function OrderPageLoader() {
 
     const load = async () => {
       setLoading(true);
-      setLoadError(null);
+      setLoadFailed(false);
 
       const [prods, charts, zones, mats, vars, cats] = await Promise.all([
-        jsonOrFallback<ProductWithConfig[]>("/api/products?active=true", []),
+        jsonOrFallback<ProductWithConfig[] | null>("/api/products?active=true", null),
         jsonOrFallback<SizeChart[]>("/api/size-charts", []),
         jsonOrFallback<PrintZone[]>("/api/print-zones", []),
         jsonOrFallback<Material[]>("/api/materials", []),
@@ -58,7 +56,9 @@ function OrderPageLoader() {
 
       if (cancelled) return;
 
-      const prodList = prods || [];
+      // No answer is not the same as no products: the page must say which one it is.
+      const prodList = Array.isArray(prods) ? prods : [];
+      setLoadFailed(!Array.isArray(prods));
       setProducts(prodList);
       setMaterials(mats || []);
       setVariants(vars || []);
@@ -80,13 +80,12 @@ function OrderPageLoader() {
     };
     load().catch(() => {
       if (cancelled) return;
-      setLoadError(t("main.catalogFailedReload"));
+      setLoadFailed(true);
       setLoading(false);
     });
 
     return () => { cancelled = true; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [attempt]);
 
   void searchParams;
 
@@ -99,7 +98,8 @@ function OrderPageLoader() {
       variants={variants}
       categories={categories}
       loading={loading}
-      loadError={loadError}
+      loadFailed={loadFailed}
+      onRetryLoad={() => setAttempt((n) => n + 1)}
     />
   );
 }

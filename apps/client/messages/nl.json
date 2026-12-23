@@ -129,6 +129,7 @@
     "heading": "Catalogus",
     "allProducts": "Alle producten",
     "all": "Alle",
+    "failed": "Catalogus kon niet worden geladen",
     "empty": "Geen producten in deze categorie",
     "prevPage": "Vorige",
     "nextPage": "Volgende",
@@ -1272,7 +1273,6 @@
       "linkFailed": "De link kon niet worden geopend",
       "linkProductGone": "Het product uit deze link is niet meer beschikbaar",
       "catalogFailed": "Catalogus kon niet worden geladen",
-      "catalogFailedReload": "Catalogus kon niet worden geladen. Vernieuw de pagina.",
       "printSelected": "Print ‘{name}’ gekozen — kies nu een artikel"
     },
     "grid": {

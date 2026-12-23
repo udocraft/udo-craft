@@ -20,6 +20,8 @@ export type CmsMap = Record<string, Record<string, unknown>>;
 export interface HomeCtx {
   locale: string;
   products: HomeProduct[];
+  /** The product list could not be read, so an empty `products` does not mean "none". */
+  productsFailed: boolean;
   categories: HomeCategory[];
   materials: Material[];
   colorVariants: ProductColorVariant[];

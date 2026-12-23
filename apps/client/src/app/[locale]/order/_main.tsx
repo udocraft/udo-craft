@@ -46,7 +46,9 @@ export interface OrderPageInnerProps {
   variants: ProductColorVariant[];
   categories: { id: string; name: string }[];
   loading: boolean;
-  loadError?: string | null;
+  /** The product list could not be read. The cart and checkout work without it. */
+  loadFailed: boolean;
+  onRetryLoad: () => void;
 }
 
 export function OrderPageInner({
@@ -57,7 +59,8 @@ export function OrderPageInner({
   variants,
   categories,
   loading,
-  loadError,
+  loadFailed,
+  onRetryLoad,
 }: OrderPageInnerProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -279,16 +282,6 @@ export function OrderPageInner({
     return <OrderSkeletonForUrl checkout={step === "contact"} />;
   }
 
-  if (loadError && products.length === 0) {
-    return (
-      <main id="main" className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-6 text-center">
-        <p className="text-lg font-bold">{tE("main.catalogFailed")}</p>
-        <p className="max-w-md text-sm text-muted-foreground">{loadError}</p>
-        <Button className="mt-2" onClick={() => window.location.reload()}>{tE("common.retry")}</Button>
-      </main>
-    );
-  }
-
   return (
     <>
       {customizing && (
@@ -328,7 +321,14 @@ export function OrderPageInner({
         <main id="main" className={`flex-1 min-h-0 flex ${step === "select" ? "overflow-hidden" : ""}`}>
           <div className={`flex-1 ${step === "select" ? "overflow-y-auto" : ""}`}>
             <div className="mx-auto px-4 py-6 space-y-6 max-w-full">
-              {step === "select" && (
+              {step === "select" && loadFailed && (
+                <div role="alert" className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
+                  <p className="text-lg font-bold">{tE("main.catalogFailed")}</p>
+                  <Button onClick={onRetryLoad}>{tE("common.retry")}</Button>
+                </div>
+              )}
+
+              {step === "select" && !loadFailed && (
                 <ProductGrid
                   products={products}
                   variants={variants}

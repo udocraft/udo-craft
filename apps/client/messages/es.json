@@ -129,6 +129,7 @@
     "heading": "Catálogo",
     "allProducts": "Todos los productos",
     "all": "Todos",
+    "failed": "No se pudo cargar el catálogo",
     "empty": "Sin productos en esta categoría",
     "prevPage": "Anterior",
     "nextPage": "Siguiente",
@@ -1272,7 +1273,6 @@
       "linkFailed": "No se pudo abrir el enlace",
       "linkProductGone": "El producto de este enlace ya no está disponible",
       "catalogFailed": "No se pudo cargar el catálogo",
-      "catalogFailedReload": "No se pudo cargar el catálogo. Prueba a recargar la página.",
       "printSelected": "Estampado «{name}» elegido: ahora elige una prenda"
     },
     "grid": {
