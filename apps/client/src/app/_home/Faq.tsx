@@ -2,19 +2,15 @@ import { getTranslations } from "next-intl/server";
 import { Minus, Plus } from "lucide-react";
 import { Section } from "@udo/ui";
 import { Link } from "@/i18n/navigation";
-import type { HomeCtx } from "./context";
+import { cmsFaq, cmsText, type HomeCtx } from "./context";
 
 const FAQ_KEYS = ["0", "1", "2", "3", "4", "5"] as const;
 
-interface FaqItem { question?: string; answer?: string; q?: string; a?: string }
-
 export async function Faq({ ctx }: { ctx: HomeCtx }) {
   const t = await getTranslations({ locale: ctx.locale, namespace: "faq" });
-  const data = ctx.cms.home_faq ?? {};
-  const heading = (typeof data.heading === "string" && data.heading) || t("heading");
-  const items: { q: string; a: string }[] = Array.isArray(data.items)
-    ? (data.items as FaqItem[]).map((i) => ({ q: i.question ?? i.q ?? "", a: i.answer ?? i.a ?? "" }))
-    : FAQ_KEYS.map((k) => ({ q: t(`items.${k}.question`), a: t(`items.${k}.answer`) }));
+  const heading = cmsText(ctx, "home_faq", "heading", t("heading"));
+  const items =
+    cmsFaq(ctx) ?? FAQ_KEYS.map((k) => ({ question: t(`items.${k}.question`), answer: t(`items.${k}.answer`) }));
 
   return (
     <Section id="faq" tone="muted" aria-labelledby="faq-heading">
@@ -36,7 +32,7 @@ export async function Faq({ ctx }: { ctx: HomeCtx }) {
           {items.map((item, i) => (
             <details key={i} className="group border-b border-border">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-left font-semibold marker:content-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-                <span>{item.q}</span>
+                <span>{item.question}</span>
                 <span
                   className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground"
                   aria-hidden="true"
@@ -45,7 +41,7 @@ export async function Faq({ ctx }: { ctx: HomeCtx }) {
                   <Minus className="hidden size-4 group-open:block" />
                 </span>
               </summary>
-              <p className="max-w-2xl pb-5 text-muted-foreground">{item.a}</p>
+              <p className="max-w-2xl pb-5 text-muted-foreground">{item.answer}</p>
             </details>
           ))}
         </div>

@@ -73,8 +73,11 @@ export const DEFAULT_PRODUCT_FEATURE_GROUPS: NonNullable<ProductMarketingMeta["f
   },
 ];
 
+/** The storefront shows this badge with the product's own `min_order_qty`. */
+export const MIN_ORDER_BADGE = "Від однієї речі";
+
 export const DEFAULT_PRODUCT_BADGES: ProductTrustBadge[] = [
-  { label: "Від 10 одиниць", icon: "package-check" },
+  { label: MIN_ORDER_BADGE, icon: "package-check" },
   { label: "Доставка по Україні", icon: "truck" },
   { label: "Контроль якості", icon: "shield" },
 ];
@@ -86,7 +89,7 @@ export const DEFAULT_PRODUCT_MARKETING_META: Required<
   rating_count: 128,
   delivery_min_days: 7,
   delivery_max_days: 14,
-  min_order_qty: 10,
+  min_order_qty: 1,
   promo_note: "Більший тираж відкриває кращу ціну за одиницю.",
   delivery_note: "Виробництво займає 7-14 робочих днів після погодження макета. Доставка по Україні виконується зручним для вас перевізником.",
   file_guidelines: "- Приймаємо PNG, PDF, SVG або AI у високій якості.\n- Для друку бажаний прозорий фон і роздільна здатність від 300 dpi.\n- Перед запуском у виробництво менеджер перевіряє файл і погоджує макет.",

@@ -10,7 +10,7 @@ import { normalizeProductMarketingMeta, type Product } from "@udo/shared";
 import { getAllImages, resolveProductImages } from "@udo/shared/product-images";
 import { Link } from "@/i18n/navigation";
 import { localizedField } from "@/lib/localized-field";
-import { standardCopyTranslator } from "@/lib/standard-copy";
+import { isMinOrderBadge, standardCopyTranslator } from "@/lib/standard-copy";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductCardDetailed } from "@/components/ProductCardDetailed";
 import { FooterSection } from "@/app/_sections/FooterSection";
@@ -230,7 +230,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
             <ul className="mt-4 flex flex-wrap items-center gap-2">
               {(meta.badges ?? []).slice(0, 2).map((badge) => (
                 <li key={badge.label} className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                  <BadgeCheck className="size-3" strokeWidth={1.8} aria-hidden="true" /> {tStandard(badge.label)}
+                  <BadgeCheck className="size-3" strokeWidth={1.8} aria-hidden="true" /> {isMinOrderBadge(badge.label) ? t("minQty", { min: meta.min_order_qty }) : tStandard(badge.label)}
                 </li>
               ))}
             </ul>

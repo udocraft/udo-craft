@@ -3,7 +3,7 @@
     "title": "U:DO — oblečení s vaším designem",
     "description": "Vytvořte si online tričko, mikinu nebo longsleeve s vlastním potiskem. Výroba za 7–14 dní, doručení po celé Ukrajině.",
     "productTitle": "{name} | Potisk, výšivka a šití | U:DO",
-    "productDescription": "Objednejte firemní oblečení {name} s vlastním potiskem nebo výšivkou od {min} kusů.",
+    "productDescription": "Objednejte firemní oblečení {name} s vlastním potiskem nebo výšivkou od {min, plural, =1 {jednoho kusu} other {# kusů}}.",
     "productNotFound": "Produkt nebyl nalezen | U:DO",
     "popupTitle": "Merch popup na vaši akci | U:DO",
     "popupDescription": "Mobilní merch popup: hosté si oblečení přizpůsobí a odnesou si ho hned. Pro firemní akce, konference a festivaly.",
@@ -78,14 +78,14 @@
     "heading": "Platforma pro",
     "headingHighlight": "firemní merchandise",
     "desc1": "Od startupů po velké korporace — pomáháme týmům vytvářet merch, na který jsou hrdé.",
-    "desc2": "Od 10 kusů, bez skrytých poplatků, vlastní výroba, osobní account manager, záruka kvality.",
+    "desc2": "Od jednoho kusu, bez skrytých poplatků, vlastní výroba, osobní account manager, záruka kvality.",
     "features": {
       "editor": {
         "title": "Online editor",
         "desc": "Nahraj logo, umísti ho na produkt a okamžitě uvidíš výsledek."
       },
       "minOrder": {
-        "title": "Od 10 kusů",
+        "title": "Od jednoho kusu",
         "desc": "Ideální pro startupy a malé týmy."
       },
       "pricing": {
@@ -118,7 +118,7 @@
     "solutionHeading": "Merch, který se stane součástí tvé značky",
     "solutionsLabel": "Výhody U:DO",
     "solutions": {
-      "minOrder": "Od 10 kusů bez příplatku",
+      "minOrder": "Od jednoho kusu bez příplatku",
       "editor": "Online editor — výsledek vidíš ihned",
       "samples": "Vzorky před výrobou (Box of Touch)",
       "price": "Pevná cena na faktuře"
@@ -323,7 +323,7 @@
   "comparison": {
     "values": {
       "min500": "500+ ks",
-      "minFrom10": "od 10 ks",
+      "minFromOne": "od 1 ks",
       "min100": "100+ ks",
       "days30": "30+ dní",
       "days7to14": "7–14 dní",
@@ -395,7 +395,7 @@
     "items": {
       "0": {
         "question": "Jaké je minimální množství objednávky?",
-        "answer": "Od 10 kusů. Žádný příplatek za malé náklady."
+        "answer": "Od jednoho kusu. Žádný příplatek za malé náklady."
       },
       "1": {
         "question": "Kolik stojí tisk?",
@@ -424,7 +424,7 @@
     "heading": "Tvůj merch — za 14 dní",
     "desc": "Od nápadu k hotovému produktu. Online editor, account manager, záruka kvality.",
     "cta": "Spustit projekt",
-    "footer": "Od 10 kusů · Bez skrytých poplatků · Doprava v ceně"
+    "footer": "Od jednoho kusu · Bez skrytých poplatků · Doručení po celé Ukrajině"
   },
   "contact": {
     "phone": "Phone",
@@ -1675,10 +1675,10 @@
     "bulkConsultation": "Získat konzultaci k nákladu",
     "units": "Jednotky",
     "centimetres": "Centimetry",
-    "inches": "Palce"
+    "inches": "Palce",
+    "minQty": "{min, plural, =1 {Od jednoho kusu} other {Od # kusů}}"
   },
   "productStandard": {
-    "badgeMinQty": "Od 10 kusů",
     "badgeDelivery": "Doručení po Ukrajině",
     "badgeQuality": "Kontrola kvality",
     "groupCustomisation": "Přizpůsobení",

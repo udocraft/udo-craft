@@ -14,6 +14,8 @@ const PRODUCT_FIELDS = [
   "id", "slug", "name", "name_en", "description", "description_en", "base_price_cents",
   "images", "product_images", "available_sizes", "is_active", "category_id",
 ] as const;
+// Sections the pages read. Saving one in the admin puts it live: sections have no publish step.
+const CMS_SECTIONS = ["home_layout", "home_hero", "home_stats", "home_trust", "home_faq", "home_contact", "footer"];
 const CATEGORY_FIELDS = ["id", "slug", "name", "name_en", "sort_order", "is_active"] as const;
 
 function pick<T extends object>(rows: T[] | null, fields: readonly string[]): Record<string, unknown>[] {
@@ -25,7 +27,7 @@ function pick<T extends object>(rows: T[] | null, fields: readonly string[]): Re
 const EMPTY = (locale: string): HomeCtx => ({ locale, products: [], catalogueFailed: true, categories: [], materials: [], colorVariants: [], cms: {} });
 
 /**
- * Catalog + published CMS for the home page and /biz. Never throws for data errors
+ * Catalog + CMS sections for the home page and /biz. Never throws for data errors
  * (the page still renders), but rethrows Next's dynamic-usage signal.
  */
 export async function loadHomeData(locale: string): Promise<HomeCtx> {
@@ -36,7 +38,7 @@ export async function loadHomeData(locale: string): Promise<HomeCtx> {
       service.from("categories").select("*").eq("is_active", true).order("sort_order", { ascending: true }),
       service.from("materials").select(MATERIAL_COLUMNS).eq("is_active", true),
       service.from("product_color_variants").select(VARIANT_COLUMNS).eq("is_active", true).order("sort_order", { ascending: true }),
-      service.from("cms_published").select("slug, body").eq("is_active", true),
+      service.from("cms_content").select("slug, body").in("slug", CMS_SECTIONS),
     ]);
 
     // Not fatal, but with ISR a failed query is cached until the next revalidation,
