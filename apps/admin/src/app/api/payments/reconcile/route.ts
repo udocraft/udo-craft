@@ -5,6 +5,9 @@ import { secretsMatch } from "@/lib/security/webhook-auth";
 import { createServiceClient } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
+// "force-dynamic" alone is not enough: in a route with only GET, Next.js 14 keeps database answers
+// for a year, so an old status or a replaced bank key would stay in use.
+export const fetchCache = "force-no-store";
 export const maxDuration = 60;
 
 // GET /api/payments/reconcile — daily Vercel cron (vercel.json). Finds payments whose notification was lost.

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHmac } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { amountFor, basketFor } from "@udo/shared/integrations/payments";
 import { monobankSnapshot, createMonobankPage } from "@udo/shared/integrations/monobank";
 import { createPortmonePage, portmoneSignature, portmoneSnapshot, portmoneStatus } from "@udo/shared/integrations/portmone";
@@ -100,5 +101,12 @@ describe("stored keys", () => {
     expect((await liveIntegration(db({ data: null, error: { code: "PGRST202", message: "" } }), "keycrm"))?.source).toBe("env");
     clearIntegrationCache();
     await expect(liveIntegration(db({ data: null, error: { code: "500", message: "down" } }), "keycrm")).rejects.toThrow("down");
+  });
+});
+
+describe("daily payment check", () => {
+  it("never uses a stored copy of the database's answer, such as a replaced bank key", () => {
+    const source = readFileSync("src/app/api/payments/reconcile/route.ts", "utf8");
+    expect(source).toContain('export const fetchCache = "force-no-store"');
   });
 });
