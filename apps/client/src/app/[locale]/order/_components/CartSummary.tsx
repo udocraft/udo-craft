@@ -16,6 +16,7 @@ import type { PrintLayer } from "@udo/shared";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ContactForm, checkoutErrors, type CheckoutField } from "./ContactForm";
+import { scrollBehavior } from "@/lib/motion";
 
 const FIELDS: CheckoutField[] = ["name", "phone", "email", "delivery"];
 
@@ -226,7 +227,7 @@ export function CartSummary({ cart, contact, setContact, setStep, onEditCartItem
         ? formRef.current?.querySelector<HTMLElement>('input[name="delivery"]:checked')
         : formRef.current?.querySelector<HTMLElement>(`#order-${firstInvalid}`);
       target?.focus();
-      target?.scrollIntoView({ block: "center", behavior: "smooth" });
+      target?.scrollIntoView({ block: "center", behavior: scrollBehavior() });
       sound.caution();
       return;
     }

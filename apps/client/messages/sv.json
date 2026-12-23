@@ -1587,6 +1587,12 @@
     "note": "Alla mått är i centimeter. Om du är mellan två storlekar, välj den större.",
     "close": "Stäng"
   },
+  "errorPage": {
+    "title": "Något gick fel",
+    "text": "Ett oväntat fel inträffade. Försök igen eller kom tillbaka lite senare.",
+    "retry": "Försök igen",
+    "home": "Till startsidan"
+  },
   "notFound": {
     "title": "Sidan hittades inte",
     "text": "Den kan ha flyttats eller så finns produkten inte längre. Ta en titt i katalogen.",

@@ -22,6 +22,8 @@ export const BASE_CLIENT_NAMESPACES = [
   "auth",
   // Size chart dialog (product page).
   "sizeChart",
+  // app/[locale]/error.tsx can replace any page.
+  "errorPage",
 ] as const;
 
 /** Extra namespaces a route subtree adds on top of the base set. */

@@ -1587,6 +1587,12 @@
     "note": "Wszystkie wymiary w centymetrach. Jeśli jesteś pomiędzy rozmiarami, wybierz większy.",
     "close": "Zamknij"
   },
+  "errorPage": {
+    "title": "Coś poszło nie tak",
+    "text": "Wystąpił nieoczekiwany błąd. Spróbuj ponownie lub wróć nieco później.",
+    "retry": "Spróbuj ponownie",
+    "home": "Strona główna"
+  },
   "notFound": {
     "title": "Nie znaleziono strony",
     "text": "Mogła zostać przeniesiona albo produkt nie jest już dostępny. Zobacz, co mamy w katalogu.",

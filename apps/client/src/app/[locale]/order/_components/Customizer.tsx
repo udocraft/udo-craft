@@ -42,6 +42,7 @@ import { nextBuyStep } from "../_lib/buyStep";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { INK_BLACK, readableInk } from "@/lib/canvas-colors";
 import { cn } from "@/lib/utils";
+import { DURATION, EASE_OUT } from "@/lib/motion";
 
 interface ProductWithConfig extends Product {
   size_chart_id?: string | null;
@@ -693,7 +694,7 @@ export function Customizer({
     <motion.div
       initial={false}
       animate={{ width: tool ? toolWidth : 0 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
+      transition={{ duration: DURATION.base, ease: EASE_OUT }}
       className={cn("h-full overflow-hidden bg-card", tool && "border-r border-border")}
     >
       {tool && (
