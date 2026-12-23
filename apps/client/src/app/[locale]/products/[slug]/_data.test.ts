@@ -1,0 +1,39 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const answers: Record<string, { data: unknown; error: { message: string } | null }> = {};
+
+vi.mock("@/lib/supabase/service", () => ({
+  createServiceClient: () => ({
+    from: (table: string) => {
+      const answer = answers[table] ?? { data: [], error: null };
+      const query = { select: () => query, eq: () => query, order: () => query, then: (ok: (v: unknown) => unknown) => Promise.resolve(answer).then(ok) };
+      return query;
+    },
+  }),
+}));
+
+// Outside a server render React has no cache(); each call then simply runs the query.
+vi.mock("react", async (original) => ({ ...(await original<typeof import("react")>()), cache: (fn: unknown) => fn }));
+
+import { getActiveMaterials, getActiveProducts, getActiveVariants } from "./_data";
+
+describe.each([
+  ["products", getActiveProducts],
+  ["product_color_variants", getActiveVariants],
+  ["materials", getActiveMaterials],
+] as const)("product page data: %s", (table, load) => {
+  afterEach(() => {
+    delete answers[table];
+  });
+
+  it("returns the rows, and an empty list when there really are none", async () => {
+    expect(await load()).toEqual([]);
+    answers[table] = { data: [{ id: "a" }], error: null };
+    expect(await load()).toEqual([{ id: "a" }]);
+  });
+
+  it("throws when the query fails, so the failure is not saved as an empty answer", async () => {
+    answers[table] = { data: null, error: { message: "down" } };
+    await expect(load()).rejects.toThrow("down");
+  });
+});
