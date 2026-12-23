@@ -1,6 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { AttachmentError, uploadAttachments } from "@/lib/attachments";
+import { cartDesigns } from "@/lib/cart-designs";
+import { formatMoney } from "@/lib/money";
+import { CartVariants } from "@/components/CartVariants";
 import { MockupViewer } from "@/components/MockupViewer";
 import { Button } from "@/components/ui/button";
 import { generateInvoicePDF } from "@/lib/generate-invoice";
@@ -34,6 +38,8 @@ export interface CartItem {
   mockupBackDataUrl?: string;
   mockupsMap?: Record<string, string>;
   offsetTopMm?: number;
+  /** Shared by the sizes and colours of one design. */
+  designGroupId?: string;
 }
 
 export interface ContactData {
@@ -72,9 +78,9 @@ export interface CartSummaryProps {
 export function CartSummary({ cart, contact, setContact, setStep, onEditCartItem, onSubmitSuccess, extraFiles, setExtraFiles }: CartSummaryProps) {
   const t = useTranslations("checkout");
   const tErr = useTranslations("checkoutErrors");
-  const tCart = useTranslations("cart");
   const tCab = useTranslations("cabinet");
   const tCol = useTranslations("collections");
+  const tCart = useTranslations("cart");
   const formRef = useRef<HTMLDivElement>(null);
   const [touched, setTouched] = useState<Partial<Record<CheckoutField, boolean>>>({});
   const errors = checkoutErrors(contact, { required: tErr("required"), phone: tErr("phone"), email: tErr("email"), branch: t("np.required") });
@@ -93,24 +99,22 @@ export function CartSummary({ cart, contact, setContact, setStep, onEditCartItem
   const handleSubmit = async () => {
     if (submitting) return;
     setSubmitting(true);
+    toast.dismiss(); // the message of an earlier attempt is out of date now
     requestIdRef.current ??= crypto.randomUUID();
     sound.button();
     try {
       let attachmentUrls: string[] = [];
       if (extraFiles.length > 0) {
-        const fd = new FormData();
-        extraFiles.forEach((f) => fd.append("files", f));
-        const res = await fetch("/api/upload", { method: "POST", body: fd });
-        if (res.ok) attachmentUrls = (await res.json()).urls ?? [];
+        attachmentUrls = await uploadAttachments(extraFiles, "/api/upload");
       }
 
       const orderItems = cart.map((item) => {
-        const layerUrls: { url: string; type: string; side: string; kind?: string; textContent?: string; sizeLabel?: string; sizeMinCm?: number; sizeMaxCm?: number; priceCents?: number; isComboChild?: boolean }[] = [];
+        const layerUrls: { url: string; type: string; side: string; kind?: string; textContent?: string; textFont?: string; textColor?: string; sizeLabel?: string; sizeMinCm?: number; sizeMaxCm?: number; priceCents?: number; isComboChild?: boolean }[] = [];
         for (const layer of (item.layers ?? [])) {
           // isComboChild is sent so the server prices combo prints once, as the editor does.
           const isComboChild = layer.isComboChild || undefined;
           if (layer.kind === "text") {
-            layerUrls.push({ url: "", type: layer.type, side: layer.side, kind: "text", textContent: layer.textContent, sizeLabel: layer.sizeLabel, sizeMinCm: layer.sizeMinCm, sizeMaxCm: layer.sizeMaxCm, priceCents: layer.priceCents, isComboChild });
+            layerUrls.push({ url: "", type: layer.type, side: layer.side, kind: "text", textContent: layer.textContent, textFont: layer.textFont, textColor: layer.textColor, sizeLabel: layer.sizeLabel, sizeMinCm: layer.sizeMinCm, sizeMaxCm: layer.sizeMaxCm, priceCents: layer.priceCents, isComboChild });
             continue;
           }
           const url = layer.uploadedUrl;
@@ -131,6 +135,7 @@ export function CartSummary({ cart, contact, setContact, setStep, onEditCartItem
             print_cost_cents: item.printCostCents,
             ...(item.offsetTopMm !== undefined ? { offset_top_mm: item.offsetTopMm } : {}),
             layers: layerUrls,
+            ...(item.designGroupId ? { design_group_id: item.designGroupId } : {}),
             product_image_url: item.productImage || undefined,
             product_name: item.productName,
             ...(item.itemNote ? { item_note: item.itemNote } : {}),
@@ -180,7 +185,7 @@ export function CartSummary({ cart, contact, setContact, setStep, onEditCartItem
       onSubmitSuccess(contact.email);
     } catch (err) {
       console.error("[handleSubmit]", err);
-      toast.error(t("submitError"));
+      toast.error(err instanceof AttachmentError ? tCab("files.notUploaded", { name: err.fileName }) : t("submitError"));
       sound.caution();
     } finally {
       setSubmitting(false);
@@ -195,7 +200,8 @@ export function CartSummary({ cart, contact, setContact, setStep, onEditCartItem
           productName: item.productName,
           productImage: item.productImage,
           size: item.size, color: item.color, quantity: item.quantity,
-          unitPriceCents: item.productPrice,
+          listPriceCents: item.productPrice,
+          unitPriceCents: item.unitPriceCents,
           printCostCents: item.printCostCents,
           printUrl: item.mockupDataUrl,
           layers: item.layers?.map((l) => ({
@@ -238,7 +244,6 @@ export function CartSummary({ cart, contact, setContact, setStep, onEditCartItem
 
   const productsCents = cart.reduce((sum, item) => sum + item.unitPriceCents * item.quantity, 0);
   const printCents = cart.reduce((sum, item) => sum + item.printCostCents * item.quantity, 0);
-  const money = (cents: number) => `${(cents / 100).toFixed(0)} ₴`;
   const confirmLabel = submitting ? <><Loader2 className="size-4 animate-spin" aria-hidden="true" /> {t("submitting")}</> : t("submit");
 
   return (
@@ -258,39 +263,37 @@ export function CartSummary({ cart, contact, setContact, setStep, onEditCartItem
       <aside aria-labelledby="order-summary-title" className="self-start rounded-card border border-border bg-card p-5 lg:sticky lg:top-20">
         <h2 id="order-summary-title" className="text-h4 font-semibold">{t("summaryTitle")}</h2>
         <ul className="mt-4 divide-y divide-border">
-          {cart.map((item, i) => (
+          {cartDesigns(cart).map(({ index: i, lines: [item], lines, totalCents: designCents }) => (
             <li key={i} className="flex gap-3 py-3 first:pt-0">
               <div className="size-14 shrink-0 overflow-hidden rounded-lg border border-border bg-background">
                 <MockupViewer images={item.mockupsMap} frontUrl={item.mockupDataUrl ?? item.mockupUploadedUrl} backUrl={item.mockupBackDataUrl} fallbackUrl={item.productImage} alt={item.productName} />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{item.productName}</p>
-                <p className="text-sm text-muted-foreground">{tCart("quantity", { qty: item.quantity, size: item.size })} · {item.color}</p>
-                <button type="button" onClick={() => onEditCartItem(i)} className="hit-44 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  {t("edit")}
-                </button>
+                <CartVariants lines={lines} />
+                <Button variant="link" size="sm" className="-ml-1 h-11 min-w-11 px-1" onClick={() => onEditCartItem(i)} aria-label={`${t("edit")}: ${item.productName}`}>{t("edit")}</Button>
               </div>
-              <p className="shrink-0 text-sm font-semibold tabular-nums">{(item.unitPriceCents + item.printCostCents) > 0 ? money((item.unitPriceCents + item.printCostCents) * item.quantity) : tCol("priceOnRequest")}</p>
+              <p className="shrink-0 text-sm font-semibold tabular-nums">{designCents > 0 ? formatMoney(designCents) : tCol("priceOnRequest")}</p>
             </li>
           ))}
         </ul>
 
         <dl className="mt-2 space-y-2 border-t border-border pt-4 text-sm">
-          <div className="flex justify-between"><dt className="text-muted-foreground">{t("subtotal")}</dt><dd className="tabular-nums">{money(productsCents)}</dd></div>
-          {printCents > 0 && <div className="flex justify-between"><dt className="text-muted-foreground">{t("printCost")}</dt><dd className="tabular-nums">{money(printCents)}</dd></div>}
+          <div className="flex justify-between"><dt className="text-muted-foreground">{t("subtotal")}</dt><dd className="tabular-nums">{formatMoney(productsCents)}</dd></div>
+          {printCents > 0 && <div className="flex justify-between"><dt className="text-muted-foreground">{t("printCost")}</dt><dd className="tabular-nums">{formatMoney(printCents)}</dd></div>}
           <div className="flex justify-between"><dt className="text-muted-foreground">{t("deliveryTitle")}</dt><dd>{contact.delivery === "pickup" ? t("free") : t("byCarrier")}</dd></div>
           <div className="flex items-baseline justify-between border-t border-border pt-3">
             <dt className="font-medium">{t("total")}</dt>
-            <dd className="text-h3 font-semibold tabular-nums">{money(totalCents)}</dd>
+            <dd className="text-h3 font-semibold tabular-nums">{totalCents > 0 ? formatMoney(totalCents) : tCol("priceOnRequest")}</dd>
           </div>
         </dl>
 
+        {cart.some((item) => item.unitPriceCents === 0) && <p className="mt-2 text-sm text-muted-foreground">{tCart("requestNote")}</p>}
         <Button size="lg" className="mt-4 hidden w-full lg:inline-flex" onClick={confirm} disabled={submitting}>{confirmLabel}</Button>
-        <button type="button" onClick={handleDownloadInvoice} disabled={generatingPdf}
-          className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-control text-sm font-medium text-primary hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Button variant="link" className="mt-2 w-full" onClick={handleDownloadInvoice} disabled={generatingPdf}>
           {generatingPdf ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <FileDown className="size-4" aria-hidden="true" />}
           {tCab("details.invoice")}
-        </button>
+        </Button>
         <p className="mt-3 text-xs text-muted-foreground">
           {t.rich("agree", {
             privacy: (chunks) => <Link href="/privacy" className="underline underline-offset-2">{chunks}</Link>,
@@ -303,7 +306,7 @@ export function CartSummary({ cart, contact, setContact, setStep, onEditCartItem
       <div data-sticky-bar className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-border bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
         <div className="shrink-0 whitespace-nowrap">
           <p className="text-xs text-muted-foreground">{t("total")}</p>
-          <p className="text-lg font-semibold tabular-nums">{money(totalCents)}</p>
+          <p className="text-lg font-semibold tabular-nums">{totalCents > 0 ? formatMoney(totalCents) : tCol("priceOnRequest")}</p>
         </div>
         <Button size="lg" className="flex-1" onClick={confirm} disabled={submitting}>{confirmLabel}</Button>
       </div>

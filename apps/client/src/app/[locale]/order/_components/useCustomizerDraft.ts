@@ -19,6 +19,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import type { PrintLayer } from "@udo/shared";
+import type { VariantPick } from "../_lib/variantPick";
 
 const STORAGE_PREFIX = "udo_customizer_draft_";
 const DRAFT_VERSION = 1;
@@ -35,6 +36,8 @@ interface SerializedLayer {
   sizeMinCm?: number;
   sizeMaxCm?: number;
   priceCents?: number;
+  comboId?: string;
+  isComboChild?: boolean;
   transform?: PrintLayer["transform"];
   opacity?: number;
   // text fields
@@ -66,6 +69,7 @@ interface DraftData {
   itemNote: string;
   activeSide: string;
   layers: SerializedLayer[];
+  pick?: VariantPick;
   savedAt: number;
 }
 
@@ -88,6 +92,8 @@ function serializeLayer(l: PrintLayer): SerializedLayer | null {
     sizeMinCm: l.sizeMinCm,
     sizeMaxCm: l.sizeMaxCm,
     priceCents: l.priceCents,
+    comboId: l.comboId,
+    isComboChild: l.isComboChild,
     transform: l.transform,
     opacity: l.opacity,
     textContent: l.textContent,
@@ -128,6 +134,8 @@ function deserializeLayer(s: SerializedLayer): PrintLayer {
     sizeMinCm: s.sizeMinCm,
     sizeMaxCm: s.sizeMaxCm,
     priceCents: s.priceCents,
+    comboId: s.comboId,
+    isComboChild: s.isComboChild,
     transform: s.transform,
     opacity: s.opacity,
     textContent: s.textContent,
@@ -163,6 +171,8 @@ export interface CustomizerDraftState {
   itemNote: string;
   activeSide: string;
   layers: PrintLayer[];
+  /** Several sizes and colours; missing when there is one of each. */
+  pick?: VariantPick;
 }
 
 export interface UseCustomizerDraftReturn {
@@ -197,6 +207,7 @@ export function useCustomizerDraft(productId: string): UseCustomizerDraftReturn 
         itemNote: draft.itemNote,
         activeSide: draft.activeSide,
         layers: draft.layers.map(deserializeLayer),
+        pick: draft.pick,
       };
     } catch {
       return null;
@@ -220,6 +231,7 @@ export function useCustomizerDraft(productId: string): UseCustomizerDraftReturn 
           itemNote: state.itemNote,
           activeSide: state.activeSide,
           layers: serializedLayers,
+          pick: state.pick,
           savedAt: Date.now(),
         };
         localStorage.setItem(key, JSON.stringify(draft));

@@ -84,8 +84,6 @@ export interface HandleAddToCartParams {
   printZone?: import("../index").PrintZone | null;
   requiresGarmentSize: boolean;
   hasIncompletePrintSizes: boolean;
-  /** Existing mockup URL from a previous cart item (edit mode) — skip re-upload if unchanged */
-  existingMockupUploadedUrl?: string;
 }
 
 export interface HandleAddToCartResult {
@@ -252,7 +250,6 @@ export function useCustomizer(config: UseCustomizerConfig): UseCustomizerReturn 
         itemNote,
         offsetTopMm,
         printZone,
-        existingMockupUploadedUrl,
       } = params;
 
       // Wait for any pending layer uploads (up to 8s)
@@ -282,9 +279,9 @@ export function useCustomizer(config: UseCustomizerConfig): UseCustomizerReturn 
         allMockups.front || allMockups[Object.keys(allMockups)[0]] || "";
       const mockupBackDataUrl = allMockups.back;
 
-      // Upload primary mockup to storage — skip if we already have one (edit with no changes)
-      let mockupUploadedUrl: string | undefined = existingMockupUploadedUrl;
-      if (!mockupUploadedUrl && mockupDataUrl) {
+      // Upload primary mockup to storage
+      let mockupUploadedUrl: string | undefined;
+      if (mockupDataUrl) {
         try {
           const [header, b64] = mockupDataUrl.split(",");
           const mime = header.match(/:(.*?);/)?.[1] ?? "image/png";

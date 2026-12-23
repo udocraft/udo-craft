@@ -1,21 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTranslations } from "next-intl";
-import { CabinetPage } from "../_components/CabinetPage";
+import { profileFrom } from "@/lib/profile";
+import { CabinetListSkeleton, CabinetPage } from "../_components/CabinetPage";
 import { Loader2, Eye, EyeOff } from "lucide-react";
-import type { User } from "@supabase/supabase-js";
-// Simple inline loader to avoid hydration issues
-function SimpleLoader() {
+
+/** Password field with a button that shows what was typed. */
+function PasswordInput({ invalid, ...props }: { invalid: boolean } & React.ComponentProps<typeof Input>) {
+  const t = useTranslations("cabinet.security");
+  const [visible, setVisible] = useState(false);
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+    <div className="relative">
+      <Input {...props} type={visible ? "text" : "password"} className="pr-12" aria-invalid={invalid || undefined} aria-describedby={invalid ? "password-error" : undefined} />
+      <Button type="button" variant="ghost" size="icon" className="absolute inset-y-0 right-0 text-muted-foreground" aria-label={t(visible ? "hide" : "show")} onClick={() => setVisible((v) => !v)}>
+        {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+      </Button>
     </div>
   );
 }
@@ -23,7 +29,7 @@ function SimpleLoader() {
 export default function SettingsPage() {
   const t = useTranslations("cabinet");
   const router = useRouter();
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
 
   const [user, setUser] = useState<{ email: string; id: string } | null>(null);
   const [loading, setLoading] = useState(true);
@@ -40,9 +46,6 @@ export default function SettingsPage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
 
@@ -57,22 +60,20 @@ export default function SettingsPage() {
       setUser({ email: authUser.email!, id: authUser.id });
 
       // Fetch last order to prefill profile
-      const { data: leads } = await supabase
+      const { data: lastOrder } = await supabase
         .from("leads")
         .select("customer_data")
         .eq("customer_data->>email", authUser.email!)
         .order("created_at", { ascending: false })
         .limit(1)
-        .single();
+        .maybeSingle();
 
-      if (leads?.customer_data) {
-        const cd = leads.customer_data;
-        if (cd.name) setContactName(cd.name);
-        if (cd.company) setCompanyName(cd.company);
-        if (cd.phone) setPhone(cd.phone);
-        if (cd.edrpou) setEdrpou(cd.edrpou);
-        if (cd.social_channel) setSocialChannel(cd.social_channel);
-      }
+      const profile = profileFrom(authUser.user_metadata, lastOrder?.customer_data);
+      setContactName(profile.name);
+      setCompanyName(profile.company);
+      setPhone(profile.phone);
+      setEdrpou(profile.edrpou);
+      setSocialChannel(profile.social);
       setLoading(false);
     };
     fetchUser();
@@ -161,7 +162,11 @@ export default function SettingsPage() {
   };
 
   if (loading || !user) {
-    return <SimpleLoader />;
+    return (
+      <CabinetPage title={t("settings")}>
+        <div className="mx-auto max-w-2xl px-4 py-6 md:px-6"><CabinetListSkeleton /></div>
+      </CabinetPage>
+    );
   }
 
   return (
@@ -169,15 +174,15 @@ export default function SettingsPage() {
       <div>
         <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 md:px-6">
           {/* Profile Section */}
-          <div className="bg-card rounded-2xl border border-border p-6 space-y-4">
+          <div className="rounded-card border border-border bg-card p-5 sm:p-6 space-y-4">
             <div>
-              <h2 className="font-semibold text-lg">{t("profile.title")}</h2>
+              <h2 className="text-h4 font-semibold">{t("profile.title")}</h2>
               <p className="text-sm text-muted-foreground mt-1">{t("profile.subtitle")}</p>
             </div>
 
             <form onSubmit={handleSaveProfile} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t("details.email")}</Label>
                 <Input id="email" type="email" value={user.email} readOnly className="bg-muted text-muted-foreground cursor-not-allowed" />
               </div>
 
@@ -186,6 +191,7 @@ export default function SettingsPage() {
                   <Label htmlFor="contact-name">{t("profile.name")}</Label>
                   <Input
                     id="contact-name"
+                    autoComplete="name"
                     value={contactName}
                     onChange={(e) => setContactName(e.target.value)}
                     placeholder={t("profile.namePlaceholder")}
@@ -195,6 +201,7 @@ export default function SettingsPage() {
                   <Label htmlFor="company">{t("profile.company")}</Label>
                   <Input
                     id="company"
+                    autoComplete="organization"
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     placeholder={t("profile.companyPlaceholder")}
@@ -207,6 +214,7 @@ export default function SettingsPage() {
                   <Label htmlFor="phone">{t("profile.phone")}</Label>
                   <Input
                     id="phone"
+                    autoComplete="tel"
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
@@ -217,6 +225,7 @@ export default function SettingsPage() {
                   <Label htmlFor="edrpou">{t("profile.edrpou")}</Label>
                   <Input
                     id="edrpou"
+                    inputMode="numeric"
                     value={edrpou}
                     onChange={(e) => setEdrpou(e.target.value)}
                     placeholder="12345678"
@@ -234,91 +243,61 @@ export default function SettingsPage() {
                 />
               </div>
 
-              <Button type="submit" disabled={saving} className="w-full">
-                {saving ? <Loader2 className="size-4 animate-spin mr-2" /> : null}
+              <Button type="submit" disabled={saving} className="w-full sm:w-auto">
+                {saving ? <Loader2 className="size-4 animate-spin" /> : null}
                 {saving ? t("profile.saving") : t("profile.save")}
               </Button>
             </form>
           </div>
 
           {/* Password Section */}
-          <div className="bg-card rounded-2xl border border-border p-6 space-y-4">
+          <div className="rounded-card border border-border bg-card p-5 sm:p-6 space-y-4">
             <div>
-              <h2 className="font-semibold text-lg">{t("security.title")}</h2>
+              <h2 className="text-h4 font-semibold">{t("security.title")}</h2>
               <p className="text-sm text-muted-foreground mt-1">{t("security.subtitle")}</p>
             </div>
 
             <form onSubmit={handleChangePassword} className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="current-password">{t("security.current")}</Label>
-                <div className="relative">
-                  <Input
-                    id="current-password"
-                    type={showCurrentPassword ? "text" : "password"}
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    placeholder={t("security.currentPlaceholder")}
-                    className="pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    tabIndex={-1}
-                  >
-                    {showCurrentPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                  </button>
-                </div>
+                <PasswordInput
+                  id="current-password"
+                  autoComplete="current-password"
+                  invalid={!!passwordError}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder={t("security.currentPlaceholder")}
+                />
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="new-password">{t("security.new")}</Label>
-                <div className="relative">
-                  <Input
-                    id="new-password"
-                    type={showNewPassword ? "text" : "password"}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder={t("security.newPlaceholder")}
-                    className="pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    tabIndex={-1}
-                  >
-                    {showNewPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                  </button>
-                </div>
+                <PasswordInput
+                  id="new-password"
+                  autoComplete="new-password"
+                  invalid={!!passwordError}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder={t("security.newPlaceholder")}
+                />
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="confirm-password">{t("security.confirm")}</Label>
-                <div className="relative">
-                  <Input
-                    id="confirm-password"
-                    type={showConfirmPassword ? "text" : "password"}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder={t("security.confirmPlaceholder")}
-                    className="pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    tabIndex={-1}
-                  >
-                    {showConfirmPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                  </button>
-                </div>
+                <PasswordInput
+                  id="confirm-password"
+                  autoComplete="new-password"
+                  invalid={!!passwordError}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder={t("security.confirmPlaceholder")}
+                />
               </div>
 
-              {passwordError && <p className="text-sm text-destructive">{passwordError}</p>}
+              {passwordError && <p id="password-error" role="alert" className="text-sm text-destructive">{passwordError}</p>}
 
-              <Button type="submit" disabled={changingPassword} className="w-full">
-                {changingPassword ? <Loader2 className="size-4 animate-spin mr-2" /> : null}
+              <Button type="submit" disabled={changingPassword} className="w-full sm:w-auto">
+                {changingPassword ? <Loader2 className="size-4 animate-spin" /> : null}
                 {changingPassword ? t("security.changing") : t("security.change")}
               </Button>
             </form>

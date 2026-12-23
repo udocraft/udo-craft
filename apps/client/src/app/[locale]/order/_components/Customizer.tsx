@@ -5,12 +5,14 @@ import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import type { PrintLayer, PrintTypeId, SidebarTabId } from "@udo/shared";
 import type { Product, PrintZone, Material, ProductColorVariant } from "@udo/shared";
-import { QtyPriceContent } from "./QtyPriceContent";
+import { PriceDetails } from "./PriceDetails";
+import { LayersButton } from "./LayersButton";
 import { CustomizerLayout, useVisibleArea, type EditorLayout } from "./CustomizerLayout";
 import { ProductOptions } from "./ProductOptions";
 import { CustomizerCanvas } from "./CustomizerCanvas";
 import { Button } from "@/components/ui/button";
-import { Check, ChevronUp, Copy, Loader2, MessageSquare, Save, Share2 } from "lucide-react";
+import { formatMoney } from "@/lib/money";
+import { Check, ChevronUp, Copy, HelpCircle, Loader2, MessageSquare, Save, Share2 } from "lucide-react";
 import { useCustomizerState } from "./useCustomizerState";
 import { CustomizerTour, TOUR_STORAGE_KEY } from "./CustomizerTour";
 import { PreviewGrid } from "./PreviewGrid";
@@ -70,7 +72,8 @@ export interface CartItem {
   mockupsMap?: Record<string, string>;
   offsetTopMm?: number;
   printZone?: PrintZone | null;
-  cartItemId?: string;
+  /** Shared by the sizes and colours of one design. */
+  designGroupId?: string;
 }
 
 export interface CustomizerProps {
@@ -79,17 +82,17 @@ export interface CustomizerProps {
   sizeChart?: SizeChart | null;
   materials: Material[];
   variants: ProductColorVariant[];
-  onAdd: (item: CartItem) => void;
+  /** One item per size and colour of the design. */
+  onAdd: (items: CartItem[]) => void;
   onClose: () => void;
   initialSize?: string;
   initialColor?: string;
-  initialLayers?: PrintLayer[];
+  /** The design being edited: its lines in the cart. */
+  editItems?: CartItem[];
   /** Image chosen before opening (home page try-on): added as a layer on open. */
   initialFile?: File;
   autoOpenCanvas?: boolean;
-  existingMockupUploadedUrl?: string;
   initialShare?: LoadedCustomizerShare;
-  cartItemId?: string;
   isAuthenticated: boolean;
   aiQuota: AiQuotaState;
   onAuthSuccess?: () => void;
@@ -105,20 +108,17 @@ export function Customizer({
   onClose,
   initialSize,
   initialColor,
-  initialLayers,
+  editItems,
   initialFile,
-  existingMockupUploadedUrl,
   initialShare,
-  cartItemId,
   isAuthenticated,
   aiQuota,
   onAuthSuccess,
 }: CustomizerProps) {
   const area = useVisibleArea();
   const s = useCustomizerState({
-    product, printZones, materials, variants, 
-    onAdd: (item) => onAdd({ ...item, cartItemId }),
-    initialSize, initialColor, initialLayers, existingMockupUploadedUrl,
+    product, printZones, materials, variants, onAdd,
+    initialSize, initialColor, editItems,
     initialSharePayload: initialShare?.payload,
   });
 
@@ -137,6 +137,7 @@ export function Customizer({
   const [paywallOpen, setPaywallOpen] = useState(false);
   const tShare = useTranslations("share");
   const t = useTranslations("editor");
+  const tCol = useTranslations("collections");
   const [shareOpen, setShareOpen] = useState(false);
   const [drawingEditLayerId, setDrawingEditLayerId] = useState<string | null>(null);
   const [shareAccess, setShareAccess] = useState<ShareAccess>(initialShare?.access ?? "comment");
@@ -168,11 +169,12 @@ export function Customizer({
     productId: product.id,
     selectedColor: s.selectedColor,
     selectedSize: s.selectedSize,
-    quantity: s.quantity,
+    quantity: s.singleQuantity,
     itemNote: s.itemNote,
     activeSide: s.activeSide,
     layers: s.layers,
-  }), [product.id, s.selectedColor, s.selectedSize, s.quantity, s.itemNote, s.activeSide, s.layers]);
+    pick: s.multi ? s.pick : undefined,
+  }), [product.id, s.selectedColor, s.selectedSize, s.singleQuantity, s.itemNote, s.activeSide, s.layers, s.multi, s.pick]);
 
   const copyShareUrl = async (url = shareUrl) => {
     if (!url) return;
@@ -313,6 +315,12 @@ export function Customizer({
     return () => clearTimeout(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.mounted, initialFile, isReadOnly, s.printPricing.length]);
+
+  // The preview shows every printed side, in the colour that is chosen now.
+  useEffect(() => {
+    if (mode === "preview") void s.refreshMockups();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, s.selectedColor]);
 
   if (!s.mounted) return null;
 
@@ -494,7 +502,7 @@ export function Customizer({
       key={`${layer.id}-${printRequest}`}
       layer={layer}
       pricing={s.printPricing}
-      quantity={s.quantity}
+      quantity={s.tierQuantity}
       onPatch={(patch) => s.handleTextChange(layer.id, patch as TextLayerPatch)}
       onTypeChange={(type: PrintTypeId) => s.handleTypeChange(layer.id, type)}
       onSizeChange={(sizeLabel) => {
@@ -527,49 +535,49 @@ export function Customizer({
   const options = (
     <ProductOptions
       product={product}
-      thumbnail={Object.values(productImages)[0] ?? Object.values(product.images ?? {})[0] ?? ""}
       variants={variants}
       materials={materials}
-      selectedVariantId={s.selectedVariant?.id}
       selectedColor={s.selectedColor}
       selectedSize={s.selectedSize}
-      onColor={(name, variant) => { s.setSelectedColor(name); s.setSelectedVariant(variant); }}
+      quantity={s.singleQuantity}
+      textInks={s.layers.filter((l) => l.kind === "text").map((l) => l.textColor ?? INK_BLACK)}
+      onColor={s.showColor}
       onSize={s.setSelectedSize}
+      onQuantity={s.setSingleQuantity}
+      multi={s.multi}
+      onToggleMulti={s.toggleMulti}
+      pick={s.pick}
+      onPick={s.setPick}
+      onPickColor={s.togglePickedColor}
       onChangeProduct={handleClose}
       readOnly={isReadOnly}
       sizeRequest={sizeRequest}
     >
-      <QtyPriceContent
-        product={product as any}
-        quantity={s.quantity}
-        qtyStr={s.qtyStr}
-        setQuantity={s.setQuantity}
-        setQtyStr={s.setQtyStr}
+      {!isDesktop && product.base_price_cents > 0 && s.nextDiscount && (
+        <p className="text-sm text-muted-foreground">{t("qty.toNext", { n: s.nextDiscount.missing, pct: s.nextDiscount.discountPct })}</p>
+      )}
+      <PriceDetails
+        basePriceCents={product.base_price_cents}
+        discountGrid={product.discount_grid}
         discountPct={s.discountPct}
-        unitPrice={s.unitPrice}
-        discounted={s.discounted}
-        printCostPerUnit={s.printCostPerUnit}
-        total={s.total}
+        quantity={s.quantity}
         layers={s.layers}
         pricing={s.printPricing}
         itemNote={s.itemNote}
         setItemNote={s.setItemNote}
-        onAddToCart={null}
-        showTitle={false}
-        disabled={s.removingBg || isReadOnly}
-        hideButton
+        readOnly={isReadOnly}
       />
     </ProductOptions>
   );
 
   // ── Buy bar ───────────────────────────────────────────────────────────
 
-  const buyStep = nextBuyStep({ sizes: product.available_sizes, selectedSize: s.selectedSize, layers: s.layers });
+  const buyStep = nextBuyStep({ sizes: product.available_sizes, selectedSize: s.selectedSize, layers: s.layers, multi: s.multi, quantity: s.quantity });
 
   /** The button is never dead: it leads to the choice that is still missing. */
   const buy = () => {
     if (mode === "preview" && buyStep.step !== "ready") setMode("edit");
-    if (buyStep.step === "size") {
+    if (buyStep.step === "size" || buyStep.step === "quantity") {
       openOptions();
       setSizeRequest((n) => n + 1);
     } else if (buyStep.step === "printSize") {
@@ -582,19 +590,28 @@ export function Customizer({
   };
 
   const busy = s.addingToCart || s.removingBg;
-  const summary = `${[s.selectedColor, s.selectedSize].filter(Boolean).join(" · ")} × ${s.quantity}`;
-  const price = <span className="block text-lg font-semibold leading-tight tabular-nums">{s.total.toFixed(0)} ₴</span>;
+  const units = t("qty.units", { n: s.quantity });
+  const summary = s.multi ? units : [variants.length > 0 && s.selectedColor, s.selectedSize, units].filter(Boolean).join(" · ");
+  // Some products have no price in the catalogue: a manager works it out.
+  const total = s.total > 0 || s.quantity === 0 ? formatMoney(s.total * 100) : tCol("priceOnRequest");
+  const discountHint = product.base_price_cents > 0 && s.nextDiscount && t("qty.toNext", { n: s.nextDiscount.missing, pct: s.nextDiscount.discountPct });
+  const price = <span className="block text-lg font-semibold leading-tight tabular-nums">{total}</span>;
   const buyBar = (
     <div className="shrink-0 border-t border-border bg-card px-4 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
       <div className={cn("mx-auto flex w-full max-w-2xl items-center justify-between gap-3", isDesktop && "flex-col items-stretch gap-2")}>
         {isDesktop ? (
-          <p className="flex items-baseline justify-between gap-3">
-            <span className="min-w-0 truncate text-sm text-muted-foreground">{summary}</span>
-            {price}
-          </p>
+          <div>
+            <p className="min-h-5 text-sm text-muted-foreground">{discountHint}</p>
+            <p className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0 truncate text-sm font-medium">
+                {units}{s.discountPct > 0 && <span className="ml-2 text-success">−{s.discountPct}%</span>}
+              </span>
+              <span className="shrink-0 text-2xl font-semibold tabular-nums tracking-tight" aria-live="polite">{total}</span>
+            </p>
+          </div>
         ) : (
           <button
-            type="button" data-tour="price" aria-expanded={optionsOpen} aria-label={`${t("common.qtyPrice")}: ${s.total.toFixed(0)} ₴, ${summary}`}
+            type="button" data-tour="price" aria-expanded={optionsOpen} aria-label={`${t("common.qtyPrice")}: ${total}, ${summary}`}
             onClick={() => (optionsOpen ? setOptionsOpen(false) : openOptions())}
             className="-ml-2 flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
@@ -609,12 +626,15 @@ export function Customizer({
           <Button data-tour="actions" type="button" className={cn("shrink-0 font-semibold", isDesktop && "w-full")} disabled={busy} onClick={buy}>
             {busy ? (
               <><Loader2 className="size-4 animate-spin" aria-hidden="true" /> {t(s.removingBg ? "common.removingBg" : "common.adding")}</>
-            ) : t(buyStep.step === "size" ? "buy.chooseSize" : buyStep.step === "printSize" ? "buy.choosePrintSize" : isDesktop ? "common.addToOrder" : "common.add")}
+            ) : t(buyStep.step === "size" ? "buy.chooseSize" : buyStep.step === "quantity" ? "buy.enterQuantity" : buyStep.step === "printSize" ? "buy.choosePrintSize" : isDesktop ? "common.addToOrder" : "common.add")}
           </Button>
         )}
       </div>
     </div>
   );
+
+  /** Phones: a panel under the garment takes the room of the side switch and the round buttons. */
+  const phonePanelOpen = !isDesktop && (!!s.activeTab || optionsOpen || !!selectedLayer);
 
   // ── Canvas ────────────────────────────────────────────────────────────
 
@@ -632,6 +652,8 @@ export function Customizer({
       }
       canvasSaveRef={s.canvasSaveRef}
       captureRef={s.captureRef}
+      capturePrintsRef={s.capturePrintsRef}
+      garmentColor={garmentHex}
       fabricCanvasRef={s.fabricCanvasRef}
       onSideChange={(side) => {
         s.setActiveLayerId(null);
@@ -652,7 +674,7 @@ export function Customizer({
       onUndo={s.handleUndo}
       onRedo={s.handleRedo}
       historyTick={s.historyTick}
-      hideSides={!isDesktop && (!!s.activeTab || optionsOpen || !!selectedLayer)}
+      hideSides={phonePanelOpen}
       readOnly={isReadOnly}
     />
   );
@@ -661,18 +683,20 @@ export function Customizer({
 
   const showLayer = mode === "edit" && !isReadOnly ? selectedLayer : null;
 
+  // The list of layers floats over the canvas; the other tools have a column.
+  const tool = s.activeTab === "layers" ? null : s.activeTab;
   const toolWidth = isWide ? 280 : 248;
   const toolPanel = (
     <motion.div
       initial={false}
-      animate={{ width: s.activeTab ? toolWidth : 0 }}
+      animate={{ width: tool ? toolWidth : 0 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
-      className={cn("h-full overflow-hidden bg-card", s.activeTab && "border-r border-border")}
+      className={cn("h-full overflow-hidden bg-card", tool && "border-r border-border")}
     >
-      {s.activeTab && (
+      {tool && (
         <div className="flex h-full flex-col" style={{ width: toolWidth }}>
-          <h2 className="shrink-0 px-4 pb-2 pt-4 text-base font-semibold">{tabLabel(s.activeTab)}</h2>
-          <div className="min-h-0 flex-1 overflow-y-auto">{panelContent(s.activeTab)}</div>
+          <h2 className="shrink-0 px-4 pb-2 pt-4 text-base font-semibold">{tabLabel(tool)}</h2>
+          <div className="min-h-0 flex-1 overflow-y-auto">{panelContent(tool)}</div>
         </div>
       )}
     </motion.div>
@@ -705,7 +729,7 @@ export function Customizer({
     dock = (
       <>
         <div className={cn("shrink-0 border-border", layout === "sideways" ? "border-b" : "border-t")}>
-          <EditorTools orientation="bar" activeTab={null} onTabChange={openTab} layerCount={s.layers.length} />
+          <EditorTools orientation="bar" activeTab={null} onTabChange={openTab} />
         </div>
         {layout === "sideways" && <div className="min-h-0 flex-1 overflow-y-auto pt-3">{options}</div>}
       </>
@@ -725,7 +749,7 @@ export function Customizer({
         onShare={() => void openShare()}
         shareLabel={isSharedSession ? tShare("accessTitle") : tShare("title")}
         onHelp={startTour}
-        rail={<EditorTools orientation="rail" activeTab={s.activeTab} onTabChange={openTab} layerCount={s.layers.length} />}
+        rail={<EditorTools orientation="rail" activeTab={tool} onTabChange={openTab} />}
         toolPanel={toolPanel}
         sidePanel={sidePanel}
         dock={dock}
@@ -736,6 +760,17 @@ export function Customizer({
         canvas={
           <>
             <div data-tour="canvas" className={mode === "preview" ? "hidden" : "min-h-0 flex-1 p-3 xl:p-6"}>{canvas}</div>
+            {mode === "edit" && !phonePanelOpen && (
+              <>
+                <LayersButton count={s.layers.length} open={s.activeTab === "layers"} onOpenChange={(open) => openTab(open ? "layers" : null)}>
+                  {isDesktop && panelContent("layers")}
+                </LayersButton>
+                {/* From 640 px the header has room for it. */}
+                <Button type="button" variant="outline" size="icon" className="absolute bottom-3 left-3 z-20 rounded-full bg-card shadow-md sm:hidden" aria-label={t("tour.replay")} onClick={startTour}>
+                  <HelpCircle className="size-4" aria-hidden="true" />
+                </Button>
+              </>
+            )}
             {mode === "preview" && (
               <div className="flex min-h-0 flex-1 justify-center overflow-y-auto p-4 lg:p-8">
                 <PreviewGrid

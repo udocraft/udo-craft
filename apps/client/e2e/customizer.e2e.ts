@@ -6,7 +6,7 @@ const SCREENS = [
   { name: "desktop", width: 1440, height: 900 },
 ] as const;
 
-/** Opens the editor for the first product that has sizes. Nothing is ever sent to the server. */
+/** Opens the editor for the first product with a price and sizes. Nothing is ever sent to the server. */
 async function openEditor(page: Page): Promise<boolean> {
   await page.route("**/api/**", (route) => (route.request().method() === "GET" ? route.continue() : route.abort()));
   await page.addInitScript(() => {
@@ -14,8 +14,8 @@ async function openEditor(page: Page): Promise<boolean> {
     localStorage.setItem("udo_customizer_tour_v1", "1");
   });
   const res = await page.request.get("/api/products?active=true");
-  const products = (await res.json()) as { id: string; available_sizes?: string[] }[];
-  const product = products.find((p) => p.available_sizes?.length);
+  const products = (await res.json()) as { id: string; base_price_cents: number; available_sizes?: string[] }[];
+  const product = products.find((p) => p.base_price_cents > 0 && (p.available_sizes?.length ?? 0) > 1);
   if (!product) return false;
   await page.goto(`/order?product=${product.id}`, { waitUntil: "networkidle" });
   await expect(page.locator("canvas.upper-canvas")).toBeVisible();
@@ -67,6 +67,55 @@ for (const screen of SCREENS) {
       await expect(buy).not.toHaveText(askForSize);
       await expect(buy).toBeInViewport();
       await audit(page);
+    });
+
+    test("order several sizes, keep them in the cart as one design, and edit it", async ({ page }) => {
+      test.skip(!(await openEditor(page)), "no active product with sizes");
+      const buy = page.locator("[data-tour=actions]");
+      // The switch is in the middle of the screen, undo and redo come right before share.
+      const mode = (await page.getByRole("group", { name: "View mode" }).boundingBox())!;
+      expect(Math.abs(mode.x + mode.width / 2 - screen.width / 2)).toBeLessThan(2);
+
+      if (screen.name === "phone") await page.locator("button[data-tour=price]").click();
+      await page.getByRole("button", { name: "Several sizes and colours" }).click();
+      const cells = page.locator("fieldset input");
+      test.skip((await cells.count()) < 2, "the product has one size");
+      await expect(buy).toHaveText("Enter quantities");
+      await buy.click();
+      await expect(cells.first()).toBeFocused();
+      await cells.nth(0).fill("4");
+      await cells.nth(1).fill("6");
+      await audit(page);
+      await expect(buy).toHaveText(/^Add/);
+      await buy.click();
+      await expect(buy).toBeHidden({ timeout: 20_000 });
+
+      const lines = await page.evaluate(() => JSON.parse(sessionStorage.getItem("client-order-draft")!).cart);
+      expect(lines.map((l: { quantity: number }) => l.quantity)).toEqual([4, 6]);
+      expect(new Set(lines.map((l: { designGroupId: string }) => l.designGroupId)).size).toBe(1);
+      expect(lines[0].unitPriceCents).toBeLessThan(lines[0].productPrice);
+
+      await page.goto("/cart");
+      const design = page.locator("main li").filter({ has: page.getByRole("link", { name: "Edit" }) });
+      await expect(design).toHaveCount(1);
+      await design.getByRole("link", { name: "Edit" }).click();
+      await expect(page.locator("canvas.upper-canvas")).toBeVisible();
+      if (screen.name === "phone") await page.locator("button[data-tour=price]").click();
+      await expect(cells.nth(0)).toHaveValue("4");
+      await expect(cells.nth(1)).toHaveValue("6");
+    });
+
+    test("layers open from the button on the canvas", async ({ page }) => {
+      test.skip(!(await openEditor(page)), "no active product with sizes");
+      await page.locator("nav button", { hasText: "Text" }).click();
+      await page.getByRole("button", { name: "Add a text block" }).click();
+      await page.getByRole("textbox", { name: "Text", exact: true }).fill("Team");
+      if (screen.name === "phone") await page.getByRole("button", { name: "Done" }).click();
+      await page.getByRole("button", { name: "Layers: 1" }).click();
+      await expect(page.locator("[data-layer-idx]")).toHaveCount(1);
+      await audit(page);
+      await page.keyboard.press("Escape");
+      await expect(page.locator("[data-layer-idx]")).toHaveCount(0);
     });
   });
 }

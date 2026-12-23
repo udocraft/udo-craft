@@ -4,10 +4,11 @@ import { ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@udo/ui";
 import { Link } from "@/i18n/navigation";
+import { cartDesigns } from "@/lib/cart-designs";
+import { formatMoney } from "@/lib/money";
+import { CartVariants } from "@/components/CartVariants";
 import { MockupViewer } from "@/components/MockupViewer";
 import { useCart } from "@/hooks/useCart";
-
-const money = (cents: number) => `${(cents / 100).toFixed(0)} ₴`;
 
 /**
  * Standalone cart. Reads the same saved draft as /order, so both stay in sync.
@@ -17,7 +18,7 @@ export function CartView() {
   const t = useTranslations("cart");
   const tCheckout = useTranslations("checkout");
   const tCol = useTranslations("collections");
-  const { cart, totalCents, remove, startCheckout } = useCart();
+  const { cart, cartCount, totalCents, remove, startCheckout } = useCart();
 
   if (cart.length === 0) {
     return (
@@ -44,10 +45,10 @@ export function CartView() {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div>
-        <h1 className="mb-4 text-h3 font-semibold">{t("titleWithCount", { count: cart.length })}</h1>
+        <h1 className="mb-4 text-h3 font-semibold">{t("titleWithCount", { count: cartCount })}</h1>
         <ul className="divide-y divide-border rounded-card border border-border bg-card">
-          {cart.map((item, i) => {
-            const lineCents = (item.unitPriceCents + item.printCostCents) * item.quantity;
+          {cartDesigns(cart).map(({ index: i, lines, printCents, totalCents: lineCents }) => {
+            const item = lines[0];
             return (
               <li key={i} className="flex gap-4 p-4 sm:p-5">
                 <div className="size-24 shrink-0 overflow-hidden rounded-xl border border-border bg-muted sm:size-28">
@@ -56,26 +57,19 @@ export function CartView() {
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex items-start justify-between gap-3">
                     <p className="font-medium">{item.productName}</p>
-                    <p className="shrink-0 font-semibold tabular-nums">{lineCents > 0 ? money(lineCents) : tCol("priceOnRequest")}</p>
+                    <p className="shrink-0 font-semibold tabular-nums">{lineCents > 0 ? formatMoney(lineCents) : tCol("priceOnRequest")}</p>
                   </div>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {t("quantity", { qty: item.quantity, size: item.size })}{item.color ? ` · ${item.color}` : ""}
-                  </p>
-                  {item.printCostCents > 0 && (
-                    <p className="text-sm text-muted-foreground">{tCheckout("printCost")}: {money(item.printCostCents * item.quantity)}</p>
+                  <CartVariants lines={lines} className="mt-1" />
+                  {printCents > 0 && (
+                    <p className="text-sm text-muted-foreground">{tCheckout("printCost")}: {formatMoney(printCents)}</p>
                   )}
                   <div className="mt-auto flex items-center gap-1 pt-2">
-                    <Button asChild variant="outline" size="sm" className="min-h-11">
+                    <Button asChild variant="outline">
                       <Link href={`/order?edit=${i}`}>{tCheckout("edit")}</Link>
                     </Button>
-                    <button
-                      type="button"
-                      onClick={() => remove(i)}
-                      aria-label={`${tCheckout("removeItem")}: ${item.productName}`}
-                      className="flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors duration-fast hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <Trash2 className="size-4" aria-hidden="true" />
-                    </button>
+                    <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" onClick={() => remove(i)} aria-label={`${tCheckout("removeItem")}: ${item.productName}`}>
+                      <Trash2 aria-hidden="true" />
+                    </Button>
                   </div>
                 </div>
               </li>
@@ -93,7 +87,7 @@ export function CartView() {
           <div className="flex justify-between"><dt className="text-muted-foreground">{tCheckout("deliveryTitle")}</dt><dd>{tCheckout("byCarrier")}</dd></div>
           <div className="flex items-baseline justify-between border-t border-border pt-3">
             <dt className="font-medium">{tCheckout("total")}</dt>
-            <dd className="text-h3 font-semibold tabular-nums">{money(totalCents)}</dd>
+            <dd className="text-h3 font-semibold tabular-nums">{totalCents > 0 ? formatMoney(totalCents) : tCol("priceOnRequest")}</dd>
           </div>
         </dl>
         {hasUnpriced && <p className="mt-2 text-sm text-muted-foreground">{t("requestNote")}</p>}

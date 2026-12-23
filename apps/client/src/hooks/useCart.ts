@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { replaceDesign } from "@/lib/cart-designs";
 import { migrateLegacyCheckoutCart } from "@/app/[locale]/order/_lib/cart-migration";
 
 export interface CartItem {
@@ -16,13 +17,15 @@ export interface CartItem {
   color?: string;
   /** Mockup stored on the server; data URLs are not kept in the saved draft. */
   mockupUploadedUrl?: string;
+  /** Shared by the sizes and colours of one design. */
+  designGroupId?: string;
 }
 
 export interface UseCartReturn {
   cart: CartItem[];
   cartCount: number;
   totalCents: number;
-  /** Remove one line from the saved order draft. */
+  /** Remove the design that the line belongs to from the saved order draft. */
   remove: (index: number) => void;
   /** Mark the draft so /order opens on the checkout step. Call before navigating there. */
   startCheckout: () => void;
@@ -92,7 +95,7 @@ export function useCart(): UseCartReturn {
       console.error("Failed to update the saved cart", error);
     }
   };
-  const remove = (index: number) => patchDraft((d) => { d.cart = (d.cart ?? []).filter((_, i) => i !== index); });
+  const remove = (index: number) => patchDraft((d) => { d.cart = replaceDesign((d.cart ?? []) as CartItem[], index, []); });
   const startCheckout = () => patchDraft((d) => { d.step = "contact"; });
 
   return { cart, cartCount, totalCents, remove, startCheckout };

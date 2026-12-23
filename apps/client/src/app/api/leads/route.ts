@@ -4,7 +4,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { getSupabaseServiceEnv } from "@/lib/supabase/env";
 import { sendOrderConfirmation, sendContactNotification } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
-import { priceOrderLine, type PricedLayer, type PrintPricingRow } from "@udo/shared";
+import { discountQuantities, priceOrderLine, type PrintPricingRow } from "@udo/shared";
 import { NextRequest, NextResponse } from "next/server";
 
 // SERVICE ROLE JUSTIFICATION:
@@ -14,7 +14,7 @@ import { NextRequest, NextResponse } from "next/server";
 // The honeypot check and rate limiting below mitigate abuse of this open endpoint.
 
 /** Print layers as the checkout stores them in technical_metadata.layers. */
-function layersFromMetadata(meta: Record<string, unknown> | null | undefined): PricedLayer[] {
+function layersFromMetadata(meta: Record<string, unknown> | null | undefined) {
   const layers = meta?.layers;
   if (!Array.isArray(layers)) return [];
   return layers.map((l) => {
@@ -23,6 +23,9 @@ function layersFromMetadata(meta: Record<string, unknown> | null | undefined): P
       type: typeof layer.type === "string" ? layer.type : undefined,
       sizeLabel: typeof layer.sizeLabel === "string" ? layer.sizeLabel : undefined,
       isComboChild: layer.isComboChild === true,
+      side: layer.side,
+      url: layer.url,
+      textContent: layer.textContent,
     };
   });
 }
@@ -76,13 +79,20 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: "Некоректна позиція замовлення" }, { status: 400 });
         }
       }
-      pricedItems = orderItemsInput.map((item) => {
+      const discountQty = discountQuantities(orderItemsInput.map((item) => ({
+        productId: item.product_id,
+        quantity: item.quantity,
+        designGroupId: item.technical_metadata?.design_group_id,
+        layers: layersFromMetadata(item.technical_metadata),
+      })));
+      pricedItems = orderItemsInput.map((item, i) => {
         const product = productById.get(item.product_id)!;
         return {
           item,
           price: priceOrderLine({
             basePriceCents: product.base_price_cents,
             quantity: item.quantity,
+            discountQuantity: discountQty[i],
             discountGrid: product.discount_grid,
             layers: layersFromMetadata(item.technical_metadata),
             printPricing: (printPricing ?? []) as PrintPricingRow[],

@@ -1,4 +1,5 @@
 import type { PrintLayer } from "@udo/shared";
+import type { VariantPick } from "./variantPick";
 
 export type ShareAccess = "view" | "comment" | "edit";
 
@@ -12,6 +13,8 @@ export interface SerializedShareLayer {
   sizeMinCm?: number;
   sizeMaxCm?: number;
   priceCents?: number;
+  comboId?: string;
+  isComboChild?: boolean;
   transform?: PrintLayer["transform"];
   opacity?: number;
   textContent?: string;
@@ -44,6 +47,8 @@ export interface CustomizerSharePayload {
   itemNote: string;
   activeSide: string;
   layers: SerializedShareLayer[];
+  /** Several sizes and colours; missing when there is one of each. */
+  pick?: VariantPick;
   savedAt: number;
 }
 
@@ -77,6 +82,8 @@ export function serializeShareLayer(layer: PrintLayer): SerializedShareLayer | n
     sizeMinCm: layer.sizeMinCm,
     sizeMaxCm: layer.sizeMaxCm,
     priceCents: layer.priceCents,
+    comboId: layer.comboId,
+    isComboChild: layer.isComboChild,
     transform: layer.transform,
     opacity: layer.opacity,
     textContent: layer.textContent,
@@ -123,6 +130,7 @@ export function buildSharePayload(input: {
   itemNote: string;
   activeSide: string;
   layers: PrintLayer[];
+  pick?: VariantPick;
 }): CustomizerSharePayload {
   return {
     version: 1,
@@ -133,6 +141,7 @@ export function buildSharePayload(input: {
     itemNote: input.itemNote,
     activeSide: input.activeSide,
     layers: input.layers.map(serializeShareLayer).filter((layer): layer is SerializedShareLayer => Boolean(layer)),
+    pick: input.pick,
     savedAt: Date.now(),
   };
 }
@@ -145,5 +154,6 @@ export function hydrateSharePayload(payload: CustomizerSharePayload) {
     itemNote: payload.itemNote,
     activeSide: payload.activeSide,
     layers: payload.layers.map(deserializeShareLayer),
+    pick: payload.pick,
   };
 }

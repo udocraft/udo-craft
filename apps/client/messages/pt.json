@@ -689,12 +689,14 @@
       "attachLabel": "Anexar ficheiro",
       "loading": "A carregar mensagens...",
       "empty": "Ainda sem mensagens",
-      "fileTooLarge": "\"{name}\" excede 10 MB",
-      "sendError": "Não foi possível enviar a mensagem. Tente novamente."
+      "sendError": "Não foi possível enviar a mensagem. Tente novamente.",
+      "loadError": "Não foi possível carregar as mensagens."
     },
     "files": {
       "empty": "Ainda sem ficheiros",
-      "openFile": "Abrir ficheiro"
+      "openFile": "Abrir ficheiro",
+      "notUploaded": "{name} não foi carregado, por isso nada foi enviado. Tente novamente ou remova o ficheiro.",
+      "tooMany": "Pode anexar até {n} ficheiros"
     },
     "nav": {
       "orders": "Encomendas",
@@ -703,7 +705,9 @@
     },
     "orders": {
       "title": "As minhas encomendas",
-      "subtitle": "Acompanhe o estado, os ficheiros e o chat de cada encomenda"
+      "subtitle": "Acompanhe o estado, os ficheiros e o chat de cada encomenda",
+      "loadError": "Não foi possível carregar as encomendas. Verifique a ligação e tente novamente.",
+      "number": "Encomenda {id}"
     },
     "tracking": {
       "title": "Progresso da encomenda"
@@ -755,7 +759,9 @@
       "confirm": "Confirmar nova palavra-passe",
       "confirmPlaceholder": "Repita a nova palavra-passe",
       "changing": "A alterar...",
-      "change": "Alterar palavra-passe"
+      "change": "Alterar palavra-passe",
+      "show": "Mostrar palavra-passe",
+      "hide": "Ocultar palavra-passe"
     },
     "prints": {
       "title": "As minhas estampas",
@@ -774,7 +780,16 @@
         "uploaded": "Em análise",
         "approved": "Aprovado",
         "rejected": "Rejeitado"
-      }
+      },
+      "cancel": "Cancelar"
+    },
+    "notify": {
+      "manager": "Gestor U:DO",
+      "message": "Nova mensagem",
+      "open": "Abrir",
+      "order": "Nova encomenda",
+      "orderText": "Há uma nova encomenda na sua conta.",
+      "status": "Estado da encomenda: {status}"
     }
   },
   "popup": {
@@ -1280,7 +1295,8 @@
     "state": {
       "restored": "A sessão de edição anterior foi restaurada",
       "chooseGarmentSize": "Escolha um tamanho.",
-      "choosePrintSizes": "Escolha um tamanho para cada estampagem."
+      "choosePrintSizes": "Escolha um tamanho para cada estampagem.",
+      "uploadFailed": "Não foi possível guardar o ficheiro de impressão. Verifique a ligação e tente novamente."
     },
     "qty": {
       "fromQty": "desde {n}",
@@ -1300,7 +1316,11 @@
       "itemNote": "Nota para este artigo",
       "notePlaceholder": "Pedidos especiais...",
       "decrease": "Diminuir quantidade",
-      "increase": "Aumentar quantidade"
+      "increase": "Aumentar quantidade",
+      "toNext": "Mais {n} para −{pct}%",
+      "units": "{n} un.",
+      "details": "Detalhes do preço",
+      "tiers": "Descontos por quantidade"
     },
     "layout": {
       "removeBgTitle": "A remover o fundo com IA",
@@ -1536,13 +1556,20 @@
     },
     "buy": {
       "chooseSize": "Escolha um tamanho",
-      "choosePrintSize": "Escolha o tamanho da impressão"
+      "choosePrintSize": "Escolha o tamanho da impressão",
+      "enterQuantity": "Indique as quantidades"
     },
     "leave": {
       "title": "Sair do editor?",
       "text": "As alterações não guardadas serão perdidas.",
       "stay": "Ficar",
       "go": "Sair"
+    },
+    "multi": {
+      "on": "Vários tamanhos e cores",
+      "off": "Um tamanho e uma cor",
+      "chosen": "Selecionadas: {n}",
+      "textHidden": "O texto não se vê nesta cor. Altere a cor do texto."
     }
   },
   "sizeChart": {

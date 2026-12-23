@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/service";
 import { validateFile } from "@/lib/validate-file";
 import { parseFilesBody } from "@/lib/api/request";
 import { UploadFilesRequestSchema } from "@udo/shared";
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest) {
   const files = parsedBody.data;
 
   try {
-    const service = await createClient();
+    const service = createServiceClient();
 
     if (!files.length) return NextResponse.json({ results: [] });
 

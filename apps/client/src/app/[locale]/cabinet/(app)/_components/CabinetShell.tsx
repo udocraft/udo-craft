@@ -7,13 +7,16 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { BrandLogoFull } from "@/components/brand-logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { LogoLoader } from "@udo/ui";
 import { cn } from "@/lib/utils";
+import { UnreadBadge } from "./CabinetPage";
 import { CabinetProvider, useCabinet } from "../_lib/cabinet";
 
 function Spinner() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="size-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      <LogoLoader />
     </div>
   );
 }
@@ -33,12 +36,12 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col bg-card">
       <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border pl-4 pr-2">
-        <Link href="/" aria-label="U:DO" onClick={onNavigate}>
+        <Link href="/" aria-label="U:DO" onClick={onNavigate} className="flex min-h-11 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <BrandLogoFull className="h-6 w-auto text-primary" color="var(--color-primary)" />
         </Link>
         <LanguageSwitcher />
       </div>
-      <nav className="flex-1 space-y-0.5 overflow-y-auto p-2" aria-label={t("breadcrumb")}>
+      <nav className="flex-1 space-y-0.5 overflow-y-auto p-2" aria-label={t("nav.menu")}>
         {items.map((item) => (
           <Link
             key={item.href}
@@ -46,30 +49,24 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             aria-current={item.active ? "page" : undefined}
             className={cn(
-              "flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "flex h-11 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               item.active ? "bg-primary/5 font-medium text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
             )}
           >
-            <item.icon className={cn("size-4 shrink-0", item.active ? "text-primary" : "text-muted-foreground/70")} />
+            <item.icon className={cn("size-4 shrink-0", item.active ? "text-primary" : "text-muted-foreground")} />
             <span className="truncate">{item.label}</span>
             {item.badge > 0 && (
-              <span className="ml-auto flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground">
-                {item.badge > 99 ? "99+" : item.badge}
-              </span>
+              <UnreadBadge count={item.badge} className="ml-auto" />
             )}
           </Link>
         ))}
       </nav>
       <div className="shrink-0 space-y-1 border-t border-border p-2">
         <p className="truncate px-2.5 py-1 text-xs text-muted-foreground" title={user.email}>{user.email}</p>
-        <button
-          type="button"
-          onClick={logout}
-          className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <LogOut className="size-4 shrink-0 text-muted-foreground/70" />
+        <Button variant="ghost" className="w-full justify-start gap-2.5 rounded-lg px-2.5 font-normal text-muted-foreground" onClick={logout}>
+          <LogOut aria-hidden="true" />
           {t("logout")}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -87,15 +84,10 @@ function Frame({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card px-3 md:hidden">
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-label={t("nav.menu")}
-            className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
-          >
-            <Menu className="size-5" />
-          </button>
-          <Link href="/" aria-label="U:DO" className="mr-auto">
+          <Button variant="ghost" size="icon" onClick={() => setOpen(true)} aria-label={t("nav.menu")}>
+            <Menu className="size-5" aria-hidden="true" />
+          </Button>
+          <Link href="/" aria-label="U:DO" className="mr-auto flex min-h-11 items-center">
             <BrandLogoFull className="h-5 w-auto text-primary" color="var(--color-primary)" />
           </Link>
           <LanguageSwitcher />

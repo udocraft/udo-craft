@@ -4,9 +4,19 @@ import React from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { ATTACHMENT_ACCEPT, sortFiles } from "@/lib/attachments";
+import { toast } from "sonner";
 import { X, Upload } from "lucide-react";
 import type { ContactData } from "./CartSummary";
 import { NovaPoshtaPicker } from "./NovaPoshtaPicker";
+
+const NETWORKS: Record<string, string> = { telegram: "Telegram", instagram: "Instagram", viber: "Viber", whatsapp: "WhatsApp", facebook: "Facebook" };
+
+/** The order endpoint takes this many. */
+const MAX_FILES = 20;
 
 export type CheckoutField = "name" | "phone" | "email" | "delivery";
 
@@ -81,6 +91,7 @@ interface ContactFormProps {
 export function ContactForm({ contact, setContact, errors, onBlur, extraFiles, setExtraFiles }: ContactFormProps) {
   const t = useTranslations("checkout");
   const tForm = useTranslations("contactForm");
+  const tCab = useTranslations("cabinet");
   const set = (patch: Partial<ContactData>) => setContact({ ...contact, ...patch });
 
   const field = (id: string, key: CheckoutField) => ({
@@ -95,6 +106,12 @@ export function ContactForm({ contact, setContact, errors, onBlur, extraFiles, s
         {errors[key]}
       </p>
     ) : null;
+  const addFiles = (picked: File[]) => {
+    const { accepted, refused } = sortFiles(picked);
+    refused.forEach((f) => toast.error(`${f.name}: ${tCab("prints.formats")}`));
+    if (extraFiles.length + accepted.length > MAX_FILES) toast.error(tCab("files.tooMany", { n: MAX_FILES }));
+    setExtraFiles([...extraFiles, ...accepted].slice(0, MAX_FILES));
+  };
   const labelCls = "mb-1.5 block text-sm font-medium";
   // Switching method clears the address: a branch is not a courier address.
   const setDelivery = (delivery: string) => set({ delivery, novaPoshtaDetails: "" });
@@ -188,15 +205,14 @@ export function ContactForm({ contact, setContact, errors, onBlur, extraFiles, s
           <div>
             <Label htmlFor="order-social" className={labelCls}>{t("contact.social")}</Label>
             <div className="flex gap-2">
-              <select aria-label={t("contact.social")} value={contact.socialNetwork}
-                onChange={(e) => set({ socialNetwork: e.target.value })}
-                className="h-11 shrink-0 rounded-full border border-input bg-transparent px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm">
-                <option value="telegram">Telegram</option>
-                <option value="instagram">Instagram</option>
-                <option value="viber">Viber</option>
-                <option value="whatsapp">WhatsApp</option>
-                <option value="facebook">Facebook</option>
-              </select>
+              <Select value={contact.socialNetwork} onValueChange={(v) => set({ socialNetwork: String(v) })}>
+                <SelectTrigger aria-label={t("contact.social")} className="shrink-0 data-[size=default]:h-11">
+                  <SelectValue>{(value: string) => NETWORKS[value] ?? value}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(NETWORKS).map(([value, label]) => <SelectItem key={value} value={value} className="min-h-11">{label}</SelectItem>)}
+                </SelectContent>
+              </Select>
               <Input id="order-social" type="text" autoComplete="off" value={contact.socialHandle}
                 onChange={(e) => set({ socialHandle: e.target.value })}
                 placeholder={t("contact.socialPlaceholder")} className="min-w-0 flex-1" />
@@ -204,10 +220,10 @@ export function ContactForm({ contact, setContact, errors, onBlur, extraFiles, s
           </div>
           <div className="sm:col-span-2">
             <Label htmlFor="order-comment" className={labelCls}>{t("delivery.comment")}</Label>
-            <textarea id="order-comment" value={contact.comment}
+            <Textarea id="order-comment" value={contact.comment}
               onChange={(e) => set({ comment: e.target.value })}
               placeholder={t("delivery.commentPlaceholder")} rows={3}
-              className="w-full resize-none rounded-card border border-input bg-transparent px-4 py-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm" />
+              className="min-h-24 bg-background px-3.5 py-2.5" />
           </div>
           <div className="sm:col-span-2">
             <Label htmlFor="order-source" className={labelCls}>{t("sourceLabel")}</Label>
@@ -216,23 +232,25 @@ export function ContactForm({ contact, setContact, errors, onBlur, extraFiles, s
           <div className="sm:col-span-2">
             <p className={labelCls}>{tForm("filesLabel")}</p>
             <input type="file" multiple id="extra-files" className="peer sr-only"
-              onChange={(e) => setExtraFiles(Array.from(e.target.files || []))} />
+              accept={ATTACHMENT_ACCEPT} aria-describedby="extra-files-hint"
+              onChange={(e) => { addFiles(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
             <label htmlFor="extra-files"
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => { e.preventDefault(); addFiles(Array.from(e.dataTransfer.files)); }}
               className="flex w-full cursor-pointer flex-col items-center justify-center rounded-card border border-dashed border-input p-5 transition-colors duration-fast hover:border-primary/40 hover:bg-muted/30 peer-focus-visible:ring-2 peer-focus-visible:ring-ring">
               <Upload className="mb-1.5 size-5 text-muted-foreground" aria-hidden="true" />
               <span className="text-sm font-medium text-muted-foreground">{tForm("filesClick")}</span>
-              <span className="mt-0.5 text-xs text-muted-foreground">{tForm("filesDesc")}</span>
+              <span id="extra-files-hint" className="mt-0.5 text-xs text-muted-foreground">{tCab("prints.formats")}</span>
             </label>
             {extraFiles.length > 0 && (
               <ul className="mt-2 space-y-1.5">
                 {extraFiles.map((f, i) => (
                   <li key={i} className="flex items-center justify-between rounded-lg border border-border bg-muted/50 pl-3">
                     <span className="truncate text-sm">{f.name}</span>
-                    <button type="button" aria-label={`${t("removeItem")}: ${f.name}`}
-                      className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" aria-label={tForm("deleteFile", { name: f.name })}
                       onClick={() => setExtraFiles(extraFiles.filter((_, idx) => idx !== i))}>
-                      <X className="size-4" aria-hidden="true" />
-                    </button>
+                      <X aria-hidden="true" />
+                    </Button>
                   </li>
                 ))}
               </ul>

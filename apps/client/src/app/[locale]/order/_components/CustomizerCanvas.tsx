@@ -21,6 +21,8 @@ interface CustomizerCanvasProps {
   selectedVariantImages?: Record<string, string>;
   canvasSaveRef: React.MutableRefObject<(() => string) | null>;
   captureRef: React.MutableRefObject<(() => string) | null>;
+  capturePrintsRef: React.MutableRefObject<(() => string) | null>;
+  garmentColor?: string;
   fabricCanvasRef?: React.MutableRefObject<import("fabric").fabric.Canvas | null>;
   onSideChange: (side: string) => void;
   onSave: (dataUrl: string, side: string, mm: number) => void;
@@ -41,7 +43,7 @@ interface CustomizerCanvasProps {
 
 export function CustomizerCanvas({
   product, printZones, layers, activeSide, activeLayerId,
-  selectedVariantImages, canvasSaveRef, captureRef, fabricCanvasRef,
+  selectedVariantImages, canvasSaveRef, captureRef, capturePrintsRef, garmentColor, fabricCanvasRef,
   onSideChange, onSave, onOffsetChange, onLayerSelect,
   onLayerDelete, onLayerDuplicate, onLayerTransformChange, onLayerResized,
   onTextChange, onLayerPatch, onUndo, onRedo, historyTick, hideSides, readOnly,
@@ -58,6 +60,8 @@ export function CustomizerCanvas({
       onOffsetChange={onOffsetChange}
       saveRef={canvasSaveRef}
       captureRef={captureRef}
+      capturePrintsRef={capturePrintsRef}
+      garmentColor={garmentColor}
       fabricCanvasRef={fabricCanvasRef}
       activeLayerId={activeLayerId}
       onLayerSelect={onLayerSelect}

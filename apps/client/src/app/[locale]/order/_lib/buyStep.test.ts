@@ -15,6 +15,10 @@ describe("nextBuyStep", () => {
   it("points at the first print without a size", () => {
     expect(nextBuyStep({ sizes: ["M"], selectedSize: "M", layers: [layer("1", "10"), layer("2")] })).toEqual({ step: "printSize", layer: layer("2") });
   });
+  it("asks for quantities, not for one size, when several are ordered", () => {
+    expect(nextBuyStep({ sizes: ["S", "M"], selectedSize: "", layers: [], multi: true, quantity: 0 })).toEqual({ step: "quantity" });
+    expect(nextBuyStep({ sizes: ["S", "M"], selectedSize: "", layers: [], multi: true, quantity: 3 })).toEqual({ step: "ready" });
+  });
   it("is ready when everything is chosen", () => {
     expect(nextBuyStep({ sizes: ["M"], selectedSize: "M", layers: [layer("1", "10")] })).toEqual({ step: "ready" });
   });

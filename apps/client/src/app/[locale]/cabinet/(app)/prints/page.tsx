@@ -5,8 +5,11 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { FileImage, Loader2, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ATTACHMENT_ACCEPT, sortFiles } from "@/lib/attachments";
 import { cn } from "@/lib/utils";
-import { CabinetPage } from "../_components/CabinetPage";
+import { CabinetNotice, CabinetPage } from "../_components/CabinetPage";
 
 interface PrintFile {
   id: string;
@@ -18,8 +21,6 @@ interface PrintFile {
   url: string | null;
 }
 
-const ACCEPT = "image/jpeg,image/png,image/webp,image/gif,application/pdf";
-
 function formatSize(bytes: number) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -27,32 +28,37 @@ function formatSize(bytes: number) {
 
 export default function PrintsPage() {
   const t = useTranslations("cabinet.prints");
+  const tCab = useTranslations("cabinet");
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<PrintFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [confirming, setConfirming] = useState<PrintFile | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    setFailed(false);
     try {
       const res = await fetch("/api/cabinet/prints", { cache: "no-store" });
       if (!res.ok) throw new Error(String(res.status));
       const data = (await res.json()) as { files: PrintFile[] };
       setFiles(data.files);
     } catch {
-      toast.error(t("loadError"));
+      setFailed(true);
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, []);
 
   useEffect(() => {
     load();
   }, [load]);
 
   const uploadFiles = async (list: FileList | File[]) => {
-    const picked = Array.from(list);
+    const { accepted: picked, refused } = sortFiles(Array.from(list));
+    refused.forEach((f) => toast.error(`${f.name}: ${t("formats")}`));
     if (!picked.length) return;
     setUploading(true);
     for (const file of picked) {
@@ -61,8 +67,7 @@ export default function PrintsPage() {
       try {
         const res = await fetch("/api/cabinet/prints", { method: "POST", body: form });
         if (!res.ok) {
-          const body = (await res.json().catch(() => ({}))) as { error?: string };
-          toast.error(`${file.name}: ${body.error ?? t("uploadError")}`);
+          toast.error(`${file.name}: ${t("uploadError")}`);
         }
       } catch {
         toast.error(`${file.name}: ${t("uploadError")}`);
@@ -73,7 +78,7 @@ export default function PrintsPage() {
   };
 
   const remove = async (id: string) => {
-    if (!window.confirm(t("confirmDelete"))) return;
+    setConfirming(null);
     setDeletingId(id);
     try {
       const res = await fetch(`/api/cabinet/prints/${id}`, { method: "DELETE" });
@@ -101,7 +106,7 @@ export default function PrintsPage() {
             if (!uploading) uploadFiles(e.dataTransfer.files);
           }}
           className={cn(
-            "flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card p-8 text-center transition-colors",
+            "flex flex-col items-center gap-3 rounded-card border border-dashed border-input bg-card p-8 text-center transition-colors",
             dragOver && "border-primary bg-primary/5",
           )}
         >
@@ -111,7 +116,7 @@ export default function PrintsPage() {
           <input
             ref={inputRef}
             type="file"
-            accept={ACCEPT}
+            accept={ATTACHMENT_ACCEPT}
             multiple
             className="sr-only"
             aria-label={t("pickFiles")}
@@ -122,7 +127,6 @@ export default function PrintsPage() {
           />
           <Button
             variant="outline"
-            size="sm"
             disabled={uploading}
             onClick={() => inputRef.current?.click()}
           >
@@ -132,15 +136,17 @@ export default function PrintsPage() {
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-12">
-            <Loader2 className="size-6 animate-spin text-muted-foreground" />
+          <div aria-busy="true" className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="aspect-square rounded-card" />)}
           </div>
+        ) : failed ? (
+          <CabinetNotice icon={FileImage} text={t("loadError")} retryLabel={tCab("errorPage.retry")} onRetry={() => { setLoading(true); void load(); }} />
         ) : files.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">{t("empty")}</p>
+          <CabinetNotice icon={FileImage} text={t("empty")} />
         ) : (
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
             {files.map((f) => (
-              <li key={f.id} className="overflow-hidden rounded-xl border border-border bg-card">
+              <li key={f.id} className="overflow-hidden rounded-card border border-border bg-card">
                 <div className="flex aspect-square items-center justify-center bg-muted/40">
                   {f.url && f.mime_type.startsWith("image/") ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -156,21 +162,36 @@ export default function PrintsPage() {
                       {formatSize(f.size_bytes)} · {t(`status.${f.status}`)}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => remove(f.id)}
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-muted-foreground hover:text-destructive"
+                    onClick={() => setConfirming(f)}
                     disabled={deletingId === f.id}
-                    aria-label={t("delete")}
-                    className="hit-44 flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                    aria-label={`${t("delete")}: ${f.file_name}`}
                   >
-                    {deletingId === f.id ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
-                  </button>
+                    {deletingId === f.id ? <Loader2 className="animate-spin" /> : <Trash2 aria-hidden="true" />}
+                  </Button>
                 </div>
               </li>
             ))}
           </ul>
         )}
       </div>
+
+      <Dialog open={confirming !== null} onOpenChange={(open) => { if (!open) setConfirming(null); }}>
+        <DialogContent showCloseButton={false} className="p-6">
+          <DialogTitle className="text-base font-semibold">{t("delete")}</DialogTitle>
+          <DialogDescription>
+            <span className="block truncate font-medium text-foreground">{confirming?.file_name}</span>
+            {t("confirmDelete")}
+          </DialogDescription>
+          <div className="mt-2 flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setConfirming(null)}>{t("cancel")}</Button>
+            <Button variant="destructive" onClick={() => confirming && remove(confirming.id)}>{t("delete")}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </CabinetPage>
   );
 }

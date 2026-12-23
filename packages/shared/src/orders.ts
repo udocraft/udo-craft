@@ -91,6 +91,16 @@ export function discountPctForQty(grid: unknown, quantity: number): number {
   return sorted.find((t) => quantity >= t.qty)?.discount_pct ?? 0;
 }
 
+/** The next volume discount and how many more units it takes, or null at the top tier. */
+export function nextDiscountTier(grid: unknown, quantity: number): { missing: number; discountPct: number } | null {
+  const own = normaliseGrid(grid);
+  const current = discountPctForQty(grid, quantity);
+  const next = [...(own.length > 0 ? own : DEFAULT_DISCOUNT_GRID)]
+    .sort((a, b) => a.qty - b.qty)
+    .find((t) => t.qty > quantity && t.discount_pct > current);
+  return next ? { missing: next.qty - quantity, discountPct: next.discount_pct } : null;
+}
+
 export interface PrintPricingRow {
   print_type: string;
   size_label: string;
@@ -123,18 +133,48 @@ export interface LinePrice {
   lineTotalCents: number;
 }
 
+/** The parts of a stored print layer that make two designs the same or not. */
+interface DesignLayer extends PricedLayer {
+  side?: unknown;
+  url?: unknown;
+  textContent?: unknown;
+}
+
+/**
+ * Quantity that sets the volume discount for each line.
+ *
+ * One design ordered in several sizes and colours is stored as several lines that share a group
+ * id, and they count together. The id comes from the browser, so it is only trusted for lines of
+ * the same product that carry the same prints; anything else counts on its own.
+ */
+export function discountQuantities(
+  lines: readonly { productId: string; quantity: number; designGroupId?: unknown; layers?: readonly DesignLayer[] }[],
+): number[] {
+  const keys = lines.map((line, i) => {
+    if (typeof line.designGroupId !== "string" || !line.designGroupId) return `line:${i}`;
+    const prints = (line.layers ?? []).map((l) => [l.type, l.sizeLabel, l.isComboChild === true, l.side, l.url, l.textContent]);
+    return JSON.stringify([line.productId, line.designGroupId, prints]);
+  });
+  const totals = new Map<string, number>();
+  lines.forEach((line, i) => totals.set(keys[i], (totals.get(keys[i]) ?? 0) + line.quantity));
+  return keys.map((key) => totals.get(key)!);
+}
+
 /** One order line. Every surface that shows or stores a price must use this. */
 export function priceOrderLine(input: {
   basePriceCents: number;
   quantity: number;
+  /** Units of the whole design when it is split over sizes and colours; sets the discount tier. */
+  discountQuantity?: number;
   discountGrid?: unknown;
   layers?: readonly PricedLayer[];
   printPricing?: readonly PrintPricingRow[];
 }): LinePrice {
-  const discountPct = discountPctForQty(input.discountGrid, input.quantity);
+  const tierQuantity = Math.max(input.quantity, input.discountQuantity ?? 0);
+  const discountPct = discountPctForQty(input.discountGrid, tierQuantity);
   const unitPriceCents = Math.round(input.basePriceCents * (1 - discountPct / 100));
   const printCostCents = (input.layers ?? []).reduce(
-    (sum, layer) => sum + printLayerUnitCents(layer, input.quantity, input.printPricing ?? []),
+    (sum, layer) => sum + printLayerUnitCents(layer, tierQuantity, input.printPricing ?? []),
     0,
   );
   return {

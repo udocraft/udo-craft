@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { AlignCenter, AlignLeft, AlignRight, Bold, Copy, Eraser, Focus, Italic, Loader2, Minus, Pencil, Plus, Trash2 } from "lucide-react";
@@ -214,7 +215,7 @@ export function LayerSettings({
                     <button key={row.id} type="button" aria-pressed={selected} onClick={() => onSizeChange(row.size_label)}
                       className={cn("min-h-14 min-w-0 rounded-lg border px-1 py-1.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", selected ? chipOn : chipOff)}>
                       <span className="block text-sm font-semibold">{row.size_label}</span>
-                      {cents ? <span className="block text-xs">{(cents / 100).toFixed(0)} ₴</span> : null}
+                      {cents ? <span className="block text-xs">{formatMoney(cents)}</span> : null}
                     </button>
                   );
                 })}

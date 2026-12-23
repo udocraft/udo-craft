@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   canTransitionLead,
   discountPctForQty,
+  discountQuantities,
+  nextDiscountTier,
   printLayerUnitCents,
   priceOrderLine,
   type PrintPricingRow,
@@ -66,6 +68,30 @@ describe("priceOrderLine", () => {
     const line = priceOrderLine({ basePriceCents: 33333, quantity: 10 });
     expect(Number.isInteger(line.unitPriceCents)).toBe(true);
     expect(Number.isInteger(line.lineTotalCents)).toBe(true);
+  });
+});
+
+describe("one design in several sizes and colours", () => {
+  const layers = [{ type: "dtf", sizeLabel: "A4", side: "front", url: "https://x/logo.png" }];
+  const line = (quantity: number, over = {}) => ({ productId: "p1", quantity, designGroupId: "g1", layers, ...over });
+
+  it("counts together for the discount and the print price", () => {
+    const [discountQuantity] = discountQuantities([line(20), line(30)]);
+    expect(discountQuantity).toBe(50);
+    expect(priceOrderLine({ basePriceCents: 40000, quantity: 20, discountQuantity, layers, printPricing: pricing }))
+      .toEqual({ unitPriceCents: 35200, printCostCents: 9000, discountPct: 12, lineTotalCents: 884000 });
+  });
+
+  it("does not trust a group id across products or different prints, and ignores a missing one", () => {
+    expect(discountQuantities([line(20), line(30, { productId: "p2" })])).toEqual([20, 30]);
+    expect(discountQuantities([line(20), line(30, { layers: [{ ...layers[0], url: "https://x/other.png" }] })])).toEqual([20, 30]);
+    expect(discountQuantities([line(20, { designGroupId: undefined }), line(30, { designGroupId: undefined })])).toEqual([20, 30]);
+  });
+
+  it("tells how many more units reach the next discount", () => {
+    expect(nextDiscountTier([], 0)).toEqual({ missing: 10, discountPct: 5 });
+    expect(nextDiscountTier([], 10)).toEqual({ missing: 40, discountPct: 12 });
+    expect(nextDiscountTier([], 100)).toBeNull();
   });
 });
 
