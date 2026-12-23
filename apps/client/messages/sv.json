@@ -3,7 +3,7 @@
     "title": "U:DO — kläder med din design",
     "description": "Skapa en t-shirt, hoodie eller långärmad tröja med eget tryck online. Tillverkas på 7–14 dagar, levereras i hela Ukraina.",
     "productTitle": "{name} | Anpassning och sömnad | U:DO",
-    "productDescription": "Beställ företagskläder {name} med eget tryck eller brodyr från {min} st.",
+    "productDescription": "Beställ företagskläder {name} med eget tryck eller brodyr från {min, plural, =1 {ett exemplar} other {# st}}.",
     "productNotFound": "Produkten hittades inte | U:DO",
     "popupTitle": "Merch-popup för ditt event | U:DO",
     "popupDescription": "En mobil merch-popup: gäster anpassar kläder och tar med dem direkt. För företagsevent, konferenser och festivaler.",
@@ -78,14 +78,14 @@
     "heading": "Plattform för",
     "headingHighlight": "företagsmerchandise",
     "desc1": "Från startups till stora företag — vi hjälper team att skapa merch de är stolta över.",
-    "desc2": "Från 10 exemplar, inga dolda kostnader, egen produktion, personlig account manager, kvalitetsgaranti.",
+    "desc2": "Från ett exemplar, inga dolda kostnader, egen produktion, personlig account manager, kvalitetsgaranti.",
     "features": {
       "editor": {
         "title": "Online-editor",
         "desc": "Ladda upp logotypen, placera den på produkten och se resultatet direkt."
       },
       "minOrder": {
-        "title": "Från 10 exemplar",
+        "title": "Från ett exemplar",
         "desc": "Perfekt för startups och små team."
       },
       "pricing": {
@@ -118,7 +118,7 @@
     "solutionHeading": "Merch som blir en del av ditt varumärke",
     "solutionsLabel": "U:DO fördelar",
     "solutions": {
-      "minOrder": "Från 10 exemplar utan pristillägg",
+      "minOrder": "Från ett exemplar utan pristillägg",
       "editor": "Online-editor — resultatet syns direkt",
       "samples": "Prover före produktion (Box of Touch)",
       "price": "Fast pris på fakturan"
@@ -323,7 +323,7 @@
   "comparison": {
     "values": {
       "min500": "500+ st",
-      "minFrom10": "från 10 st",
+      "minFromOne": "från 1 st",
       "min100": "100+ st",
       "days30": "30+ dagar",
       "days7to14": "7–14 dagar",
@@ -395,7 +395,7 @@
     "items": {
       "0": {
         "question": "Vad är minsta orderkvantitet?",
-        "answer": "Från 10 exemplar. Inget pristillägg för små upplagor."
+        "answer": "Från ett exemplar. Inget pristillägg för små upplagor."
       },
       "1": {
         "question": "Vad kostar trycket?",
@@ -424,7 +424,7 @@
     "heading": "Din merch — på 14 dagar",
     "desc": "Från idé till färdig produkt. Online-editor, account manager, kvalitetsgaranti.",
     "cta": "Starta projekt",
-    "footer": "Från 10 exemplar · Inga dolda kostnader · Leverans ingår"
+    "footer": "Från ett exemplar · Inga dolda kostnader · Leverans i hela Ukraina"
   },
   "contact": {
     "phone": "Phone",
@@ -1675,10 +1675,10 @@
     "bulkConsultation": "Få rådgivning om upplagan",
     "units": "Enheter",
     "centimetres": "Centimeter",
-    "inches": "Tum"
+    "inches": "Tum",
+    "minQty": "{min, plural, =1 {Från ett exemplar} other {Från # st}}"
   },
   "productStandard": {
-    "badgeMinQty": "Från 10 st",
     "badgeDelivery": "Leverans inom Ukraina",
     "badgeQuality": "Kvalitetskontroll",
     "groupCustomisation": "Anpassning",

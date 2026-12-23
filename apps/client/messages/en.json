@@ -3,7 +3,7 @@
     "title": "U:DO — clothing with your design",
     "description": "Create a T-shirt, hoodie or longsleeve with your own print online. Made in 7–14 days, delivered across Ukraine.",
     "productTitle": "{name} | Custom branding & sewing | U:DO",
-    "productDescription": "Order corporate apparel {name} with custom print or embroidery from {min} units.",
+    "productDescription": "Order corporate apparel {name} with custom print or embroidery from {min, plural, =1 {one item} other {# units}}.",
     "productNotFound": "Product not found | U:DO",
     "popupTitle": "Merch pop-up for your event | U:DO",
     "popupDescription": "A mobile merch pop-up: guests customize apparel and take it home on the spot. For corporate events, conferences and festivals.",
@@ -78,14 +78,14 @@
     "heading": "Ukrainian Platform for",
     "headingHighlight": "Corporate Merch",
     "desc1": "From startups to large corporations — we help teams create merch they're proud of.",
-    "desc2": "From 10 units, no hidden fees, with delivery across Ukraine. Own production, personal manager, quality guarantee.",
+    "desc2": "From one item, no hidden fees, with delivery across Ukraine. Own production, personal manager, quality guarantee.",
     "features": {
       "editor": {
         "title": "Online Editor",
         "desc": "Upload your logo, place it on the product and see the result immediately. No extra emails or approvals."
       },
       "minOrder": {
-        "title": "From 10 Units",
+        "title": "From one item",
         "desc": "Perfect for startups and teams. No surcharges for small runs."
       },
       "pricing": {
@@ -118,7 +118,7 @@
     "solutionHeading": "Merch that becomes part of your brand",
     "solutionsLabel": "U:DO advantages",
     "solutions": {
-      "minOrder": "From 10 units with no extra fees",
+      "minOrder": "From one item with no extra fees",
       "editor": "Online editor — see the result instantly",
       "samples": "Samples before production (Box of Touch)",
       "price": "Fixed price in the invoice"
@@ -323,7 +323,7 @@
   "comparison": {
     "values": {
       "min500": "500+ pcs",
-      "minFrom10": "from 10 pcs",
+      "minFromOne": "from 1 pc",
       "min100": "100+ pcs",
       "days30": "30+ days",
       "days7to14": "7–14 days",
@@ -395,7 +395,7 @@
     "items": {
       "0": {
         "question": "What is the minimum order quantity?",
-        "answer": "From 10 units. No need to overpay for a large run if you're just testing merch or need a small batch for your team."
+        "answer": "From one item. No need to overpay for a large run if you're just testing merch or need a small batch for your team."
       },
       "1": {
         "question": "How much does printing cost?",
@@ -424,7 +424,7 @@
     "heading": "Your merch — in 14 days",
     "desc": "From idea to finished product. Online editor, personal manager, quality guarantee.",
     "cta": "Start project",
-    "footer": "From 10 units · No hidden fees · Delivery across Ukraine"
+    "footer": "From one item · No hidden fees · Delivery across Ukraine"
   },
   "contact": {
     "phone": "Phone",
@@ -1675,10 +1675,10 @@
     "bulkConsultation": "Get advice on a bulk order",
     "units": "Units",
     "centimetres": "Centimetres",
-    "inches": "Inches"
+    "inches": "Inches",
+    "minQty": "{min, plural, =1 {From one item} other {From # pieces}}"
   },
   "productStandard": {
-    "badgeMinQty": "From 10 pieces",
     "badgeDelivery": "Delivery across Ukraine",
     "badgeQuality": "Quality control",
     "groupCustomisation": "Customisation",

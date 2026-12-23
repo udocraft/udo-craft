@@ -54,6 +54,7 @@ interface PriceDetailsProps {
 /** What the price is made of, the volume discounts, and the note for this design. */
 export function PriceDetails({ basePriceCents, discountGrid, discountPct, quantity, layers, pricing, itemNote, setItemNote, readOnly }: PriceDetailsProps) {
   const t = useTranslations("editor");
+  const tCol = useTranslations("collections");
   const printTypes = usePrintTypes();
   const tier = Math.max(1, quantity);
   const garment = Math.round(basePriceCents * (1 - discountPct / 100));
@@ -69,16 +70,16 @@ export function PriceDetails({ basePriceCents, discountGrid, discountPct, quanti
 
   return (
     <div className="border-b border-border">
-      <Disclosure title={t("qty.details")} value={`${formatMoney(unit)}${t("common.perUnit")}`}>
+      <Disclosure title={t("qty.details")} value={unit > 0 ? `${formatMoney(unit)}${t("common.perUnit")}` : tCol("priceOnRequest")}>
         <ul className="space-y-2 text-sm">
-          <li className="flex justify-between gap-3"><span>{t("qty.product")}</span><Price now={garment} before={basePriceCents} /></li>
+          <li className="flex justify-between gap-3"><span>{t("qty.product")}</span>{basePriceCents > 0 ? <Price now={garment} before={basePriceCents} /> : <span>{tCol("priceOnRequest")}</span>}</li>
           {prints.map(({ layer, label, now, before }) => (
             <li key={layer.id} className="flex justify-between gap-3">
               <span className="min-w-0">{label}{layer.sizeLabel && <span className="text-muted-foreground"> · {layer.sizeLabel}</span>}</span>
               {layer.sizeLabel ? <Price now={now} before={before} /> : <span className="text-warning-strong">{t("qty.chooseSize")}</span>}
             </li>
           ))}
-          {quantity > 0 && (
+          {unit > 0 && quantity > 0 && (
             <li className="flex justify-between gap-3 border-t border-border pt-2 font-medium">
               <span>{t("qty.totalLine", { qty: quantity, price: (unit / 100).toFixed(0) })}</span><span className="shrink-0 tabular-nums">{formatMoney(unit * quantity)}</span>
             </li>

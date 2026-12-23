@@ -3,7 +3,7 @@
     "title": "U:DO — kleding met jouw ontwerp",
     "description": "Maak online een T-shirt, hoodie of longsleeve met je eigen print. Gemaakt in 7–14 dagen, bezorgd in heel Oekraïne.",
     "productTitle": "{name} | Personalisatie en confectie | U:DO",
-    "productDescription": "Bestel bedrijfskleding {name} met eigen print of borduurwerk vanaf {min} stuks.",
+    "productDescription": "Bestel bedrijfskleding {name} met eigen print of borduurwerk vanaf {min, plural, =1 {één stuk} other {# stuks}}.",
     "productNotFound": "Product niet gevonden | U:DO",
     "popupTitle": "Merch-popup voor jouw evenement | U:DO",
     "popupDescription": "Een mobiele merch-popup: gasten personaliseren kleding en nemen die direct mee. Voor bedrijfsevenementen, conferenties en festivals.",
@@ -78,14 +78,14 @@
     "heading": "Platform voor",
     "headingHighlight": "bedrijfsmerchandise",
     "desc1": "Van startups tot grote bedrijven — wij helpen teams merch te maken waar ze trots op zijn.",
-    "desc2": "Vanaf 10 stuks, geen verborgen kosten, eigen productie, persoonlijke accountmanager, kwaliteitsgarantie.",
+    "desc2": "Vanaf één stuk, geen verborgen kosten, eigen productie, persoonlijke accountmanager, kwaliteitsgarantie.",
     "features": {
       "editor": {
         "title": "Online editor",
         "desc": "Upload je logo, plaats het op het product en zie het resultaat direct."
       },
       "minOrder": {
-        "title": "Vanaf 10 stuks",
+        "title": "Vanaf één stuk",
         "desc": "Perfect voor startups en kleine teams."
       },
       "pricing": {
@@ -118,7 +118,7 @@
     "solutionHeading": "Merch die deel uitmaakt van je merk",
     "solutionsLabel": "U:DO voordelen",
     "solutions": {
-      "minOrder": "Vanaf 10 stuks zonder toeslag",
+      "minOrder": "Vanaf één stuk zonder toeslag",
       "editor": "Online editor — resultaat direct zichtbaar",
       "samples": "Samples voor productie (Box of Touch)",
       "price": "Vaste prijs op factuur"
@@ -323,7 +323,7 @@
   "comparison": {
     "values": {
       "min500": "500+ st.",
-      "minFrom10": "vanaf 10 st.",
+      "minFromOne": "vanaf 1 st.",
       "min100": "100+ st.",
       "days30": "30+ dagen",
       "days7to14": "7–14 dagen",
@@ -395,7 +395,7 @@
     "items": {
       "0": {
         "question": "Wat is de minimale bestelhoeveelheid?",
-        "answer": "Vanaf 10 stuks. Geen toeslag voor kleine oplagen."
+        "answer": "Vanaf één stuk. Geen toeslag voor kleine oplagen."
       },
       "1": {
         "question": "Wat kost het drukken?",
@@ -424,7 +424,7 @@
     "heading": "Jouw merch — in 14 dagen",
     "desc": "Van idee tot eindproduct. Online editor, persoonlijke accountmanager, kwaliteitsgarantie.",
     "cta": "Project starten",
-    "footer": "Vanaf 10 stuks · Geen verborgen kosten · Levering inbegrepen"
+    "footer": "Vanaf één stuk · Geen verborgen kosten · Bezorging in heel Oekraïne"
   },
   "contact": {
     "phone": "Phone",
@@ -1675,10 +1675,10 @@
     "bulkConsultation": "Advies over de oplage aanvragen",
     "units": "Eenheden",
     "centimetres": "Centimeters",
-    "inches": "Inches"
+    "inches": "Inches",
+    "minQty": "{min, plural, =1 {Vanaf één stuk} other {Vanaf # stuks}}"
   },
   "productStandard": {
-    "badgeMinQty": "Vanaf 10 stuks",
     "badgeDelivery": "Levering binnen Oekraïne",
     "badgeQuality": "Kwaliteitscontrole",
     "groupCustomisation": "Personalisatie",
