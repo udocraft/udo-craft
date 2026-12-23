@@ -46,7 +46,7 @@ supabase migration list
 | `20260417_cms_content.sql` | CMS content table |
 | `20260417_cms_published.sql` | CMS published state |
 | `20260418_product_images_v2.sql` | Product images v2 schema |
-| `20260427000000_user_ai_quota.sql` | User AI quota tracking |
+| `20260427000000_user_ai_quota.sql` | User AI quota tracking. Not in production; replaced by `20261226000000`, do not run it there |
 | `20260520000000_erp_core.sql` | ERP core (materials, recipes, production orders) |
 | `20260520002000_erp_material_types.sql` | ERP material types and attributes |
 | `20260520004000_erp_goods_flow.sql` | ERP goods flow (warehouses, receipts, transfers) |
@@ -59,6 +59,7 @@ supabase migration list
 | `20261223000000_multichannel_inbox.sql` | Conversations for website, Telegram and Instagram messages |
 | `20261224000000_integrations_and_payments.sql` | Encrypted integration keys, card payments, closes `app_settings` to customers |
 | `20261225000000_print_type_descriptions.sql` | Descriptions, English names and sample photos of print types and sizes |
+| `20261226000000_ai_quota_server_only.sql` | AI quota table and counter that only the server can change |
 
 ## RLS Policy Summary
 
