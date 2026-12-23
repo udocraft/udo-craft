@@ -1,17 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { TELEGRAM_BOT } from "@/lib/contacts";
 
 /** Opens the client bot already connected to this order. */
 export function TelegramLink({ leadId }: { leadId: string }) {
   const t = useTranslations("cabinet.tracking");
   const [busy, setBusy] = useState(false);
-  if (!TELEGRAM_BOT) return null;
+  const [available, setAvailable] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/cabinet/telegram-link")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body) => setAvailable(!!body?.available))
+      .catch(() => {});
+  }, []);
+
+  if (!available) return null;
 
   const open = async () => {
     setBusy(true);

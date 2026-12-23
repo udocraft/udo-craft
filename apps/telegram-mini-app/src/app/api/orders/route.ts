@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase/server';
+import { getBotToken } from '@/lib/bot-token';
 import { isValid } from '@tma.js/init-data-node';
 
 export async function POST(request: NextRequest) {
@@ -10,7 +11,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Missing initData' }, { status: 400 });
     }
 
-    const botToken = process.env.TELEGRAM_BOT_TOKEN;
+    const botToken = await getBotToken();
     if (!botToken) {
       return NextResponse.json({ error: 'Server configuration error' }, { status: 500 });
     }

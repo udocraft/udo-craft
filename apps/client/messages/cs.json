@@ -1613,5 +1613,44 @@
     "types": "Tisk",
     "from": "od {price} ₴",
     "add": "Přidat na produkt"
+  },
+  "pay": {
+    "title": "Platba",
+    "order": "Objednávka",
+    "for": "Platba za",
+    "amount": "K úhradě",
+    "payButton": "Zaplatit {amount}",
+    "secure": "Údaje o kartě zadáváte na zabezpečené stránce banky. My je nevidíme.",
+    "startError": "Platební stránku se nepodařilo otevřít. Zkuste to za minutu znovu.",
+    "notPaid": "Platba nebyla dokončena. Nic nebylo strženo. Můžete to zkusit znovu.",
+    "waiting": "Čeká na platbu",
+    "purpose": {
+      "full": "Celá objednávka",
+      "deposit": "Záloha 50 %",
+      "balance": "Zbývající částka",
+      "custom": "Část objednávky"
+    },
+    "status": {
+      "processing": {
+        "title": "Ověřujeme platbu",
+        "text": "Banka ji potvrzuje. Stránka se aktualizuje sama."
+      },
+      "paid": {
+        "title": "Platba přijata",
+        "text": "Děkujeme! Váš manažer ji už vidí."
+      },
+      "partially_refunded": {
+        "title": "Částečně vráceno",
+        "text": "Část peněz byla vrácena na vaši kartu. Může to trvat několik dní."
+      },
+      "refunded": {
+        "title": "Vráceno",
+        "text": "Peníze byly vráceny na vaši kartu. Může to trvat několik dní."
+      },
+      "cancelled": {
+        "title": "Odkaz už není aktivní",
+        "text": "Požádejte svého manažera o nový platební odkaz."
+      }
+    }
   }
 }

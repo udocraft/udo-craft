@@ -1,6 +1,6 @@
+import { getIntegration, liveIntegration, updateIntegrationConfig } from "@udo/shared/integrations";
 import { requireAdminPermission } from "@/lib/authz/guard";
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
@@ -32,10 +32,6 @@ function propertyValue(properties: any[] | undefined, names: string[]) {
 }
 
 async function keycrmGet(apiKey: string, pathname: string, params: Record<string, string | number>) {
-  if (!apiKey) {
-    throw new Error("KEYCRM_API_KEY is not configured");
-  }
-
   const url = new URL(`https://openapi.keycrm.app/v1/${pathname}`);
   Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, String(value)));
 
@@ -270,27 +266,17 @@ async function existingLeadsFor(orders: KeycrmOrder[]): Promise<Map<string, Exis
 export async function POST(request: NextRequest) {
   const authz = await requireAdminPermission("erp.manage");
   if (!authz.ok) return authz.response;
-  const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
-    // Check feature flags in app_settings
-    const { data: settingsData } = await supabase.from("app_settings").select("value").eq("key", "keycrm").single();
-    const settings = settingsData?.value || { enabled: true, sync_pages: 2 };
-    
-    if (!settings.enabled) {
-      return NextResponse.json({ error: "KeyCRM sync is disabled in settings" }, { status: 400 });
-    }
-
-    const apiKey = settings.api_key || process.env.KEYCRM_API_KEY;
-    if (!apiKey) {
-      return NextResponse.json({ error: "KeyCRM API key not configured" }, { status: 400 });
+    const service = createServiceClient();
+    const integration = await liveIntegration(service, "keycrm");
+    if (!integration) {
+      return NextResponse.json({ error: "KeyCRM вимкнено або немає API ключа: Налаштування → Інтеграції" }, { status: 400 });
     }
 
     const body = await request.json().catch(() => ({}));
-    const pages = Number(body.pages ?? settings.sync_pages ?? 2);
-    const orders = await fetchRecentOrders(apiKey, pages);
+    const pages = Number(body.pages ?? integration.config.sync_pages ?? 2);
+    const orders = await fetchRecentOrders(integration.secrets.api_key, pages);
     let created = 0;
     let updated = 0;
     let skipped = 0;
@@ -303,13 +289,9 @@ export async function POST(request: NextRequest) {
       else skipped += 1;
     }
 
-    // Update last sync time
-    await supabase.from("app_settings").upsert({
-      key: "keycrm",
-      value: { ...settings, last_sync_at: new Date().toISOString() },
-      updated_at: new Date().toISOString(),
-      updated_by: user.id
-    });
+    // Read again: settings may have changed during a long import.
+    const latest = await getIntegration(service, "keycrm");
+    if (latest) await updateIntegrationConfig(service, latest, { last_sync_at: new Date().toISOString() });
 
     return NextResponse.json({
       ok: true,

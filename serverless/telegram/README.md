@@ -31,8 +31,9 @@ Do this once for `client` and once for `team`.
    node run.mjs client push
    ```
 
-4. Tell it where the admin app is. `INBOX_SECRET` is `TELEGRAM_WEBHOOK_SECRET` for `client` and
-   `TELEGRAM_TEAM_WEBHOOK_SECRET` for `team`. Type the secret after this command; it is not
+4. Set `TELEGRAM_SERVERLESS=true` in the admin app and redeploy it. Save the bot's token in
+   Налаштування → Інтеграції: the card then shows its `INBOX_SECRET`.
+   Tell the bot where the admin app is. Type the secret after this command; it is not
    shown or saved in the shell history.
 
    ```bash
@@ -49,11 +50,11 @@ Do this once for `client` and once for `team`.
    node run.mjs client webhook sync
    ```
 
-6. Set `TELEGRAM_SERVERLESS=true` in the admin app and redeploy it.
+6. Turn the bot on in Налаштування → Інтеграції.
 
 `node run.mjs client tasks` shows updates that are waiting to be sent again.
 
 ## Go back to a normal webhook
 
-Remove `TELEGRAM_SERVERLESS` from the admin app, redeploy, then press **Підключити** in
-Налаштування → Інтеграції → Канали повідомлень. Nothing else changes.
+Remove `TELEGRAM_SERVERLESS` from the admin app, redeploy, then press **Перевірити** on the
+switched-on bot in Налаштування → Інтеграції. Nothing else changes.

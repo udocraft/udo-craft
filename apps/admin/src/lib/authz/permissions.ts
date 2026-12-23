@@ -13,9 +13,11 @@ export function permissionForAdminApi(request: NextRequest): AdminPermission | n
   // These check their own secret or signature.
   if (pathname === "/api/telegram/webhook" || pathname === "/api/telegram/team/webhook") return null;
   if (pathname === "/api/instagram/webhook" || pathname === "/api/instagram/refresh-token") return null;
-  if (pathname === "/api/inbox/dispatch") return null;
+  if (pathname === "/api/inbox/dispatch" || pathname === "/api/payments/reconcile") return null;
 
   if (pathname.startsWith("/api/users")) return "users.manage";
+  if (pathname.startsWith("/api/integrations")) return "integrations.manage";
+  if (pathname.startsWith("/api/payments")) return "payments.manage";
   if (pathname === "/api/admin/hard-reset") return "system.hard_reset";
   if (pathname.startsWith("/api/health")) return "system.health";
   if (pathname.startsWith("/api/analytics")) return "analytics.read";

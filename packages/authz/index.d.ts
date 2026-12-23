@@ -14,6 +14,9 @@ export declare const ADMIN_PERMISSIONS: readonly [
   "cms.read",
   "cms.manage",
   "ai.generate",
+  "integrations.manage",
+  "payments.manage",
+  "payments.refund",
 ];
 
 export type AdminPermission = (typeof ADMIN_PERMISSIONS)[number];

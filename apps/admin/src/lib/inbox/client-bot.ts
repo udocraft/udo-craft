@@ -1,4 +1,5 @@
 import { LEAD_STATUS_LABELS, type LeadStatusValue } from "@udo/shared";
+import { live } from "@/lib/integrations/live";
 import { createServiceClient } from "@/lib/supabase/service";
 import { recordChannelMessage, resolveConversation } from "./conversations";
 import { hashLinkToken } from "./links";
@@ -24,8 +25,14 @@ type Button = { text: string; callback_data: string } | { text: string; url: str
 const siteUrl = () => (process.env.NEXT_PUBLIC_CLIENT_URL ?? "https://u-do-craft.store").replace(/\/$/, "");
 const uah = (cents: number | null) => `₴${((cents ?? 0) / 100).toFixed(0)}`;
 
-function send(chatId: string, text: string, buttons?: Button[][]) {
-  return telegram(process.env.TELEGRAM_BOT_TOKEN!, "sendMessage", {
+async function botToken(): Promise<string> {
+  const bot = await live("telegram_client");
+  if (!bot) throw new Error("Client bot is not connected");
+  return bot.secrets.bot_token;
+}
+
+async function send(chatId: string, text: string, buttons?: Button[][]) {
+  return telegram(await botToken(), "sendMessage", {
     chat_id: chatId,
     text,
     parse_mode: "HTML",
@@ -157,7 +164,7 @@ export async function handleClientMessage(message: TelegramMessage): Promise<voi
 
   const attachments: string[] = [];
   for (const file of files) {
-    const url = await storeTelegramFile(process.env.TELEGRAM_BOT_TOKEN!, file);
+    const url = await storeTelegramFile(await botToken(), file);
     if (url) attachments.push(url);
     else {
       body = `${body}\n[Файл не збережено: ${file.name}]`.trim();
@@ -184,7 +191,7 @@ export async function handleClientMessage(message: TelegramMessage): Promise<voi
 }
 
 export async function handleClientCallback(query: CallbackQuery): Promise<void> {
-  await telegram(process.env.TELEGRAM_BOT_TOKEN!, "answerCallbackQuery", { callback_query_id: query.id });
+  await telegram(await botToken(), "answerCallbackQuery", { callback_query_id: query.id });
   if (query.message?.chat.type !== "private") return;
   const chatId = String(query.message.chat.id);
   const page = query.data?.match(/^catalog_page_(\d{1,4})$/);

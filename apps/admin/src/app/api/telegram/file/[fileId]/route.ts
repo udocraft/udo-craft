@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { live } from "@/lib/integrations/live";
 
 // GET /api/telegram/file/:fileId — streams a Telegram-hosted attachment.
 // The bot token stays on the server; stored messages only hold the file id.
 export async function GET(_request: NextRequest, { params }: { params: { fileId: string } }) {
   const fileId = params.fileId;
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const token = (await live("telegram_client"))?.secrets.bot_token;
   if (!token || !/^[\w-]+$/.test(fileId)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }

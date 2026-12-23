@@ -1,5 +1,6 @@
+import { live } from "@/lib/integrations/live";
 import { createServiceClient } from "@/lib/supabase/service";
-import { sendNewMessageNotification } from "@/lib/email";
+import { sendNewMessageNotification, type EmailAction } from "@/lib/email";
 import { pickChannel, type Channel } from "./channel";
 import { activeOrderId, identitiesOf, markClientMessagesRead, type Identity, type StoredMessage } from "./conversations";
 import { sendInstagram } from "./instagram-api";
@@ -14,7 +15,7 @@ const NOT_REAL_EMAIL = /(\.placeholder|\.invalid)$/i;
 const STUCK_AFTER_MS = 2 * 60_000;
 
 async function sendTelegramPart(identity: Identity, part: { text: string } | { url: string }): Promise<SendResult> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const token = (await live("telegram_client"))?.secrets.bot_token;
   if (!token) return { ok: false, error: "Telegram-бота не підключено" };
   let res;
   if ("text" in part) {
@@ -79,12 +80,12 @@ async function deliver(message: StoredMessage, identity: Identity): Promise<Stor
   return { ...message, ...update };
 }
 
-async function notifyByEmail(leadId: string, body: string) {
+async function notifyByEmail(leadId: string, body: string, action?: EmailAction) {
   const { data: lead } = await createServiceClient().from("leads").select("customer_data").eq("id", leadId).maybeSingle();
   const email = lead?.customer_data?.email;
   if (typeof email !== "string" || !email || NOT_REAL_EMAIL.test(email)) return;
   try {
-    await sendNewMessageNotification({ to: email, name: lead?.customer_data?.name ?? "Клієнт", preview: body, leadId });
+    await sendNewMessageNotification({ to: email, name: lead?.customer_data?.name ?? "Клієнт", preview: body, leadId, action });
   } catch (err) {
     console.error("[inbox] email notification failed:", err);
   }
@@ -105,6 +106,8 @@ export async function sendManagerMessage(input: {
   senderEmail?: string | null;
   channel?: Channel;
   teamMessageId?: number;
+  /** Main button of the email, when the message goes to a client who only has email. */
+  emailAction?: EmailAction;
 }): Promise<StoredMessage | null> {
   const db = createServiceClient();
   let conversationId = input.conversationId;
@@ -158,7 +161,7 @@ export async function sendManagerMessage(input: {
   const message = data as StoredMessage;
   await markClientMessagesRead(conversationId);
   if (identity) return deliver(message, identity);
-  await notifyByEmail(leadId!, input.body || "Надіслано файл");
+  await notifyByEmail(leadId!, input.body || "Надіслано файл", input.emailAction);
   return message;
 }
 

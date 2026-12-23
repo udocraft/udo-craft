@@ -1613,5 +1613,44 @@
     "types": "Druk",
     "from": "vanaf {price} ₴",
     "add": "Op artikel zetten"
+  },
+  "pay": {
+    "title": "Betaling",
+    "order": "Bestelling",
+    "for": "Betaling voor",
+    "amount": "Te betalen",
+    "payButton": "{amount} betalen",
+    "secure": "Je vult je kaartgegevens in op de beveiligde pagina van de bank. Wij zien ze niet.",
+    "startError": "De betaalpagina kon niet worden geopend. Probeer het over een minuut opnieuw.",
+    "notPaid": "De betaling is niet voltooid. Er is niets afgeschreven. Je kunt het opnieuw proberen.",
+    "waiting": "Wacht op betaling",
+    "purpose": {
+      "full": "Hele bestelling",
+      "deposit": "Aanbetaling van 50%",
+      "balance": "Resterend bedrag",
+      "custom": "Deel van de bestelling"
+    },
+    "status": {
+      "processing": {
+        "title": "Betaling wordt gecontroleerd",
+        "text": "De bank bevestigt de betaling. Deze pagina wordt vanzelf bijgewerkt."
+      },
+      "paid": {
+        "title": "Betaling ontvangen",
+        "text": "Bedankt! Je manager ziet het al."
+      },
+      "partially_refunded": {
+        "title": "Deels terugbetaald",
+        "text": "Een deel van het geld is teruggestort op je kaart. Dat kan enkele dagen duren."
+      },
+      "refunded": {
+        "title": "Terugbetaald",
+        "text": "Het geld is teruggestort op je kaart. Dat kan enkele dagen duren."
+      },
+      "cancelled": {
+        "title": "Link is niet meer actief",
+        "text": "Vraag je manager om een nieuwe betaallink."
+      }
+    }
   }
 }

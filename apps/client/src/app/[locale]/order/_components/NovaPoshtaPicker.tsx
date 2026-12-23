@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2, MapPin, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import type { NpOption } from "@/lib/nova-poshta";
+import type { NpOption } from "@udo/shared/integrations/nova-poshta";
 
 interface LookupProps {
   /** Query string without `q`, e.g. "type=cities". */

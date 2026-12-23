@@ -17,6 +17,7 @@ import { formatMoney } from "@/lib/money";
 import { orderLines, orderNumber } from "../../_lib/order-lines";
 import { CabinetListSkeleton, CabinetNotice, CabinetPage } from "../../_components/CabinetPage";
 import { OrderChat } from "../../_components/OrderChat";
+import { OrderPayment } from "../../_components/OrderPayment";
 import { TelegramLink } from "../../_components/TelegramLink";
 import { PROGRESS_STEPS, useCabinet, useStatusConfig, type Message } from "../../_lib/cabinet";
 
@@ -141,6 +142,7 @@ export default function OrderPage() {
       >
         {tab === "details" && (
           <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 md:px-6">
+            <OrderPayment leadId={lead.id} />
             <section aria-label={t("tracking.title")} className="rounded-card border border-border bg-card p-4">
               <h2 className="mb-4 text-sm font-semibold">{t("tracking.title")}</h2>
               <ol className="grid grid-cols-4 gap-2">

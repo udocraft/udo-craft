@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { runCheck, checkSentryDsn, checkClarityId, buildDeploymentInfo } from "./utils";
+import { live } from "@/lib/integrations/live";
 import type { HealthCheck, AdminHealthResponse } from "./types";
 
 const ADMIN_ENV_VARS = [
@@ -10,8 +11,6 @@ const ADMIN_ENV_VARS = [
   "SUPABASE_SERVICE_ROLE_KEY",
   "NEXT_PUBLIC_APP_URL",
   "NEXT_PUBLIC_CLIENT_URL",
-  "TELEGRAM_BOT_TOKEN",
-  "TELEGRAM_WEBHOOK_SECRET",
   "NEXT_PUBLIC_SENTRY_DSN",
   "HARD_RESET_ENABLED",
 ] as const;
@@ -71,7 +70,7 @@ async function checkSupabaseRealtime(): Promise<Omit<HealthCheck, "service">> {
 }
 
 async function checkTelegram(): Promise<Omit<HealthCheck, "service">> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const token = (await live("telegram_client"))?.secrets.bot_token;
   if (!token) return { status: "error", latency_ms: null, detail: "Bot token not configured" };
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/getWebhookInfo`);
