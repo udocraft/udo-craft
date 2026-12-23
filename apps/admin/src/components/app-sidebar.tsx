@@ -15,6 +15,8 @@ import { createClient } from "@/lib/supabase/client";
 import { playNotificationTone } from "@/lib/notifications";
 import { toast } from "sonner";
 import { CommandMenu } from "@/components/command-menu";
+import { usePermissions } from "@/components/permissions";
+import { canOpenPage } from "@/lib/authz/pages";
 import {
   Sidebar,
   SidebarContent,
@@ -64,8 +66,6 @@ interface NavItem {
   match?: string[];
   children?: NavSubItem[];
 }
-
-type AdminRole = "admin" | "manager" | "viewer" | "seamstress" | "sewer";
 
 const CRM_NAV: NavItem[] = [
   { title: "Замовлення", url: "/orders", icon: ShoppingBag, badgeKey: "orders" },
@@ -153,11 +153,10 @@ const SYSTEM_NAV: NavItem[] = [
 // ── Component ─────────────────────────────────────────────────────────────────
 
 interface AppSidebarProps {
-  user: { name: string; email: string; avatar: string; role?: string };
-  canManageUsers: boolean;
+  user: { name: string; email: string; avatar: string };
 }
 
-export function AppSidebar({ user, canManageUsers }: AppSidebarProps) {
+export function AppSidebar({ user }: AppSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -167,8 +166,7 @@ export function AppSidebar({ user, canManageUsers }: AppSidebarProps) {
   const [badges, setBadges] = React.useState({ orders: 0, messages: 0 });
   const [unreadMessages, setUnreadMessages] = React.useState(0);
   const [pendingUrl, setPendingUrl] = React.useState<string | null>(null);
-  const role = (user.role || "manager") as AdminRole;
-  const isSeamstress = role === "seamstress" || role === "sewer";
+  const permissions = usePermissions();
 
   const [openGroups, setOpenGroups] = React.useState<Record<string, boolean>>({
     "/catalog": pathname.startsWith("/catalog"),
@@ -233,14 +231,18 @@ export function AppSidebar({ user, canManageUsers }: AppSidebarProps) {
 
   const itemH = isMobile ? "h-11" : "h-9";
 
-  const renderSection = (label: string, items: NavItem[]) => (
-    <SidebarGroup className="p-0">
-      <SidebarGroupLabel className="h-8 px-3 text-xs font-medium text-muted-foreground">{label}</SidebarGroupLabel>
-      <SidebarMenu className="gap-0.5">
-        {items.map((item) => (item.children ? renderCollapsibleItem(item) : renderSimpleItem(item)))}
-      </SidebarMenu>
-    </SidebarGroup>
-  );
+  const renderSection = (label: string, section: NavItem[]) => {
+    const items = section.filter((item) => canOpenPage(item.url, permissions));
+    if (!items.length) return null;
+    return (
+      <SidebarGroup className="p-0">
+        <SidebarGroupLabel className="h-8 px-3 text-xs font-medium text-muted-foreground">{label}</SidebarGroupLabel>
+        <SidebarMenu className="gap-0.5">
+          {items.map((item) => (item.children ? renderCollapsibleItem(item) : renderSimpleItem(item)))}
+        </SidebarMenu>
+      </SidebarGroup>
+    );
+  };
 
   const handleNavClick = (url: string, isActive: boolean) => {
     if (isMobile) setOpenMobile(false);
@@ -409,7 +411,7 @@ export function AppSidebar({ user, canManageUsers }: AppSidebarProps) {
         <SidebarContent id="admin-sidebar-nav" role="navigation" aria-label="Основна навігація" className="gap-4 px-3 py-3 group-data-[collapsible=icon]:px-2.5">
           {/* Primary action + search */}
           <SidebarGroup className="gap-2 p-0">
-            {!isSeamstress && (
+            {canOpenPage("/orders/new", permissions) && (
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
@@ -451,10 +453,10 @@ export function AppSidebar({ user, canManageUsers }: AppSidebarProps) {
             </SidebarMenu>
           </SidebarGroup>
 
-          {renderSection("CRM", isSeamstress ? CRM_NAV.filter((item) => item.url !== "/clients") : CRM_NAV)}
-          {!isSeamstress && renderSection("Аналітика", ANALYTICS_NAV)}
-          {renderSection("Виробництво", isSeamstress ? CATALOG_NAV.filter((item) => item.url === "/erp") : CATALOG_NAV)}
-          {!isSeamstress && renderSection("Система", canManageUsers ? SYSTEM_NAV : SYSTEM_NAV.filter((item) => item.url !== "/users"))}
+          {renderSection("CRM", CRM_NAV)}
+          {renderSection("Аналітика", ANALYTICS_NAV)}
+          {renderSection("Виробництво", CATALOG_NAV)}
+          {renderSection("Система", SYSTEM_NAV)}
         </SidebarContent>
 
         <SidebarFooter className="relative border-t border-border p-3 group-data-[collapsible=icon]:p-2">

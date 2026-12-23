@@ -35,6 +35,8 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import { usePermissions } from "@/components/permissions";
+import { canOpenPage } from "@/lib/authz/pages";
 import { cn } from "@/lib/utils";
 
 interface CommandMenuProps {
@@ -116,6 +118,7 @@ export function CommandMenu({ trigger }: CommandMenuProps) {
   const [loading, setLoading] = React.useState(false);
   const [recent, setRecent] = React.useState<SearchResult[]>([]);
   const router = useRouter();
+  const permissions = usePermissions();
 
   const q = query.trim().replace(/^#/, "").toLowerCase();
   const searching = q.length >= MIN_QUERY;
@@ -184,8 +187,9 @@ export function CommandMenu({ trigger }: CommandMenuProps) {
     return map;
   }, [results]);
 
-  const actions = q ? ACTIONS.filter((c) => matchesLocal(c, q)) : ACTIONS;
-  const pages = q ? PAGES.filter((c) => matchesLocal(c, q)) : PAGES;
+  const offered = (cmd: LocalCommand) => canOpenPage(cmd.url, permissions) && (!q || matchesLocal(cmd, q));
+  const actions = ACTIONS.filter(offered);
+  const pages = PAGES.filter(offered);
   const total = actions.length + pages.length + results.length + (q ? 0 : recent.length);
 
   const renderLocal = (cmd: LocalCommand) => (
