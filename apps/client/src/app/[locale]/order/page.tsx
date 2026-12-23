@@ -31,46 +31,43 @@ function OrderPageLoader() {
   useEffect(() => {
     let cancelled = false;
 
-    const jsonOrFallback = async <T,>(url: string, fallback: T): Promise<T> => {
-      try {
-        const res = await fetch(url);
-        if (!res.ok) return fallback;
-        return (await res.json()) as T;
-      } catch {
-        return fallback;
-      }
+    /** Without these an order could get the wrong colour or print size, so a failure stops the page. */
+    const required = async <T,>(url: string): Promise<T[]> => {
+      const res = await fetch(url);
+      const rows: unknown = res.ok ? await res.json() : null;
+      if (!Array.isArray(rows)) throw new Error(`${url}: ${res.status}`);
+      return rows as T[];
     };
+    /** Size tables and category filters: the page only shows less without them. */
+    const optional = <T,>(url: string): Promise<T[]> => required<T>(url).catch(() => []);
 
     const load = async () => {
       setLoading(true);
       setLoadFailed(false);
 
       const [prods, charts, zones, mats, vars, cats] = await Promise.all([
-        jsonOrFallback<ProductWithConfig[] | null>("/api/products?active=true", null),
-        jsonOrFallback<SizeChart[]>("/api/size-charts", []),
-        jsonOrFallback<PrintZone[]>("/api/print-zones", []),
-        jsonOrFallback<Material[]>("/api/materials", []),
-        jsonOrFallback<ProductColorVariant[]>("/api/product-color-variants", []),
-        jsonOrFallback<{ id: string; name: string }[]>("/api/categories", []),
+        required<ProductWithConfig>("/api/products?active=true"),
+        optional<SizeChart>("/api/size-charts"),
+        required<PrintZone>("/api/print-zones"),
+        required<Material>("/api/materials"),
+        required<ProductColorVariant>("/api/product-color-variants"),
+        optional<{ id: string; name: string }>("/api/categories"),
       ]);
 
       if (cancelled) return;
 
-      // No answer is not the same as no products: the page must say which one it is.
-      const prodList = Array.isArray(prods) ? prods : [];
-      setLoadFailed(!Array.isArray(prods));
-      setProducts(prodList);
-      setMaterials(mats || []);
-      setVariants(vars || []);
-      setCategories(cats || []);
+      setProducts(prods);
+      setMaterials(mats);
+      setVariants(vars);
+      setCategories(cats);
 
       const map: Record<string, SizeChart> = {};
-      (charts || []).forEach((c) => { map[c.id] = c; });
+      charts.forEach((c) => { map[c.id] = c; });
       setSizeCharts(map);
 
       const zoneMap: Record<string, PrintZonesMap> = {};
-      prodList.forEach((p) => { zoneMap[p.id] = {}; });
-      (zones || []).forEach((z) => {
+      prods.forEach((p) => { zoneMap[p.id] = {}; });
+      zones.forEach((z) => {
         if (!zoneMap[z.product_id]) zoneMap[z.product_id] = {};
         const side = String((z as any).side ?? "front");
         if (!zoneMap[z.product_id][side]) zoneMap[z.product_id][side] = z;
@@ -78,8 +75,9 @@ function OrderPageLoader() {
       setPrintZones(zoneMap);
       setLoading(false);
     };
-    load().catch(() => {
+    load().catch((error) => {
       if (cancelled) return;
+      console.error("Order page catalogue failed to load:", error);
       setLoadFailed(true);
       setLoading(false);
     });
