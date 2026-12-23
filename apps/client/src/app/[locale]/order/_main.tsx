@@ -46,7 +46,7 @@ export interface OrderPageInnerProps {
   variants: ProductColorVariant[];
   categories: { id: string; name: string }[];
   loading: boolean;
-  /** The product list could not be read. The cart and checkout work without it. */
+  /** Products, colours or print areas could not be read; `products` is then empty. The cart and checkout work without it. */
   loadFailed: boolean;
   onRetryLoad: () => void;
 }

@@ -47,6 +47,44 @@ for (const screen of SCREENS) {
       await expect(alert).toHaveCount(0);
     });
 
+    // Each of these was once ignored: orders got a made-up colour or no print area.
+    for (const part of ["product-color-variants", "materials", "print-zones"]) {
+      test(`no order can start without ${part}`, async ({ page }) => {
+        await prepare(page);
+        const product = { id: "p1", slug: "tee", name: "Tee", is_active: true, base_price_cents: 40000, images: {}, available_sizes: ["M"], discount_grid: [] };
+        const variant = (id: string, material: string) => ({ id, product_id: "p1", material_id: material, images: {}, is_active: true, sort_order: 0 });
+        const answers: Record<string, unknown> = {
+          "products?active=true": [product],
+          "product-color-variants": [variant("v1", "m1"), variant("v2", "m2")],
+          materials: [{ id: "m1", name: "White", hex_code: "#ffffff" }, { id: "m2", name: "Navy", hex_code: "#1f2a44" }],
+          "print-zones": [],
+        };
+        for (const [name, json] of Object.entries(answers)) await page.route(`**/api/${name}`, (route) => route.fulfill({ json }));
+        await page.route(`**/api/${part}`, (route) => route.fulfill({ status: 500, json: { error: "down" } }));
+        const lines = () => page.evaluate(() => (JSON.parse(sessionStorage.getItem("client-order-draft") ?? "{}").cart ?? []).map((l: { color: string }) => l.color));
+
+        await page.goto("/order?product=tee&add=1&size=M&color=Navy&variant=v2");
+        const alert = page.getByRole("alert").filter({ hasText: FAILED });
+        await expect(alert).toBeVisible();
+        expect(await lines()).toEqual([]);
+
+        await page.unroute(`**/api/${part}`);
+        await page.route(`**/api/${part}`, (route) => route.fulfill({ json: answers[part] }));
+        await alert.getByRole("button", { name: "Try again" }).click();
+        await expect.poll(lines).toEqual(["Navy"]);
+      });
+    }
+
+    test("products still show without size tables and categories", async ({ page }) => {
+      await prepare(page);
+      const list = await (await page.request.get("/api/products?active=true")).json();
+      test.skip(!Array.isArray(list) || list.length === 0, "no active products");
+      for (const part of ["size-charts", "categories"]) await page.route(`**/api/${part}`, (route) => route.fulfill({ status: 500, json: {} }));
+      await page.goto("/order");
+      await expect(page.locator("main").getByText(list[0].name).first()).toBeVisible();
+      await expect(page.getByText(FAILED)).toHaveCount(0);
+    });
+
     test("a catalogue that really is empty says there are no products", async ({ page }) => {
       await prepare(page);
       await page.route(PRODUCTS, (route) => route.fulfill({ json: [] }));
