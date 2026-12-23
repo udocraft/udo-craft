@@ -1,18 +1,19 @@
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@udo/ui/components/ui/button-variants";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const t = await getTranslations("notFound");
   return (
-    <main id="main" className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-8">
-      <div className="max-w-md text-center space-y-6">
-        <p className="text-8xl font-bold text-muted-foreground/30">404</p>
-        <h1 className="text-3xl font-bold">Сторінку не знайдено</h1>
-        <p className="text-muted-foreground text-lg">
-          На жаль, сторінка, яку ви шукаєте, не існує або була переміщена.
-        </p>
-        <Link href="/" className={buttonVariants({ variant: "primary" })}>
-          На головну
-        </Link>
+    <main id="main" className="flex min-h-dvh flex-col items-center justify-center bg-background px-gutter py-16 text-foreground">
+      <div className="max-w-md text-center">
+        <p className="text-sm font-semibold tabular-nums text-muted-foreground">404</p>
+        <h1 className="mt-3 text-h1 font-semibold">{t("title")}</h1>
+        <p className="mt-4 text-lede text-muted-foreground">{t("text")}</p>
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <Link href="/#catalog" className={buttonVariants({ variant: "primary" })}>{t("catalogue")}</Link>
+          <Link href="/" className={buttonVariants({ variant: "outline" })}>{t("home")}</Link>
+        </div>
       </div>
     </main>
   );

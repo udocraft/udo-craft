@@ -1586,7 +1586,20 @@
     "title": "Größentabelle",
     "empty": "Die Tabelle ist leer",
     "schemeAlt": "{name}: Größenschema",
-    "note": "Alle Maße in Zentimetern. Liegst du zwischen zwei Größen, wähle die größere."
+    "note": "Alle Maße in Zentimetern. Liegst du zwischen zwei Größen, wähle die größere.",
+    "close": "Schließen"
+  },
+  "errorPage": {
+    "title": "Etwas ist schiefgelaufen",
+    "text": "Ein unerwarteter Fehler ist aufgetreten. Versuche es erneut oder komm etwas später wieder.",
+    "retry": "Erneut versuchen",
+    "home": "Zur Startseite"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "text": "Vielleicht wurde sie verschoben oder das Produkt ist nicht mehr verfügbar. Schau dich im Katalog um.",
+    "catalogue": "Zum Katalog",
+    "home": "Zur Startseite"
   },
   "editorial": {
     "statement": {

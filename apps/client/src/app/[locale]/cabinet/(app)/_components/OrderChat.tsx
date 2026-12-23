@@ -12,6 +12,7 @@ import { fmtTime } from "@/lib/utils";
 import { playNotificationTone } from "@/lib/notifications";
 import { CabinetNotice } from "./CabinetPage";
 import { type Lead, type Message, useCabinet } from "../_lib/cabinet";
+import { scrollBehavior } from "@/lib/motion";
 
 /** One message takes this many. */
 const MAX_FILES = 10;
@@ -71,7 +72,7 @@ export function OrderChat({ lead, onOpenFile }: { lead: Lead; onOpenFile: (url: 
 
   useEffect(() => {
     knownIds.current = new Set(messages.map((m) => m.id));
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    endRef.current?.scrollIntoView({ behavior: scrollBehavior() });
   }, [messages]);
 
   // Fallback when websocket updates are delayed or unavailable.

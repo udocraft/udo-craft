@@ -1586,7 +1586,20 @@
     "title": "Tabla de tallas",
     "empty": "La tabla está vacía",
     "schemeAlt": "{name}: esquema de tallas",
-    "note": "Todas las medidas están en centímetros. Si estás entre dos tallas, elige la mayor."
+    "note": "Todas las medidas están en centímetros. Si estás entre dos tallas, elige la mayor.",
+    "close": "Cerrar"
+  },
+  "errorPage": {
+    "title": "Algo ha salido mal",
+    "text": "Se ha producido un error inesperado. Inténtalo de nuevo o vuelve un poco más tarde.",
+    "retry": "Intentar de nuevo",
+    "home": "Ir al inicio"
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "text": "Puede que se haya movido o que el producto ya no esté disponible. Echa un vistazo al catálogo.",
+    "catalogue": "Ver el catálogo",
+    "home": "Ir al inicio"
   },
   "editorial": {
     "statement": {

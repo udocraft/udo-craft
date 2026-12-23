@@ -1586,7 +1586,20 @@
     "title": "Tabulka velikostí",
     "empty": "Tabulka je prázdná",
     "schemeAlt": "{name}: schéma velikostí",
-    "note": "Všechny rozměry jsou v centimetrech. Pokud jste mezi dvěma velikostmi, zvolte větší."
+    "note": "Všechny rozměry jsou v centimetrech. Pokud jste mezi dvěma velikostmi, zvolte větší.",
+    "close": "Zavřít"
+  },
+  "errorPage": {
+    "title": "Něco se pokazilo",
+    "text": "Došlo k neočekávané chybě. Zkuste to znovu nebo se vraťte o něco později.",
+    "retry": "Zkusit znovu",
+    "home": "Na úvod"
+  },
+  "notFound": {
+    "title": "Stránka nenalezena",
+    "text": "Možná byla přesunuta nebo produkt už není v nabídce. Podívejte se do katalogu.",
+    "catalogue": "Do katalogu",
+    "home": "Na úvod"
   },
   "editorial": {
     "statement": {

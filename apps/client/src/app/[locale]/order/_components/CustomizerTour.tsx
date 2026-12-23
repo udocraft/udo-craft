@@ -153,7 +153,7 @@ export function CustomizerTour({ open, onClose }: { open: boolean; onClose: () =
 
   const placement = layout?.placement ?? null;
   const rect = layout?.rect ?? null;
-  const motion = reduced ? "" : "transition-[top,left,width,height,opacity] duration-200 ease-out";
+  const motion = reduced ? "" : "transition-[top,left,width,height,opacity] duration-base ease-out";
   const popStyle: React.CSSProperties = placement
     ? { top: layout!.pop.top, left: layout!.pop.left, width: POP_W }
     : { left: MARGIN, right: MARGIN, bottom: `max(${MARGIN}px, env(safe-area-inset-bottom))`, margin: "0 auto", maxWidth: 420 };

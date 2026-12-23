@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "framer-motion";
 import { User } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { DURATION, EASE_OUT } from "@/lib/motion";
 
 export interface ShowcaseItem {
   /** Customer wearing U:DO clothing. Drop the file in public/auth/ */
@@ -22,7 +23,6 @@ export interface ShowcaseItem {
 export const AUTH_SHOWCASE: ShowcaseItem[] = [];
 
 const ROTATE_MS = 7000;
-const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function AuthShowcase({ items = AUTH_SHOWCASE }: { items?: ShowcaseItem[] }) {
   const t = useTranslations("auth");
@@ -47,7 +47,7 @@ export function AuthShowcase({ items = AUTH_SHOWCASE }: { items?: ShowcaseItem[]
           initial={{ opacity: 0, scale: 1.03 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.8, ease: EASE }}
+          transition={{ duration: DURATION.reveal, ease: EASE_OUT }}
         >
           {broken[item.image] ? (
             <div className="flex h-full w-full items-center justify-center">
@@ -66,7 +66,7 @@ export function AuthShowcase({ items = AUTH_SHOWCASE }: { items?: ShowcaseItem[]
           <motion.figure
             initial={{ opacity: 0, y: -12, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: 0.25, duration: 0.6, ease: EASE }}
+            transition={{ delay: 0.25, duration: DURATION.reveal, ease: EASE_OUT }}
             className="absolute left-6 right-6 top-6 m-0 rounded-3xl bg-background p-6 shadow-xl sm:left-10 sm:right-auto sm:max-w-sm"
           >
             <blockquote className="text-base leading-relaxed text-foreground">“{item.quote}”</blockquote>
@@ -88,7 +88,7 @@ export function AuthShowcase({ items = AUTH_SHOWCASE }: { items?: ShowcaseItem[]
               aria-label={t("showcaseItem", { n: i + 1 })}
               onClick={() => setIndex(i)}
               className={cn(
-                "h-1.5 rounded-full transition-[transform,opacity,background-color,border-color,color,box-shadow] duration-300",
+                "h-1.5 rounded-full transition-[transform,opacity,background-color,border-color,color,box-shadow] duration-slow ease-out",
                 i === index ? "w-6 bg-foreground" : "w-1.5 bg-foreground/30 hover:bg-foreground/50"
               )}
             />

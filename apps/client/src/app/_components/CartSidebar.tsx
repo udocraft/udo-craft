@@ -10,6 +10,7 @@ import type { CartItem } from "@/hooks/useCart";
 import { useTranslations } from "next-intl";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@udo/ui";
+import { useOpenAfterMount } from "@/hooks/useOpenAfterMount";
 
 interface CartSidebarProps {
   open: boolean;
@@ -24,9 +25,10 @@ export function CartSidebar({ open, onClose, cart, cartCount, totalCents, startC
   const t = useTranslations("cart");
   const tCheckout = useTranslations("checkout");
   const tCol = useTranslations("collections");
+  const shown = useOpenAfterMount(open);
 
   return (
-    <Sheet open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
+    <Sheet open={shown} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <SheetContent side="right" className="gap-0 border-l border-border p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md">
         <SheetHeader className="border-b border-border px-5 py-5 pr-14">
           <SheetTitle className="text-base font-semibold tracking-tight">

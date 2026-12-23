@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAIGeneration } from "./useAIGeneration";
 import { dataUrlToFile } from "../_lib/dataUrlToFile";
+import { DURATION, EASE_OUT } from "@/lib/motion";
 
 import type { PrintLayer } from "@udo/shared";
 import type { PrintTypePricingRow } from "@udo/shared";
@@ -78,7 +79,7 @@ function MatrixIconGrid() {
         return (
           <div
             key={idx}
-            className={`flex items-center justify-center w-10 h-10 rounded-lg transition-colors duration-100 ${
+            className={`flex items-center justify-center w-10 h-10 rounded-lg transition-colors duration-fast ${
               isHead ? "bg-primary/25 text-primary" : isTrail ? "bg-primary/10 text-primary/60" : "bg-muted/40 text-muted-foreground/20"
             }`}
             style={{ opacity }}
@@ -134,7 +135,7 @@ function RotatingPresets({ onSelect, selected }: { onSelect: (text: string) => v
               initial={{ opacity: 0, scale: 0.85 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.85 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: DURATION.base, ease: EASE_OUT }}
               onClick={() => onSelect(isActive ? "" : preset)}
               className={`rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 isActive
@@ -159,7 +160,7 @@ function GeneratingThumbnail({ onClick }: { onClick: () => void }) {
       initial={{ opacity: 0, y: -6 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -6 }}
-      transition={{ duration: 0.2 }}
+      transition={{ duration: DURATION.base, ease: EASE_OUT }}
       onClick={onClick}
       className="w-full flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2.5 text-left hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
@@ -347,7 +348,7 @@ export function GenerationDrawer({
                     <motion.div
                       key="step-1"
                       initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }}
+                      exit={{ opacity: 0, x: -20 }} transition={{ duration: DURATION.base, ease: EASE_OUT }}
                       className="space-y-3"
                     >
                       <div className="flex items-center justify-between">
@@ -443,7 +444,7 @@ export function GenerationDrawer({
                     <motion.div
                       key="step-2"
                       initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: 20 }} transition={{ duration: 0.2 }}
+                      exit={{ opacity: 0, x: 20 }} transition={{ duration: DURATION.base, ease: EASE_OUT }}
                       className="space-y-4"
                     >
                       <div className="flex items-center justify-between">

@@ -147,6 +147,19 @@
   from { transform: scale(0.4); }
   to { transform: scale(1); }
 }
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+/* Panels that open in place (menus, floating panels). Set an origin-* next to it. */
+@keyframes scale-in {
+  from { opacity: 0; scale: 0.96; }
+}
+@utility animate-fade-in {
+  animation: fade-in var(--duration-slow) var(--ease-out) both;
+}
+@utility animate-scale-in {
+  animation: scale-in var(--duration-fast) var(--ease-out) both;
+}
 @utility animate-enter-down {
   animation: enter-down var(--duration-slow) var(--ease-out) both;
 }

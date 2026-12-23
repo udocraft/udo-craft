@@ -31,7 +31,7 @@ export async function FeaturedPair({ ctx }: { ctx: HomeCtx }) {
                   <h3 className="text-h2 font-semibold">{t("clothing.title")}</h3>
                   <p className="mt-3 line-clamp-2 text-base text-muted-foreground">{t("clothing.desc")}</p>
                 </div>
-                <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-background text-foreground transition-transform duration-300 group-hover:rotate-45">
+                <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-background text-foreground transition-transform duration-slow ease-out group-hover:rotate-45">
                   <ArrowUpRight className="size-5" />
                 </span>
               </div>
@@ -42,7 +42,7 @@ export async function FeaturedPair({ ctx }: { ctx: HomeCtx }) {
                     alt=""
                     fill
                     sizes="(min-width: 768px) 45vw, 92vw"
-                    className="object-contain object-bottom transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+                    className="object-contain object-bottom transition-transform duration-reveal ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
                   />
                 )}
               </div>

@@ -17,6 +17,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { DURATION, EASE_OUT } from "@/lib/motion";
+import { MotionProvider } from "@/components/MotionProvider";
 import { sound } from "@/lib/sound";
 import { authCallbackUrl } from "@/lib/auth/redirect";
 import { GoogleIcon, TelegramIcon } from "@/components/auth/social-icons";
@@ -24,7 +26,6 @@ import { GoogleIcon, TelegramIcon } from "@/components/auth/social-icons";
 type Screen = "login" | "register" | "verify" | "forgot" | "forgot-verify" | "new-password";
 type AuthMode = "login" | "register";
 
-const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 export interface AuthFormProps {
@@ -394,11 +395,11 @@ export function AuthForm({ initialScreen = "login", initialEmail = "", onAuthSuc
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.35, ease: EASE }}
+                transition={{ duration: DURATION.slow, ease: EASE_OUT }}
                 className="overflow-hidden"
               >
                 {/* px/-mx keep the focus ring from being clipped by overflow-hidden */}
-                <div className="-mx-1 space-y-4 px-1 pb-4">
+                <div className="-mx-1 space-y-4 px-1 pb-1">
                   <Field id="auth-name" label={t("fields.name")} autoComplete="name" required value={name} onChange={setName} placeholder={t("fields.namePlaceholder")} />
                   <Field id="auth-company" label={t("fields.company")} autoComplete="organization" value={company} onChange={setCompany} placeholder={t("fields.companyPlaceholder")} />
                   <Field id="auth-phone" label={t("fields.phone")} type="tel" autoComplete="tel" inputMode="tel" value={phone} onChange={setPhone} placeholder="+380 XX XXX XX XX" />
@@ -445,7 +446,7 @@ export function AuthForm({ initialScreen = "login", initialEmail = "", onAuthSuc
 
           <AnimatePresence initial={false}>
             {isRegister && password && (
-              <motion.div key="strength" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+              <motion.div key="strength" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: DURATION.base, ease: EASE_OUT }} className="overflow-hidden">
                 <PasswordStrength password={password} />
               </motion.div>
             )}
@@ -453,7 +454,7 @@ export function AuthForm({ initialScreen = "login", initialEmail = "", onAuthSuc
 
           {alerts()}
 
-          <Button type="submit" className="h-12 w-full rounded-xl text-base" disabled={busy}>
+          <Button type="submit" className="h-12 w-full text-base" disabled={busy}>
             {busy && <Loader2 className="mr-2 size-4 animate-spin" />}
             {busy ? (isRegister ? t("register.sendingCode") : t("login.signingIn")) : isRegister ? t("register.continue") : t("login.submit")}
           </Button>
@@ -474,7 +475,7 @@ export function AuthForm({ initialScreen = "login", initialEmail = "", onAuthSuc
       </div>
       <OTPInput value={otpInput} onChange={(v) => { setOtpInput(v); setError(null); }} />
       {alerts()}
-      <Button className="h-12 w-full rounded-xl text-base" onClick={() => { sound.button(); handleVerify(); }} disabled={otpInput.length !== 6 || verifying}>
+      <Button className="h-12 w-full text-base" onClick={() => { sound.button(); handleVerify(); }} disabled={otpInput.length !== 6 || verifying}>
         {verifying ? <Loader2 className="mr-2 size-4 animate-spin" /> : <CheckCircle2 className="mr-2 size-4" />}
         {verifying ? t("verify.checking") : t("verify.confirm")}
       </Button>
@@ -492,7 +493,7 @@ export function AuthForm({ initialScreen = "login", initialEmail = "", onAuthSuc
       <form onSubmit={(e) => { e.preventDefault(); void sendResetCode(); }} className="space-y-4">
         <Field id="auth-reset-email" label="Email" type="email" autoComplete="email" required value={resetEmail} onChange={setResetEmail} placeholder="you@company.com" />
         {alerts()}
-        <Button type="submit" className="h-12 w-full rounded-xl text-base" disabled={busy}>
+        <Button type="submit" className="h-12 w-full text-base" disabled={busy}>
           {busy && <Loader2 className="mr-2 size-4 animate-spin" />}
           {busy ? t("reset.sending") : t("reset.sendCode")}
         </Button>
@@ -512,7 +513,7 @@ export function AuthForm({ initialScreen = "login", initialEmail = "", onAuthSuc
       </div>
       <OTPInput value={otpInput} onChange={(v) => { setOtpInput(v); setError(null); }} />
       {alerts()}
-      <Button className="h-12 w-full rounded-xl text-base" onClick={() => { sound.button(); handleForgotVerify(); }} disabled={otpInput.length !== 6}>
+      <Button className="h-12 w-full text-base" onClick={() => { sound.button(); handleForgotVerify(); }} disabled={otpInput.length !== 6}>
         <CheckCircle2 className="mr-2 size-4" />
         {t("verify.confirm")}
       </Button>
@@ -550,7 +551,7 @@ export function AuthForm({ initialScreen = "login", initialEmail = "", onAuthSuc
           placeholder={t("fields.repeatPassword")}
         />
         {alerts()}
-        <Button type="submit" className="h-12 w-full rounded-xl text-base" disabled={busy}>
+        <Button type="submit" className="h-12 w-full text-base" disabled={busy}>
           {busy && <Loader2 className="mr-2 size-4 animate-spin" />}
           {busy ? t("reset.saving") : t("reset.save")}
         </Button>
@@ -561,21 +562,23 @@ export function AuthForm({ initialScreen = "login", initialEmail = "", onAuthSuc
   const isAuthStep = screen === "login" || screen === "register";
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={isAuthStep ? "auth" : screen}
-        initial={{ opacity: 0, x: 16 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: -16 }}
-        transition={{ duration: 0.3, ease: EASE }}
-      >
-        {isAuthStep && renderAuth()}
-        {screen === "verify" && renderVerify()}
-        {screen === "forgot" && renderForgot()}
-        {screen === "forgot-verify" && renderForgotVerify()}
-        {screen === "new-password" && renderNewPassword()}
-      </motion.div>
-    </AnimatePresence>
+    <MotionProvider>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={isAuthStep ? "auth" : screen}
+          initial={{ opacity: 0, x: 16 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -16 }}
+          transition={{ duration: DURATION.slow, ease: EASE_OUT }}
+        >
+          {isAuthStep && renderAuth()}
+          {screen === "verify" && renderVerify()}
+          {screen === "forgot" && renderForgot()}
+          {screen === "forgot-verify" && renderForgotVerify()}
+          {screen === "new-password" && renderNewPassword()}
+        </motion.div>
+      </AnimatePresence>
+    </MotionProvider>
   );
 }
 
@@ -590,7 +593,7 @@ function AnimatedTitle({ title, subtitle }: { title: string; subtitle: string })
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.25, ease: EASE }}
+          transition={{ duration: DURATION.base, ease: EASE_OUT }}
         >
           <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
@@ -667,7 +670,7 @@ function Field({
           id={id}
           aria-invalid={invalid || undefined}
           className={cn(
-            "h-12 rounded-lg border-border bg-background px-4 text-base transition-shadow focus-visible:ring-primary/20",
+            "h-12 rounded-lg bg-background px-4 text-base transition-shadow focus-visible:ring-primary/20",
             endAction && "pr-20",
             invalid && "border-destructive"
           )}
@@ -775,7 +778,7 @@ function PasswordStrength({ password }: { password: string }) {
     <div className="space-y-1.5">
       <div className="flex gap-1">
         {[0, 1, 2].map((i) => (
-          <div key={i} className={cn("h-1 flex-1 rounded-full transition-colors duration-300", i < score ? colors[score] : "bg-border")} />
+          <div key={i} className={cn("h-1 flex-1 rounded-full transition-colors duration-slow", i < score ? colors[score] : "bg-border")} />
         ))}
       </div>
       <div className="flex flex-wrap gap-x-3 gap-y-1">

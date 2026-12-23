@@ -35,7 +35,7 @@ export function LayersButton({ count, open, onOpenChange, children }: LayersButt
         <section
           ref={panelRef} tabIndex={-1} aria-label={label}
           onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } }}
-          className="flex max-h-[min(26rem,60vh)] w-80 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xl outline-none animate-in fade-in-0 zoom-in-95 origin-bottom-right duration-150 motion-reduce:animate-none"
+          className="flex max-h-[min(26rem,60vh)] w-80 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xl outline-none animate-scale-in origin-bottom-right"
         >
           <div className="flex items-center justify-between pl-4 pr-1.5 pt-1.5">
             <h2 className="text-base font-semibold">{label}</h2>

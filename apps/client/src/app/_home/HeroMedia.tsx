@@ -9,7 +9,7 @@ const HOLD_MS = 3500;
 /** Circle reveal. Close is a little quicker than open, like a drawer. */
 const REVEAL_MS = 800;
 const HIDE_MS = 600;
-const REVEAL_EASE = "cubic-bezier(0.22,1,0.36,1)";
+const REVEAL_EASE = "var(--ease-out)";
 
 type Stage = "closed" | "enter" | "open" | "exit";
 
@@ -211,12 +211,12 @@ export function HeroMedia() {
         type="button"
         data-open={phase === "open" || undefined}
         onClick={openCinema}
-        className="group absolute bottom-6 right-4 z-10 grid h-11 grid-cols-[1rem_0fr] items-center rounded-full border border-border bg-background/70 px-[13px] text-foreground backdrop-blur-md transition-[grid-template-columns,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-muted hover:grid-cols-[1rem_1fr] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:grid-cols-[1rem_1fr] data-[open]:grid-cols-[1rem_1fr] motion-reduce:transition-none md:right-6"
+        className="group absolute bottom-6 right-4 z-10 grid h-11 grid-cols-[1rem_0fr] items-center rounded-full border border-border bg-background/70 px-[13px] text-foreground backdrop-blur-md transition-[grid-template-columns,background-color] duration-reveal ease-out hover:bg-muted hover:grid-cols-[1rem_1fr] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:grid-cols-[1rem_1fr] data-[open]:grid-cols-[1rem_1fr] motion-reduce:transition-none md:right-6"
       >
         <Play className="size-4 fill-current" aria-hidden="true" />
         <span className="min-w-0 overflow-hidden">
           {/* Text fades in after the width opens and out before it closes. */}
-          <span className="block whitespace-nowrap pl-2 pr-1 text-sm font-medium opacity-0 blur-[2px] transition-[opacity,filter] duration-200 ease-out group-hover:opacity-100 group-hover:blur-none group-hover:delay-150 group-focus-visible:opacity-100 group-focus-visible:blur-none group-focus-visible:delay-150 group-data-[open]:opacity-100 group-data-[open]:blur-none group-data-[open]:delay-150 motion-reduce:transition-none">
+          <span className="block whitespace-nowrap pl-2 pr-1 text-sm font-medium opacity-0 blur-[2px] transition-[opacity,filter] duration-base ease-out group-hover:opacity-100 group-hover:blur-none group-hover:delay-150 group-focus-visible:opacity-100 group-focus-visible:blur-none group-focus-visible:delay-150 group-data-[open]:opacity-100 group-data-[open]:blur-none group-data-[open]:delay-150 motion-reduce:transition-none">
             {t("showProcess")}
           </span>
         </span>

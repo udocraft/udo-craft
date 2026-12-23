@@ -1586,7 +1586,20 @@
     "title": "Maattabel",
     "empty": "De tabel is leeg",
     "schemeAlt": "{name}: maatschema",
-    "note": "Alle maten zijn in centimeters. Zit je tussen twee maten, kies dan de grotere."
+    "note": "Alle maten zijn in centimeters. Zit je tussen twee maten, kies dan de grotere.",
+    "close": "Sluiten"
+  },
+  "errorPage": {
+    "title": "Er ging iets mis",
+    "text": "Er is een onverwachte fout opgetreden. Probeer het opnieuw of kom later terug.",
+    "retry": "Opnieuw proberen",
+    "home": "Naar home"
+  },
+  "notFound": {
+    "title": "Pagina niet gevonden",
+    "text": "Misschien is de pagina verplaatst of is het product niet meer beschikbaar. Bekijk wat er in de catalogus staat.",
+    "catalogue": "Naar de catalogus",
+    "home": "Naar home"
   },
   "editorial": {
     "statement": {

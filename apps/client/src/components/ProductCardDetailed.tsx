@@ -93,7 +93,7 @@ export function ProductCardDetailed({
               fill
               sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, 50vw"
               priority={imagePriority}
-              className={`object-contain p-[8%] transition-[opacity,transform] duration-500 ease-out group-hover/card:scale-[1.03] ${secondary ? "group-hover/card:opacity-0" : ""}`}
+              className={`object-contain p-[8%] transition-[opacity,transform] duration-reveal ease-out group-hover/card:scale-[1.03] ${secondary ? "group-hover/card:opacity-0" : ""}`}
             />
             {secondary && (
               <Image
@@ -101,7 +101,7 @@ export function ProductCardDetailed({
                 alt=""
                 fill
                 sizes="(min-width: 1024px) 25vw, 50vw"
-                className="object-contain p-[8%] opacity-0 transition-opacity duration-500 group-hover/card:opacity-100"
+                className="object-contain p-[8%] opacity-0 transition-opacity duration-reveal ease-out group-hover/card:opacity-100"
               />
             )}
           </>
