@@ -1,6 +1,6 @@
 // Browser-safe: types and helpers only. The CMS fetch lives in site-contacts.ts (server).
 
-/** Public contact details from the admin CMS (`cms_published.home_contact`), with code fallbacks. */
+/** Public contact details from the admin CMS (`cms_content`, slug `home_contact`), with code fallbacks. */
 export interface SiteContacts {
   phone: string;
   email: string;

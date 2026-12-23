@@ -38,6 +38,31 @@ export function cmsText(ctx: Pick<HomeCtx, "locale" | "cms">, slug: string, key:
   return typeof value === "string" && value ? value : fallback;
 }
 
+/** A CMS list on `uk`, like cmsText. Null when it is missing or empty, so callers use translations. */
+function cmsList(ctx: Pick<HomeCtx, "locale" | "cms">, slug: string, key: string): Record<string, unknown>[] | null {
+  if (ctx.locale !== "uk") return null;
+  const value = ctx.cms[slug]?.[key];
+  return Array.isArray(value) && value.length > 0 ? value : null;
+}
+
+const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+
+/** FAQ from the admin; unfinished rows are left out. */
+export function cmsFaq(ctx: Pick<HomeCtx, "locale" | "cms">): { question: string; answer: string }[] | null {
+  const items = cmsList(ctx, "home_faq", "items")
+    ?.map((i) => ({ question: str(i.question ?? i.q), answer: str(i.answer ?? i.a) }))
+    .filter((i) => i.question && i.answer);
+  return items?.length ? items : null;
+}
+
+/** Guarantees from the admin; unfinished rows are left out. */
+export function cmsGuarantees(ctx: Pick<HomeCtx, "locale" | "cms">): { title: string; body: string }[] | null {
+  const items = cmsList(ctx, "home_trust", "guarantees")
+    ?.map((g) => ({ title: str(g.title), body: str(g.body) }))
+    .filter((g) => g.title && g.body);
+  return items?.length ? items : null;
+}
+
 /** Same as cmsText but with no locale gate (settings such as URLs, phone, email). */
 export function cmsValue(ctx: Pick<HomeCtx, "cms">, slug: string, key: string, fallback: string): string {
   const value = ctx.cms[slug]?.[key];

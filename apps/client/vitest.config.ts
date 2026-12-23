@@ -6,6 +6,8 @@ export default defineConfig({
     environment: "node",
     globals: true,
   },
+  // tsconfig keeps JSX for Next; tests that import a page need it compiled.
+  oxc: { jsx: { runtime: "automatic" } },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

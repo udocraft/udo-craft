@@ -9,7 +9,7 @@ vi.mock("@/lib/supabase/service", () => ({
     return {
       from: (table: string) => {
         const answer = answers[table] ?? { data: [], error: null };
-        const query = { select: () => query, eq: () => query, order: () => query, then: (ok: (v: unknown) => unknown) => Promise.resolve(answer).then(ok) };
+        const query = { select: () => query, eq: () => query, in: () => query, order: () => query, then: (ok: (v: unknown) => unknown) => Promise.resolve(answer).then(ok) };
         return query;
       },
     };
