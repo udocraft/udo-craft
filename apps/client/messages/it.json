@@ -1569,7 +1569,9 @@
     },
     "leave": {
       "title": "Uscire dall’editor?",
-      "text": "Le modifiche non salvate andranno perse.",
+      "saved": "Il tuo design è salvato su questo dispositivo per 7 giorni. Riapri questo prodotto per continuare.",
+      "uploading": "Un’immagine non è ancora stata caricata del tutto e andrà persa. Il resto del design è salvato su questo dispositivo per 7 giorni.",
+      "cart": "Le tue modifiche andranno perse. Il design nel carrello resterà com’era.",
       "stay": "Resta",
       "go": "Esci"
     },

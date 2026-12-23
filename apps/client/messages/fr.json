@@ -1569,7 +1569,9 @@
     },
     "leave": {
       "title": "Quitter l’éditeur ?",
-      "text": "Les modifications non enregistrées seront perdues.",
+      "saved": "Votre design est enregistré sur cet appareil pendant 7 jours. Rouvrez ce produit pour continuer.",
+      "uploading": "Une image n’a pas fini d’être envoyée et sera perdue. Le reste de votre design est enregistré sur cet appareil pendant 7 jours.",
+      "cart": "Vos modifications seront perdues. Le design dans votre panier restera tel quel.",
       "stay": "Rester",
       "go": "Quitter"
     },

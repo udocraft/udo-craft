@@ -1569,7 +1569,9 @@
     },
     "leave": {
       "title": "Lämna redigeraren?",
-      "text": "Osparade ändringar går förlorade.",
+      "saved": "Din design är sparad på den här enheten i 7 dagar. Öppna produkten igen för att fortsätta.",
+      "uploading": "En bild har inte laddats upp klart och går förlorad. Resten av din design är sparad på den här enheten i 7 dagar.",
+      "cart": "Dina ändringar går förlorade. Designen i varukorgen förblir som den var.",
       "stay": "Stanna",
       "go": "Lämna"
     },

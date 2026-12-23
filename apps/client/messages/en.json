@@ -1569,7 +1569,9 @@
     },
     "leave": {
       "title": "Leave the editor?",
-      "text": "Unsaved changes will be lost.",
+      "saved": "Your design is saved on this device for 7 days. Open this product again to continue.",
+      "uploading": "A picture has not finished uploading and will be lost. The rest of your design is saved on this device for 7 days.",
+      "cart": "Your changes will be lost. The design in your cart will stay as it was.",
       "stay": "Stay",
       "go": "Leave"
     },

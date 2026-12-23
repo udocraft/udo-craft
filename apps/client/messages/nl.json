@@ -1569,7 +1569,9 @@
     },
     "leave": {
       "title": "Editor verlaten?",
-      "text": "Niet-opgeslagen wijzigingen gaan verloren.",
+      "saved": "Je ontwerp blijft 7 dagen op dit apparaat bewaard. Open dit product opnieuw om verder te gaan.",
+      "uploading": "Een afbeelding is nog niet volledig geüpload en gaat verloren. De rest van je ontwerp blijft 7 dagen op dit apparaat bewaard.",
+      "cart": "Je wijzigingen gaan verloren. Het ontwerp in je winkelwagen blijft zoals het was.",
       "stay": "Blijven",
       "go": "Verlaten"
     },
