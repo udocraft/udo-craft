@@ -1,6 +1,7 @@
 import createIntlMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "./lib/supabase/middleware";
+import { isCatalogueRequest } from "./lib/catalogue";
 import { rateLimit } from "./lib/rate-limit";
 import { routing } from "@/i18n/routing";
 
@@ -11,6 +12,7 @@ export async function middleware(request: NextRequest) {
 
   // 1. Rate-limit public APIs
   if (pathname.startsWith("/api")) {
+    if (isCatalogueRequest(request.method, pathname, request.nextUrl.search)) return NextResponse.next();
     const result = await rateLimit(request, { scope: "api", limit: 100, window: 60 });
     if (!result.success) {
       return NextResponse.json({ error: "Too many requests" }, { status: 429 });
