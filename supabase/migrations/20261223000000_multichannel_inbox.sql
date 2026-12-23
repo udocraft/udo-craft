@@ -298,8 +298,9 @@ begin
       foreign key (conversation_id) references public.conversations (id) on delete cascade;
   end if;
   if not exists (select 1 from pg_constraint where conname = 'messages_belong_somewhere') then
+    -- "not valid": production has old messages without an order. They stay; new rows are checked.
     alter table public.messages add constraint messages_belong_somewhere
-      check (lead_id is not null or conversation_id is not null);
+      check (lead_id is not null or conversation_id is not null) not valid;
   end if;
   if not exists (select 1 from pg_constraint where conname = 'messages_delivery_status_check') then
     alter table public.messages add constraint messages_delivery_status_check
