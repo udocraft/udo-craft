@@ -1228,7 +1228,9 @@
       "retry": "Tentar novamente",
       "retryShort": "Repetir",
       "settings": "Definições",
-      "size": "Tamanho"
+      "size": "Tamanho",
+      "add": "Adicionar",
+      "done": "Concluir"
     },
     "tabs": {
       "prints": "Estampas",
@@ -1296,7 +1298,9 @@
       "noteLabel": "Importante:",
       "noteText": "Os preços são indicativos. O preço final pode mudar após confirmação de um gestor.",
       "itemNote": "Nota para este artigo",
-      "notePlaceholder": "Pedidos especiais..."
+      "notePlaceholder": "Pedidos especiais...",
+      "decrease": "Diminuir quantidade",
+      "increase": "Aumentar quantidade"
     },
     "layout": {
       "removeBgTitle": "A remover o fundo com IA",
@@ -1382,7 +1386,8 @@
         "decorative": "Decorativa",
         "handwritten": "Manuscrita",
         "technical": "Técnica"
-      }
+      },
+      "font": "Tipo de letra"
     },
     "prints": {
       "prompts": {
@@ -1444,7 +1449,10 @@
         "neck_inner": "Etiqueta interior",
         "sleeve_left": "Manga esquerda",
         "sleeve_right": "Manga direita"
-      }
+      },
+      "noPhotoTitle": "Ainda sem foto",
+      "noPhotoText": "Pode criar na mesma. Os tamanhos de impressão não mudam.",
+      "photoFailed": "Não foi possível carregar a foto do produto"
     },
     "layers": {
       "layer": "Camada",
@@ -1452,7 +1460,8 @@
       "setupText": "Escolha o tipo e o tamanho da estampagem. O preço atualiza automaticamente.",
       "printType": "Tipo de estampagem",
       "printSize": "Tamanho da estampagem",
-      "image": "Imagem"
+      "image": "Imagem",
+      "style": "Estilo"
     },
     "paywall": {
       "title": "A IA requer uma conta",
@@ -1483,7 +1492,7 @@
       },
       "layers": {
         "title": "Camadas",
-        "body": "Todos os elementos do design numa lista. Reordene, duplique, elimine. A camada selecionada tem a sua própria barra acima da tela."
+        "body": "Todos os elementos do design numa lista. Reordene, duplique, elimine. Selecione uma camada para abrir as suas definições."
       },
       "mode": {
         "title": "Design e pré-visualização",
@@ -1524,6 +1533,16 @@
       "emptyBody": "Adicione uma imagem, texto ou estampa no modo de design e mostramos a peça de vários ângulos.",
       "backToDesign": "Voltar ao design",
       "readOnly": "Apenas pré-visualização."
+    },
+    "buy": {
+      "chooseSize": "Escolha um tamanho",
+      "choosePrintSize": "Escolha o tamanho da impressão"
+    },
+    "leave": {
+      "title": "Sair do editor?",
+      "text": "As alterações não guardadas serão perdidas.",
+      "stay": "Ficar",
+      "go": "Sair"
     }
   },
   "sizeChart": {

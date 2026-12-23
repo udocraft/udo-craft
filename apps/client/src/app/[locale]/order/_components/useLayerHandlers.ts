@@ -91,7 +91,7 @@ export function useLayerHandlers({
   const handleTypeChange = (id: string, type: string) => {
     setLayersWithRef((prev) => prev.map((l) => {
       if (l.id !== id) return l;
-      return { ...l, type: type as PrintLayer["type"], sizeLabel: undefined, sizeMinCm: undefined, sizeMaxCm: undefined, priceCents: undefined, transform: undefined };
+      return { ...l, type: type as PrintLayer["type"], sizeLabel: undefined, sizeMinCm: undefined, sizeMaxCm: undefined, priceCents: undefined };
     }));
   };
 

@@ -1,78 +1,62 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-
 import React from "react";
-import { ArrowLeft, Layers, LayoutList, Pencil, Type, Upload } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Layers, LayoutList, Pencil, Type, Upload } from "lucide-react";
 import { type SidebarTabId } from "@udo/shared";
-
-export interface EditorSidebarProps {
-  activeTab: SidebarTabId | null;
-  onTabChange: (tab: SidebarTabId | null) => void;
-  onBack: () => void;
-  layerCount?: number;
-}
+import { cn } from "@/lib/utils";
 
 const TABS: { id: SidebarTabId; Icon: React.ElementType }[] = [
-  { id: "prints",  Icon: Layers      },
-  { id: "draw",    Icon: Pencil      },
-  { id: "text",    Icon: Type        },
-  { id: "upload",  Icon: Upload      },
-  { id: "layers",  Icon: LayoutList  },
+  { id: "upload", Icon: Upload },
+  { id: "text", Icon: Type },
+  { id: "prints", Icon: Layers },
+  { id: "draw", Icon: Pencil },
+  { id: "layers", Icon: LayoutList },
 ];
 
-export default function EditorSidebar({ activeTab, onTabChange, onBack, layerCount = 0 }: EditorSidebarProps) {
+export interface EditorToolsProps {
+  activeTab: SidebarTabId | null;
+  onTabChange: (tab: SidebarTabId | null) => void;
+  layerCount?: number;
+  /** "rail" is the column on desktop, "bar" the row at the bottom of a phone. */
+  orientation: "rail" | "bar";
+}
+
+/** The five design tools, as a column on desktop and a row on phones. */
+export default function EditorTools({ activeTab, onTabChange, layerCount = 0, orientation }: EditorToolsProps) {
   const t = useTranslations("editor");
   return (
-    <aside data-tour="tools" className="hidden lg:flex flex-col w-14 shrink-0 h-full bg-card" aria-label={t("tabs.toolsLabel")}>
-      {/* Back button */}
-      <div className="flex items-center justify-center pt-2 pb-1 px-1">
-        <button
-          type="button"
-          aria-label={t("common.back")}
-          onClick={onBack}
-          className="flex flex-col items-center justify-center gap-1 w-11 h-11 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        >
-          <ArrowLeft className="size-4" />
-          <span className="text-xs font-medium leading-none">{t("common.back")}</span>
-        </button>
-      </div>
-
-      <div className="mx-2 border-t border-border" />
-
-      {/* Tool tabs */}
-      <nav className="flex flex-col items-center gap-1 pt-1 px-1">
-        {TABS.map(({ id, Icon }) => {
-          const label = t(`tabs.${id}`);
-          const isActive = activeTab === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              data-tour={id === "layers" ? "layers" : undefined}
-              aria-label={label}
-              aria-pressed={isActive}
-              onClick={() => onTabChange(activeTab === id ? null : id)}
-              className={[
-                "relative flex flex-col items-center justify-center gap-1 w-11 h-11 rounded-lg transition-colors",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-                isActive
-                  ? "bg-primary/10 text-primary"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
-              ].join(" ")}
-            >
-              {isActive && <span className="absolute left-0 top-2 bottom-2 w-0.5 rounded-full bg-primary" />}
-              <Icon className="size-4" />
+    <nav
+      data-tour="tools"
+      aria-label={t("tabs.toolsLabel")}
+      className={orientation === "rail" ? "flex flex-col gap-1 p-2" : "mx-auto grid w-full max-w-lg grid-cols-5 gap-1 px-2 py-1.5"}
+    >
+      {TABS.map(({ id, Icon }) => {
+        const isActive = activeTab === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            data-tour={id === "layers" ? "layers" : undefined}
+            aria-pressed={isActive}
+            onClick={() => onTabChange(isActive ? null : id)}
+            className={cn(
+              "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 text-xs font-medium transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]",
+              isActive ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+          >
+            <span className="relative">
+              <Icon className="size-5" aria-hidden="true" />
               {id === "layers" && layerCount > 0 && (
-                <span className="absolute top-1 right-1 min-w-[14px] h-3.5 rounded-full bg-primary text-xs font-black text-primary-foreground flex items-center justify-center px-0.5 leading-none">
+                <span className="absolute -right-3 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold leading-none text-primary-foreground">
                   {layerCount > 9 ? "9+" : layerCount}
                 </span>
               )}
-              <span className="text-xs font-medium leading-none">{label}</span>
-            </button>
-          );
-        })}
-      </nav>
-    </aside>
+            </span>
+            <span className="max-w-full truncate">{t(`tabs.${id}`)}</span>
+          </button>
+        );
+      })}
+    </nav>
   );
 }

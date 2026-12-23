@@ -1228,7 +1228,9 @@
       "retry": "Spróbuj ponownie",
       "retryShort": "Ponów",
       "settings": "Ustawienia",
-      "size": "Rozmiar"
+      "size": "Rozmiar",
+      "add": "Dodaj",
+      "done": "Gotowe"
     },
     "tabs": {
       "prints": "Nadruki",
@@ -1296,7 +1298,9 @@
       "noteLabel": "Ważne:",
       "noteText": "Ceny są orientacyjne. Ostateczna cena może się zmienić po potwierdzeniu przez menedżera.",
       "itemNote": "Uwaga do pozycji",
-      "notePlaceholder": "Specjalne życzenia..."
+      "notePlaceholder": "Specjalne życzenia...",
+      "decrease": "Zmniejsz ilość",
+      "increase": "Zwiększ ilość"
     },
     "layout": {
       "removeBgTitle": "Usuwanie tła za pomocą AI",
@@ -1382,7 +1386,8 @@
         "decorative": "Dekoracyjne",
         "handwritten": "Odręczne",
         "technical": "Techniczne"
-      }
+      },
+      "font": "Czcionka"
     },
     "prints": {
       "prompts": {
@@ -1444,7 +1449,10 @@
         "neck_inner": "Metka wewnętrzna",
         "sleeve_left": "Lewy rękaw",
         "sleeve_right": "Prawy rękaw"
-      }
+      },
+      "noPhotoTitle": "Brak zdjęcia",
+      "noPhotoText": "Możesz projektować mimo to. Rozmiary nadruku się nie zmieniają.",
+      "photoFailed": "Nie udało się wczytać zdjęcia produktu"
     },
     "layers": {
       "layer": "Warstwa",
@@ -1452,7 +1460,8 @@
       "setupText": "Wybierz typ i rozmiar nadruku. Cena zaktualizuje się automatycznie.",
       "printType": "Typ nadruku",
       "printSize": "Rozmiar nadruku",
-      "image": "Obraz"
+      "image": "Obraz",
+      "style": "Styl"
     },
     "paywall": {
       "title": "AI wymaga konta",
@@ -1483,7 +1492,7 @@
       },
       "layers": {
         "title": "Warstwy",
-        "body": "Wszystkie elementy projektu na jednej liście. Zmieniaj kolejność, duplikuj, usuwaj. Wybrana warstwa ma własny pasek nad płótnem."
+        "body": "Wszystkie elementy projektu na jednej liście. Zmieniaj kolejność, duplikuj, usuwaj. Wybierz warstwę, aby otworzyć jej ustawienia."
       },
       "mode": {
         "title": "Projekt i podgląd",
@@ -1524,6 +1533,16 @@
       "emptyBody": "Dodaj obraz, tekst lub nadruk w trybie projektu, a pokażemy ubranie z kilku stron.",
       "backToDesign": "Wróć do projektu",
       "readOnly": "Tylko podgląd."
+    },
+    "buy": {
+      "chooseSize": "Wybierz rozmiar",
+      "choosePrintSize": "Wybierz rozmiar nadruku"
+    },
+    "leave": {
+      "title": "Opuścić edytor?",
+      "text": "Niezapisane zmiany zostaną utracone.",
+      "stay": "Zostań",
+      "go": "Wyjdź"
     }
   },
   "sizeChart": {

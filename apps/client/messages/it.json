@@ -1228,7 +1228,9 @@
       "retry": "Riprova",
       "retryShort": "Riprova",
       "settings": "Impostazioni",
-      "size": "Taglia"
+      "size": "Taglia",
+      "add": "Aggiungi",
+      "done": "Fatto"
     },
     "tabs": {
       "prints": "Stampe",
@@ -1296,7 +1298,9 @@
       "noteLabel": "Importante:",
       "noteText": "I prezzi sono indicativi. Il prezzo finale può cambiare dopo la conferma di un responsabile.",
       "itemNote": "Nota per questo articolo",
-      "notePlaceholder": "Richieste particolari..."
+      "notePlaceholder": "Richieste particolari...",
+      "decrease": "Riduci quantità",
+      "increase": "Aumenta quantità"
     },
     "layout": {
       "removeBgTitle": "Rimozione dello sfondo con l'IA",
@@ -1382,7 +1386,8 @@
         "decorative": "Decorativo",
         "handwritten": "Scritto a mano",
         "technical": "Tecnico"
-      }
+      },
+      "font": "Carattere"
     },
     "prints": {
       "prompts": {
@@ -1444,7 +1449,10 @@
         "neck_inner": "Etichetta interna",
         "sleeve_left": "Manica sinistra",
         "sleeve_right": "Manica destra"
-      }
+      },
+      "noPhotoTitle": "Ancora nessuna foto",
+      "noPhotoText": "Puoi creare comunque. Le dimensioni di stampa restano le stesse.",
+      "photoFailed": "Impossibile caricare la foto del prodotto"
     },
     "layers": {
       "layer": "Livello",
@@ -1452,7 +1460,8 @@
       "setupText": "Scegli tipo e dimensione di stampa. Il prezzo si aggiorna automaticamente.",
       "printType": "Tipo di stampa",
       "printSize": "Dimensione di stampa",
-      "image": "Immagine"
+      "image": "Immagine",
+      "style": "Stile"
     },
     "paywall": {
       "title": "Per l'IA serve un account",
@@ -1483,7 +1492,7 @@
       },
       "layers": {
         "title": "Livelli",
-        "body": "Tutti gli elementi del design in un elenco. Riordina, duplica, elimina. Il livello selezionato ha la sua barra sopra l’area."
+        "body": "Tutti gli elementi del design in un elenco. Riordina, duplica, elimina. Seleziona un livello per aprire le sue impostazioni."
       },
       "mode": {
         "title": "Design e anteprima",
@@ -1524,6 +1533,16 @@
       "emptyBody": "Aggiungi un’immagine, un testo o una stampa in modalità design e mostreremo il capo da più angolazioni.",
       "backToDesign": "Torna al design",
       "readOnly": "Solo anteprima."
+    },
+    "buy": {
+      "chooseSize": "Scegli una taglia",
+      "choosePrintSize": "Scegli la dimensione di stampa"
+    },
+    "leave": {
+      "title": "Uscire dall’editor?",
+      "text": "Le modifiche non salvate andranno perse.",
+      "stay": "Resta",
+      "go": "Esci"
     }
   },
   "sizeChart": {

@@ -26,19 +26,16 @@ interface CustomizerCanvasProps {
   onSave: (dataUrl: string, side: string, mm: number) => void;
   onOffsetChange: (mm: number) => void;
   onLayerSelect: (id: string | null) => void;
-  onRemoveBg: (id: string, newUrl: string) => void;
-  onRemoveBgStateChange: (removing: boolean) => void;
   onLayerDelete: (id: string) => void;
   onLayerDuplicate: (layer: PrintLayer) => void;
-  onLayerTransformChange: (id: string, transform: { left: number; top: number; scaleX: number; scaleY: number; angle: number; flipX: boolean }) => void;
+  onLayerTransformChange: (id: string, transform: { left: number; top: number; scaleX: number; scaleY: number; angle: number; flipX: boolean }, sizePx?: number) => void;
+  onLayerResized?: (id: string, transform: NonNullable<PrintLayer["transform"]>) => void;
   onTextChange: (id: string, patch: TextLayerPatch) => void;
   onLayerPatch?: (id: string, patch: Partial<PrintLayer>) => void;
-  onAIGenerate?: () => void;
-  onOpenDrawingStudio?: (layerId: string) => void;
   onUndo?: () => void;
   onRedo?: () => void;
-  canUndo?: boolean;
-  canRedo?: boolean;
+  historyTick?: number;
+  hideSides?: boolean;
   readOnly?: boolean;
 }
 
@@ -46,8 +43,8 @@ export function CustomizerCanvas({
   product, printZones, layers, activeSide, activeLayerId,
   selectedVariantImages, canvasSaveRef, captureRef, fabricCanvasRef,
   onSideChange, onSave, onOffsetChange, onLayerSelect,
-  onRemoveBg, onRemoveBgStateChange, onLayerDelete, onLayerDuplicate, onLayerTransformChange,
-  onTextChange, onLayerPatch, onAIGenerate, onOpenDrawingStudio, onUndo, onRedo, canUndo, canRedo, readOnly,
+  onLayerDelete, onLayerDuplicate, onLayerTransformChange, onLayerResized,
+  onTextChange, onLayerPatch, onUndo, onRedo, historyTick, hideSides, readOnly,
 }: CustomizerCanvasProps) {
   return (
     <ProductCanvas
@@ -64,19 +61,16 @@ export function CustomizerCanvas({
       fabricCanvasRef={fabricCanvasRef}
       activeLayerId={activeLayerId}
       onLayerSelect={onLayerSelect}
-      onRemoveBg={onRemoveBg}
-      onRemoveBgStateChange={onRemoveBgStateChange}
       onLayerDelete={onLayerDelete}
       onLayerDuplicate={onLayerDuplicate}
       onLayerTransformChange={onLayerTransformChange}
+      onLayerResized={onLayerResized}
       onTextChange={(id, textContent) => onTextChange(id, { textContent })}
       onLayerPatch={onLayerPatch}
-      onAIGenerate={onAIGenerate}
-      onOpenDrawingStudio={onOpenDrawingStudio}
       onUndo={onUndo}
       onRedo={onRedo}
-      canUndo={canUndo}
-      canRedo={canRedo}
+      historyTick={historyTick}
+      hideSides={hideSides}
       readOnly={readOnly}
     />
   );

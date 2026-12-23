@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { PrintLayer, PrintZone } from "@udo/shared";
 import { useTranslations } from "next-intl";
+import { garmentImageUrl } from "@/lib/garment-image";
 
 // Mockups are captured from a 520px fabric canvas, so zone coordinates share that space.
 const CANVAS_SIZE = 520;
@@ -154,7 +155,7 @@ export function PreviewGrid({ mockups, layers, printZones, productImages, produc
 
     for (const side of sides) {
       const isPrinted = printed.has(side);
-      const src = isPrinted ? (mockups[side] || productImages[side] || "") : (productImages[side] || "");
+      const src = isPrinted ? (mockups[side] || garmentImageUrl(productImages[side] ?? "")) : garmentImageUrl(productImages[side] ?? "");
       if (!src) continue;
       out.push({ id: side, label: KNOWN_SIDES.includes(side) ? t(`sides.${side}`) : side, hint: isPrinted ? t("withPrint") : t("noPrint"), src, kind: "plain" });
     }

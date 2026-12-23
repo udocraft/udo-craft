@@ -219,13 +219,13 @@ export default function PrintsPanel({ onAddLayer, isAuthenticated, aiQuota, onPa
           </h3>
 
           <div className="relative mb-3">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
-            <input type="text" placeholder={t("prints.search")} value={presetsSearch}
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+            <input type="search" aria-label={t("prints.search")} placeholder={t("prints.search")} value={presetsSearch}
               onChange={(e) => setPresetsSearch(e.target.value)}
-              className="w-full pl-8 pr-8 py-1.5 text-xs rounded-md border border-input bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+              className="h-11 w-full pl-9 pr-11 text-base md:text-sm rounded-lg border border-input bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
             {presetsSearch && (
               <button type="button" onClick={() => setPresetsSearch("")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" aria-label={t("common.resetSearch")}>
+                className="absolute right-0 top-0 flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={t("common.resetSearch")}>
                 <X className="size-3.5" />
               </button>
             )}
@@ -242,7 +242,7 @@ export default function PrintsPanel({ onAddLayer, isAuthenticated, aiQuota, onPa
               <AlertCircle className="size-5 text-destructive" />
               <p className="text-xs text-muted-foreground">{error}</p>
               <button type="button" onClick={fetchPresets}
-                className="flex items-center gap-1.5 text-xs font-medium text-primary hover:underline">
+                className="flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline">
                 <RefreshCw className="size-3" />
                 {t("common.retryShort")}
               </button>

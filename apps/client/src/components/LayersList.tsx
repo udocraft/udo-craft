@@ -2,11 +2,11 @@
 
 import { useTranslations } from "next-intl";
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState } from "react";
 import { GripVertical, Trash2, Type, Copy } from "lucide-react";
-import { findPrintType, printTypeBg, type PrintLayer, type PrintTypeDef, type PrintTypeId } from "@udo/shared";
+import { findPrintType, printTypeBg, type PrintLayer, type PrintTypeDef } from "@udo/shared";
 import { usePrintTypes } from "@/lib/use-print-types";
-import { CHECKER_LIGHT, INK_BLACK } from "@/lib/canvas-colors";
+import { CHECKER_LIGHT, INK_BLACK, readableInk } from "@/lib/canvas-colors";
 
 export interface PrintTypePricingRow {
   id: string; print_type: string; size_label: string;
@@ -21,12 +21,6 @@ export type TextLayerPatch = Partial<Pick<PrintLayer,
   | "textBackgroundColor" | "textStrokeColor" | "textStrokeWidth"
   | "textBoxWidth" | "textBoxHeight" | "opacity" | "svgFillColor" | "svgStrokeColor"
 >>;
-
-function calcPrice(tiers: { min_qty: number; price_cents: number }[], qty: number): number | null {
-  if (!tiers.length) return null;
-  const sorted = [...tiers].sort((a, b) => b.min_qty - a.min_qty);
-  return (sorted.find((t) => qty >= t.min_qty) ?? sorted[sorted.length - 1]).price_cents;
-}
 
 function PrintTypeBadge({ typeId, small, types }: { typeId: string; small?: boolean; types: readonly PrintTypeDef[] }) {
   const t = findPrintType(typeId, types);
@@ -43,21 +37,13 @@ export interface LayersListProps {
   onSelect: (id: string | null) => void;
   onDelete: (id: string) => void;
   onDuplicate?: (id: string) => void;
-  onTypeChange: (id: string, type: PrintTypeId) => void;
-  onSizeLabelChange?: (id: string, sizeLabel: string) => void;
   onReorder: (layers: PrintLayer[]) => void;
-  onTextChange?: (id: string, patch: TextLayerPatch) => void;
-  pricing?: PrintTypePricingRow[];
-  quantity?: number;
-  layerScales?: Record<string, number>;
-  pxToMmRatio?: number;
   disabled?: boolean;
 }
 
 export default function LayersList({
   layers, activeSide, activeLayerId,
-  onSelect, onDelete, onDuplicate, onTypeChange, onSizeLabelChange, onReorder,
-  pricing = [], quantity = 1, layerScales = {}, pxToMmRatio = 0,
+  onSelect, onDelete, onDuplicate, onReorder,
 }: LayersListProps) {
   const t = useTranslations("editor");
   const printTypes = usePrintTypes();
@@ -65,37 +51,6 @@ export default function LayersList({
   const dragItem = useRef<number | null>(null);
   const [dropTarget, setDropTarget] = useState<number | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
-
-  const pricingRef = useRef(pricing);
-  pricingRef.current = pricing;
-  const sideLayersRef = useRef(sideLayers);
-  sideLayersRef.current = sideLayers;
-  const onSizeLabelChangeRef = useRef(onSizeLabelChange);
-  onSizeLabelChangeRef.current = onSizeLabelChange;
-  const pxToMmRatioRef = useRef(pxToMmRatio);
-  pxToMmRatioRef.current = pxToMmRatio;
-
-  useEffect(() => {
-    const cb = onSizeLabelChangeRef.current;
-    const ratio = pxToMmRatioRef.current;
-    if (!cb || !ratio) return;
-    const CANVAS_SIZE = 520;
-    sideLayersRef.current.forEach((layer) => {
-      const scale = layerScales[layer.id];
-      if (!scale) return;
-      const liveCm = Math.round((scale * CANVAS_SIZE * 0.4) / (ratio * 10) * 10) / 10;
-      const sizePriceRows = pricingRef.current.filter((r) => r.print_type === layer.type);
-      if (!sizePriceRows.length) return;
-      const closest = sizePriceRows.reduce((prev, curr) =>
-        Math.abs((curr.size_min_cm + curr.size_max_cm) / 2 - liveCm) <
-        Math.abs((prev.size_min_cm + prev.size_max_cm) / 2 - liveCm) ? curr : prev
-      );
-      if (closest?.size_label && closest.size_label !== layer.sizeLabel) {
-        cb(layer.id, closest.size_label);
-      }
-    });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layerScales]);
 
   const handleDragStart = (e: React.DragEvent, idx: number, id: string) => {
     dragItem.current = idx; setDraggingId(id); e.dataTransfer.effectAllowed = "move";
@@ -183,13 +138,7 @@ export default function LayersList({
       {dropTarget === 0 && <div className="h-0.5 bg-primary rounded-full mx-1" />}
       {sideLayers.map((layer, idx) => {
         const isActive = activeLayerId === layer.id;
-        const sizeLabel = layer.sizeLabel;
-        const sizePriceRows = pricing
-          .filter((r) => r.print_type === layer.type)
-          .sort((a, b) => (a.size_min_cm + a.size_max_cm) / 2 - (b.size_min_cm + b.size_max_cm) / 2)
-          .slice(0, 5);
         const isText = layer.kind === "text";
-        const currentType = findPrintType(layer.type, printTypes);
 
         return (
           <div key={layer.id} data-layer-idx={idx}>
@@ -197,9 +146,14 @@ export default function LayersList({
               draggable onDragStart={(e) => handleDragStart(e, idx, layer.id)}
               onDragOver={(e) => handleDragOver(e, idx)} onDragEnd={handleDragEnd}
               onClick={() => onSelect(isActive ? null : layer.id)}
-              role="button" aria-pressed={isActive}
+              role="button" tabIndex={0} aria-pressed={isActive}
+              onKeyDown={(e) => {
+                if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+                e.preventDefault();
+                onSelect(isActive ? null : layer.id);
+              }}
               className={[
-                "relative rounded-xl border cursor-pointer select-none transition-all",
+                "relative rounded-xl border cursor-pointer select-none transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 draggingId === layer.id ? "opacity-30 scale-95" : "",
                 isActive
                   ? isText ? "border-violet-400 shadow-sm shadow-violet-100 bg-violet-50/50" : "border-primary shadow-sm bg-primary/5"
@@ -207,13 +161,13 @@ export default function LayersList({
               ].join(" ")}
             >
               <div className="flex items-center gap-0 p-2">
-                <div className="flex items-center justify-center w-7 shrink-0 self-stretch text-muted-foreground/25 hover:text-muted-foreground/60 cursor-grab active:cursor-grabbing transition-colors touch-none"
+                <div className="flex items-center justify-center w-9 shrink-0 self-stretch text-muted-foreground/60 hover:text-muted-foreground cursor-grab active:cursor-grabbing transition-colors touch-none"
                   onMouseDown={(e) => e.stopPropagation()}
                   onTouchStart={(e) => onTouchStart(e, idx)} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
                   <GripVertical className="size-3.5" />
                 </div>
                 <div className="size-10 rounded-lg overflow-hidden shrink-0 flex items-center justify-center border border-border/40"
-                  style={{ background: `repeating-conic-gradient(${CHECKER_LIGHT} 0% 25%, transparent 0% 50%) 0 0 / 8px 8px` }}>
+                  style={{ background: isText && readableInk(layer.textColor ?? INK_BLACK, CHECKER_LIGHT) !== (layer.textColor ?? INK_BLACK) ? INK_BLACK : `repeating-conic-gradient(${CHECKER_LIGHT} 0% 25%, transparent 0% 50%) 0 0 / 8px 8px` }}>
                   {isText ? (
                     <svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
                       <text x="50%" y="55%" dominantBaseline="middle" textAnchor="middle"
@@ -227,7 +181,7 @@ export default function LayersList({
                   )}
                 </div>
                 <div className="flex-1 min-w-0 px-2">
-                  <p className="text-xs font-medium truncate leading-tight text-foreground">
+                  <p className="text-sm font-medium truncate leading-tight text-foreground">
                     {isText ? (layer.textContent?.replace(/\n/g, " ").slice(0, 24) || t("canvas.defaultText")) : layer.file?.name}
                   </p>
                   <div className="flex items-center gap-1 mt-0.5">
@@ -242,96 +196,19 @@ export default function LayersList({
                 </div>
                 <div className="flex items-center shrink-0" onPointerDown={(e) => e.stopPropagation()}>
                   {onDuplicate && (
-                    <button type="button" onClick={(e) => { e.stopPropagation(); onDuplicate(layer.id); }} title={t("toolbar.duplicate")}
-                      className="size-8 flex items-center justify-center rounded-lg text-muted-foreground/40 hover:text-primary hover:bg-primary/10 transition-all">
-                      <Copy className="size-3.5" />
+                    <button type="button" onClick={(e) => { e.stopPropagation(); onDuplicate(layer.id); }} title={t("toolbar.duplicate")} aria-label={t("toolbar.duplicate")}
+                      className="flex size-11 items-center justify-center rounded-lg text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:text-primary hover:bg-primary/10 transition-all">
+                      <Copy className="size-4" />
                     </button>
                   )}
                   <button type="button" onClick={(e) => { e.stopPropagation(); onDelete(layer.id); }} aria-label={t("canvas.deleteLayer")}
-                    className="size-8 flex items-center justify-center rounded-lg text-muted-foreground/40 hover:text-destructive hover:bg-destructive/10 transition-all">
-                    <Trash2 className="size-3.5" />
+                    className="flex size-11 items-center justify-center rounded-lg text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:text-destructive hover:bg-destructive/10 transition-all">
+                    <Trash2 className="size-4" />
                   </button>
                 </div>
               </div>
               {isActive && <div className={`absolute left-0 top-2 bottom-2 w-0.5 rounded-full ${isText ? "bg-violet-500" : "bg-primary"}`} />}
             </div>
-
-            {isActive && (
-              <div className="mt-1 rounded-xl border border-border bg-card overflow-visible">
-                <div className="p-3 space-y-3">
-                  <div className="flex gap-3 rounded-xl bg-muted/30 p-2">
-                    <div className="size-14 rounded-lg overflow-hidden shrink-0 flex items-center justify-center border border-border/40 bg-background"
-                      style={{ background: `repeating-conic-gradient(${CHECKER_LIGHT} 0% 25%, transparent 0% 50%) 0 0 / 8px 8px` }}>
-                      {isText ? (
-                        <svg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
-                          <text x="50%" y="55%" dominantBaseline="middle" textAnchor="middle"
-                            fontFamily={`'${layer.textFont ?? "Montserrat"}', sans-serif`}
-                            fontSize="20" fill={layer.textColor ?? INK_BLACK}>
-                            {(layer.textContent ?? "T").replace(/\n/g, " ").slice(0, 3)}
-                          </text>
-                        </svg>
-                      ) : (
-                        <img src={layer.url} alt="" className="size-full object-contain" />
-                      )}
-                    </div>
-                    <div className="min-w-0 space-y-1">
-                      <p className="text-xs font-semibold text-foreground">{t("layers.setupTitle")}</p>
-                      <p className="text-xs leading-relaxed text-muted-foreground">
-                        {t("layers.setupText")}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("layers.printType")}</label>
-                    <div className="flex flex-wrap gap-1.5">
-                      {printTypes.map((t) => (
-                        <button
-                          key={t.id}
-                          type="button"
-                          onClick={() => onTypeChange(layer.id, t.id as PrintTypeId)}
-                          className={`rounded-full border px-2.5 py-1.5 text-xs font-semibold transition-all ${
-                            layer.type === t.id
-                              ? "border-transparent text-white shadow-sm"
-                              : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground"
-                          }`}
-                          style={layer.type === t.id ? { backgroundColor: currentType.color } : undefined}
-                        >
-                          {t.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {sizePriceRows.length > 0 && onSizeLabelChange && (
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t("layers.printSize")}</label>
-                      <div className="grid grid-cols-5 gap-1.5">
-                        {sizePriceRows.map((r) => {
-                          const p = calcPrice(r.qty_tiers, quantity);
-                          const selected = sizeLabel === r.size_label;
-                          return (
-                            <button
-                              key={r.size_label}
-                              type="button"
-                              onClick={() => onSizeLabelChange(layer.id, r.size_label ?? "")}
-                              className={`min-w-0 rounded-xl border px-1.5 py-2 text-center transition-all ${
-                                selected
-                                  ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                                  : "border-border bg-background text-foreground hover:border-primary/40 hover:bg-primary/5"
-                              }`}
-                            >
-                              <span className="block truncate text-xs font-black uppercase">{r.size_label}</span>
-                              {p ? <span className="block truncate text-xs opacity-75">{(p / 100).toFixed(0)} ₴</span> : null}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
 
             {dropTarget === idx + 1 && <div className="h-0.5 bg-primary rounded-full mx-1 mt-1" />}
           </div>

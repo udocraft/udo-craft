@@ -1228,7 +1228,9 @@
       "retry": "Try again",
       "retryShort": "Retry",
       "settings": "Settings",
-      "size": "Size"
+      "size": "Size",
+      "add": "Add",
+      "done": "Done"
     },
     "tabs": {
       "prints": "Prints",
@@ -1296,7 +1298,9 @@
       "noteLabel": "Note:",
       "noteText": "Prices are estimates. The final price may change after a manager confirms the order.",
       "itemNote": "Note for this item",
-      "notePlaceholder": "Special requests..."
+      "notePlaceholder": "Special requests...",
+      "decrease": "Decrease quantity",
+      "increase": "Increase quantity"
     },
     "layout": {
       "removeBgTitle": "Removing the background with AI",
@@ -1382,7 +1386,8 @@
         "decorative": "Decorative",
         "handwritten": "Handwritten",
         "technical": "Technical"
-      }
+      },
+      "font": "Font"
     },
     "prints": {
       "prompts": {
@@ -1444,7 +1449,10 @@
         "neck_inner": "Inner label",
         "sleeve_left": "Left sleeve",
         "sleeve_right": "Right sleeve"
-      }
+      },
+      "noPhotoTitle": "No photo yet",
+      "noPhotoText": "You can still design it. Print sizes stay the same.",
+      "photoFailed": "Couldn't load the product photo"
     },
     "layers": {
       "layer": "Layer",
@@ -1452,7 +1460,8 @@
       "setupText": "Choose the print type and size. The price updates automatically.",
       "printType": "Print type",
       "printSize": "Print size",
-      "image": "Image"
+      "image": "Image",
+      "style": "Style"
     },
     "paywall": {
       "title": "AI needs an account",
@@ -1483,7 +1492,7 @@
       },
       "layers": {
         "title": "Layers",
-        "body": "Every element of your design in one list. Reorder, duplicate, delete. The selected layer gets its own toolbar above the canvas."
+        "body": "Every element of your design in one list. Reorder, duplicate, delete. Select a layer to open its settings."
       },
       "mode": {
         "title": "Design and preview",
@@ -1524,6 +1533,16 @@
       "emptyBody": "Add an image, text or print in design mode and we'll show the garment from several angles.",
       "backToDesign": "Back to design",
       "readOnly": "Preview only."
+    },
+    "buy": {
+      "chooseSize": "Choose a size",
+      "choosePrintSize": "Choose a print size"
+    },
+    "leave": {
+      "title": "Leave the editor?",
+      "text": "Unsaved changes will be lost.",
+      "stay": "Stay",
+      "go": "Leave"
     }
   },
   "sizeChart": {

@@ -1,29 +1,86 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { fabric } from "fabric";
-import { Product, PrintZone, PrintZonesMap, PRINT_TYPES, TEXT_FONTS, type PrintLayer, type PrintTypeId, type TextFontId, resolveProductImages, getCustomizableImages } from "@udo/shared";
-import { AlignCenter, AlignLeft, AlignRight, Bold, Copy, Eraser, Focus, Italic, Loader2, Pencil, RotateCcw, RotateCw, Shirt, Trash2 } from "lucide-react";
-import { removeBgClient } from "@/lib/remove-bg-client";
-import { toast } from "sonner";
+import { Product, PrintZonesMap, TEXT_FONTS, type PrintLayer, resolveProductImages, getCustomizableImages } from "@udo/shared";
+import { ImageOff, Shirt } from "lucide-react";
+import { garmentImageSources } from "@/lib/garment-image";
 import { BRAND_FALLBACK, CANVAS_HANDLE_FILL, DESTRUCTIVE_FALLBACK, INK_BLACK } from "@/lib/canvas-colors";
 
-const loadedFonts = new Set<string>();
+const fontStylesheets = new Map<string, Promise<void>>();
+const fontFiles = new Map<string, Promise<void>>();
 
+/** Makes a font available to the page; the browser downloads its files once something uses it. */
+function addFontStylesheet(fontFamily: string): Promise<void> {
+  if (typeof document === "undefined") return Promise.resolve();
+  let ready = fontStylesheets.get(fontFamily);
+  if (!ready) {
+    ready = new Promise<void>((resolve) => {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fontFamily).replace(/%20/g, "+")}:wght@400;700&subset=cyrillic,latin&display=swap`;
+      link.onload = () => resolve();
+      link.onerror = () => resolve();
+      document.head.appendChild(link);
+    });
+    fontStylesheets.set(fontFamily, ready);
+  }
+  return ready;
+}
+
+/** Waits for the font files, since text drawn earlier stays in a fallback font. Gives up after 3 seconds. */
 function ensureFont(fontFamily: string): Promise<void> {
   if (typeof document === "undefined") return Promise.resolve();
-  if (!loadedFonts.has(fontFamily)) {
-    loadedFonts.add(fontFamily);
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fontFamily).replace(/%20/g, "+")}:wght@400;700&subset=cyrillic,latin&display=swap`;
-    document.head.appendChild(link);
+  let ready = fontFiles.get(fontFamily);
+  if (!ready) {
+    // Latin and Cyrillic letters come in separate files; the sample asks for both.
+    const files = addFontStylesheet(fontFamily)
+      .then(() => Promise.all([400, 700].map((weight) => document.fonts.load(`${weight} 48px '${fontFamily}'`, "Aaбїґ"))))
+      .then(() => { (fabric.util as any).clearFabricFontCache(fontFamily); })
+      .catch(() => {});
+    ready = Promise.race([files, new Promise<void>((resolve) => setTimeout(resolve, 3000))]);
+    fontFiles.set(fontFamily, ready);
   }
-  return new Promise<void>((resolve) => {
-    document.fonts.load(`700 48px '${fontFamily}'`).then(() => resolve()).catch(() => resolve());
-  });
+  return ready;
+}
+
+/** Bends text over an arc as long as the text; positive curves arch up, negative ones hang down. */
+function curveText(text: fabric.IText, curve: number) {
+  const box = text as any;
+  const centerX = (text.left ?? 0) + text.getScaledWidth() / 2;
+  const centerY = (text.top ?? 0) + text.getScaledHeight() / 2;
+  box.path = null;
+  box.initDimensions();
+  const arc = (Math.min(Math.abs(curve), 340) * Math.PI) / 180;
+  const radius = Math.max(text.fontSize ?? 48, (box.calcTextWidth() + 2) / arc);
+  const x = radius * Math.sin(arc / 2);
+  const y = radius * Math.cos(arc / 2) * (curve > 0 ? -1 : 1);
+  box.path = new fabric.Path(`M ${-x} ${y} A ${radius} ${radius} 0 ${arc > Math.PI ? 1 : 0} ${curve > 0 ? 1 : 0} ${x} ${y}`, { visible: false });
+  box.setPathInfo();
+  box.initDimensions();
+  text.set({ left: centerX - text.getScaledWidth() / 2, top: centerY - text.getScaledHeight() / 2, dirty: true });
+  text.setCoords();
+}
+
+/** Widest a text block grows before it wraps. */
+const TEXT_MAX_WIDTH = 400;
+
+/**
+ * Fits the box to its text, keeping the centre. A box wider than its text would count as part of
+ * the print, so a "10 cm" print would come out much smaller.
+ */
+function hugText(box: fabric.Textbox) {
+  const center = (box.left ?? 0) + box.getScaledWidth() / 2;
+  box.set("width", TEXT_MAX_WIDTH);
+  (box as any).initDimensions();
+  const width = Math.min(TEXT_MAX_WIDTH, Math.ceil((box as any).calcTextWidth()) + 2);
+  box.set("width", width);
+  (box as any).initDimensions();
+  box.set("left", center - box.getScaledWidth() / 2);
+  (box as any)._hugWidth = box.width;
+  box.setCoords();
 }
 
 interface ProductCanvasProps {
@@ -41,23 +98,27 @@ interface ProductCanvasProps {
   fabricCanvasRef?: React.MutableRefObject<import("fabric").fabric.Canvas | null>;
   activeLayerId?: string | null;
   onLayerSelect?: (layerId: string | null) => void;
-  onRemoveBg?: (layerId: string, newUrl: string) => void;
-  onRemoveBgStateChange?: (isRemoving: boolean) => void;
   onLayerDelete?: (layerId: string) => void;
   onLayerDuplicate?: (layer: PrintLayer) => void;
-  onLayerTransformChange?: (layerId: string, transform: NonNullable<PrintLayer["transform"]>) => void;
+  /** `sizePx` is the longer side in design units, given only when the layer was resized by hand. */
+  onLayerTransformChange?: (layerId: string, transform: NonNullable<PrintLayer["transform"]>, sizePx?: number) => void;
+  /** A new print size resized the layer; part of that change, not an undo step of its own. */
+  onLayerResized?: (layerId: string, transform: NonNullable<PrintLayer["transform"]>) => void;
   onTextChange?: (layerId: string, textContent: string) => void;
   onLayerPatch?: (layerId: string, patch: Partial<PrintLayer>) => void;
-  onAIGenerate?: () => void;
-  onOpenDrawingStudio?: (layerId: string) => void;
   onUndo?: () => void;
   onRedo?: () => void;
-  canUndo?: boolean;
-  canRedo?: boolean;
+  /** Goes up on every undo or redo: positions are then re-applied from the layers. */
+  historyTick?: number;
+  /** Hides the side switch while a phone panel needs the height. */
+  hideSides?: boolean;
   readOnly?: boolean;
 }
 
+/** Design space: layer and print-zone coordinates and the exported mockup are all in 520 px units. */
 const CANVAS_SIZE = 520;
+/** Largest on-screen size; the photo behind it is 1200 px wide. */
+const MAX_DISPLAY_SIZE = 880;
 
 export default function ProductCanvas({
   product,
@@ -72,34 +133,32 @@ export default function ProductCanvas({
   fabricCanvasRef,
   activeLayerId,
   onLayerSelect,
-  onRemoveBg,
-  onRemoveBgStateChange,
   onLayerDelete,
   onLayerDuplicate,
   onLayerTransformChange,
+  onLayerResized,
   onTextChange,
   onLayerPatch,
-  onAIGenerate,
-  onOpenDrawingStudio,
   onUndo,
   onRedo,
-  canUndo,
-  canRedo,
+  historyTick = 0,
+  hideSides = false,
   readOnly = false,
 }: ProductCanvasProps) {
   const t = useTranslations("editor");
+  const locale = useLocale();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const fabricRef = useRef<fabric.Canvas | null>(null);
   const overlayRef = useRef<fabric.Rect | null>(null);
   const [canvasSize, setCanvasSize] = useState(CANVAS_SIZE);
   const [hasObjects, setHasObjects] = useState(false);
-  const [removingBg, setRemovingBg] = useState(false);
-  const [backgroundLoaded, setBackgroundLoaded] = useState(false);
-  const [isCentered, setIsCentered] = useState(false);
+  const [photo, setPhoto] = useState<"loading" | "ready" | "missing" | "failed">("loading");
+  const [photoAttempt, setPhotoAttempt] = useState(0);
   const [canvasHovered, setCanvasHovered] = useState(false);
   const loadingIds = useRef<Set<string>>(new Set());
   const layerTransforms = useRef<Record<string, { left: number; top: number; scaleX: number; scaleY: number; angle: number; flipX: boolean }>>({});
+  const initialTransforms = useRef<Record<string, NonNullable<PrintLayer["transform"]>>>({});
   const backgroundUrlRef = useRef<string | null>(null);
   const layerSizeSignatureRef = useRef<Record<string, string>>({});
   if (Object.keys(layerTransforms.current).length === 0) {
@@ -116,6 +175,8 @@ export default function ProductCanvas({
   useEffect(() => { onLayerSelectRef.current = onLayerSelect; }, [onLayerSelect]);
   const onLayerTransformChangeRef = useRef(onLayerTransformChange);
   useEffect(() => { onLayerTransformChangeRef.current = onLayerTransformChange; }, [onLayerTransformChange]);
+  const onLayerResizedRef = useRef(onLayerResized);
+  useEffect(() => { onLayerResizedRef.current = onLayerResized; }, [onLayerResized]);
   const onLayerDeleteRef = useRef(onLayerDelete);
   useEffect(() => { onLayerDeleteRef.current = onLayerDelete; }, [onLayerDelete]);
   const onLayerDuplicateRef = useRef(onLayerDuplicate);
@@ -124,39 +185,23 @@ export default function ProductCanvas({
   useEffect(() => { onTextChangeRef.current = onTextChange; }, [onTextChange]);
   const onLayerPatchRef = useRef(onLayerPatch);
   useEffect(() => { onLayerPatchRef.current = onLayerPatch; }, [onLayerPatch]);
-  const onOpenDrawingStudioRef = useRef(onOpenDrawingStudio);
-  useEffect(() => { onOpenDrawingStudioRef.current = onOpenDrawingStudio; }, [onOpenDrawingStudio]);
   const onUndoRef = useRef(onUndo);
   useEffect(() => { onUndoRef.current = onUndo; }, [onUndo]);
   const onRedoRef = useRef(onRedo);
   useEffect(() => { onRedoRef.current = onRedo; }, [onRedo]);
 
+  // Fit the square into whatever room the layout gives it, in both directions.
   useEffect(() => {
-    onRemoveBgStateChange?.(removingBg);
-  }, [removingBg, onRemoveBgStateChange]);
-
-  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
     const update = () => {
-      const el = containerRef.current;
-      if (!el) return;
-      const size = Math.min(el.clientWidth, CANVAS_SIZE);
-      if (size > 0) {
-        setCanvasSize((current) => {
-          if (current === size) return current;
-          const canvas = fabricRef.current;
-          if (canvas) {
-            canvas.setDimensions({ width: size, height: size });
-            canvas.setZoom(size / CANVAS_SIZE);
-            canvas.renderAll();
-          }
-          return size;
-        });
-      }
+      const size = Math.floor(Math.min(el.clientWidth, el.clientHeight, MAX_DISPLAY_SIZE));
+      if (size > 0) setCanvasSize(size); // 0 while the preview hides the canvas
     };
-    const timer = setTimeout(update, 0);
+    update();
     const ro = new ResizeObserver(update);
-    if (containerRef.current) ro.observe(containerRef.current);
-    return () => { clearTimeout(timer); ro.disconnect(); };
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
 
   const [canvasReady, setCanvasReady] = useState(false);
@@ -174,7 +219,9 @@ export default function ProductCanvas({
     fabric.Object.prototype.set({
       cornerColor: CANVAS_HANDLE_FILL,
       cornerStrokeColor: primary,
-      cornerSize: 10,
+      cornerSize: 12,
+      // Missing from the type definitions: finger-sized handles on touch screens.
+      ...({ touchCornerSize: 36 } as Partial<fabric.Object>),
       cornerStyle: "circle",
       borderColor: primary,
       borderScaleFactor: 1.5,
@@ -188,11 +235,12 @@ export default function ProductCanvas({
     fabric.Object.prototype.setControlsVisibility({ ml: false, mr: false, mt: false, mb: false });
     canvas.on("selection:created", (e) => { if (!readOnly) onLayerSelectRef.current?.((e as any).selected?.[0]?._layerId ?? null); });
     canvas.on("selection:updated", (e) => { if (!readOnly) onLayerSelectRef.current?.((e as any).selected?.[0]?._layerId ?? null); });
-    canvas.on("selection:cleared", () => { if (!readOnly) onLayerSelectRef.current?.(null); setIsCentered(false); });
+    canvas.on("selection:cleared", () => { if (!readOnly) onLayerSelectRef.current?.(null); });
     const saveTransform = (e: any) => {
       const obj = e.target;
       if (!obj || !(obj as any)._isLayer) return;
-      (obj as any)._userScaled = true;
+      const scaled = String(e.transform?.action ?? "").startsWith("scale");
+      if (scaled) (obj as any)._userScaled = true;
       const id = (obj as any)._layerId as string;
       const transform = {
         left: obj.left ?? 0,
@@ -203,9 +251,10 @@ export default function ProductCanvas({
         flipX: obj.flipX ?? false,
       };
       layerTransforms.current[id] = transform;
-      onLayerTransformChangeRef.current?.(id, transform);
+      onLayerTransformChangeRef.current?.(id, transform, scaled ? Math.max(obj.getScaledWidth(), obj.getScaledHeight()) : undefined);
 
-      if ((obj as any)._isText && obj instanceof fabric.Textbox) {
+      // Only a width set by hand is kept; otherwise the box goes on following its text.
+      if ((obj as any)._isText && obj instanceof fabric.Textbox && obj.width !== (obj as any)._hugWidth) {
         onLayerPatchRef.current?.(id, {
           textBoxWidth: obj.width,
           textBoxHeight: obj.height,
@@ -233,8 +282,7 @@ export default function ProductCanvas({
 
     canvas.on("object:moving", (e) => {
       const obj = e.target;
-      // Save transform
-      saveTransform(e);
+      // The position is saved once, on object:modified, so one drag is one undo step.
       // Snap logic
       if (!obj || !(obj as any)._isLayer) return;
       const SNAP = 10;
@@ -248,21 +296,12 @@ export default function ProductCanvas({
       if (snapV) obj.set({ top: cy - obj.getScaledHeight() / 2 });
       vLineRef.current.set({ visible: snapH });
       hLineRef.current.set({ visible: snapV });
-      setIsCentered(snapH && snapV);
       canvas.renderAll();
     });
 
     canvas.on("object:modified", () => {
       vLineRef.current.set({ visible: false });
       hLineRef.current.set({ visible: false });
-      const obj = canvas.getActiveObject();
-      if (obj) {
-        const cx = CANVAS_SIZE / 2;
-        const cy = CANVAS_SIZE / 2;
-        const centeredH = Math.abs((obj.left ?? 0) + obj.getScaledWidth() / 2 - cx) < 2;
-        const centeredV = Math.abs((obj.top ?? 0) + obj.getScaledHeight() / 2 - cy) < 2;
-        setIsCentered(centeredH && centeredV);
-      }
       canvas.renderAll();
     });
 
@@ -298,6 +337,8 @@ export default function ProductCanvas({
       if (!layerId) return;
       // Sync the new text content to React state
       const newText = (obj as fabric.IText).text ?? "";
+      if (obj instanceof fabric.Textbox && (obj as any)._hugWidth) hugText(obj);
+      else if ((obj as any)._textCurve) curveText(obj as fabric.IText, (obj as any)._textCurve);
       onTextChangeRef.current?.(layerId, newText);
     });
 
@@ -337,7 +378,16 @@ export default function ProductCanvas({
   }, []);
 
   useEffect(() => {
-    TEXT_FONTS.forEach((font) => ensureFont(font.id));
+    const canvas = fabricRef.current;
+    if (!canvas || !canvasReady) return;
+    canvas.setDimensions({ width: canvasSize, height: canvasSize });
+    canvas.setZoom(canvasSize / CANVAS_SIZE);
+    canvas.calcOffset();
+    canvas.renderAll();
+  }, [canvasReady, canvasSize]);
+
+  useEffect(() => {
+    TEXT_FONTS.forEach((font) => void addFontStylesheet(font.id));
   }, []);
 
   useEffect(() => {
@@ -349,31 +399,51 @@ export default function ProductCanvas({
       ? variantImages
       : getCustomizableImages(productImgs);
     const imgUrl = images[activeSide] ?? (activeSide !== "front" ? images.front : null) ?? Object.values(images)[0];
-    if (!imgUrl) return;
-    const proxy = imgUrl.startsWith("http") ? `/api/proxy-image?url=${encodeURIComponent(imgUrl)}` : imgUrl;
-    if (backgroundUrlRef.current === proxy) return;
+    if (!imgUrl) {
+      setPhoto("missing");
+      return;
+    }
+    if (backgroundUrlRef.current === imgUrl) {
+      setPhoto("ready");
+      return;
+    }
     let cancelled = false;
-    setBackgroundLoaded(false);
-    const htmlImage = new Image();
-    htmlImage.crossOrigin = "anonymous";
-    htmlImage.decoding = "async";
-    htmlImage.onload = () => {
-      if (cancelled || !fabricRef.current) return;
-      const fi = new fabric.Image(htmlImage);
-      const scale = Math.min(CANVAS_SIZE / (fi.width || CANVAS_SIZE), CANVAS_SIZE / (fi.height || CANVAS_SIZE));
-      fi.set({ left: 0, top: 0, selectable: false, evented: false, scaleX: scale, scaleY: scale });
-      backgroundUrlRef.current = proxy;
-      fabricRef.current.setBackgroundImage(fi, () => {
-        if (!cancelled && fabricRef.current) {
+    setPhoto("loading");
+    const sources = garmentImageSources(imgUrl);
+    const load = (index: number) => {
+      const htmlImage = new Image();
+      htmlImage.crossOrigin = "anonymous";
+      htmlImage.decoding = "async";
+      htmlImage.onload = () => {
+        if (cancelled || !fabricRef.current) return;
+        const fi = new fabric.Image(htmlImage);
+        const scale = Math.min(CANVAS_SIZE / (fi.width || CANVAS_SIZE), CANVAS_SIZE / (fi.height || CANVAS_SIZE));
+        fi.set({ left: 0, top: 0, selectable: false, evented: false, scaleX: scale, scaleY: scale });
+        backgroundUrlRef.current = imgUrl;
+        fabricRef.current.setBackgroundImage(fi, () => {
+          if (cancelled || !fabricRef.current) return;
           try { fabricRef.current.renderAll(); } catch {}
-          setBackgroundLoaded(true);
-        }
-      });
+          setPhoto("ready");
+        });
+      };
+      htmlImage.onerror = () => {
+        if (cancelled) return;
+        if (index + 1 < sources.length) { load(index + 1); return; }
+        // Never leave the previous side's photo behind the wrong label.
+        const canvas = fabricRef.current;
+        if (canvas) canvas.setBackgroundImage(null as unknown as fabric.Image, () => canvas.renderAll());
+        backgroundUrlRef.current = null;
+        setPhoto("failed");
+      };
+      htmlImage.src = sources[index];
     };
-    htmlImage.onerror = () => { cancelled = true; setBackgroundLoaded(true); };
-    htmlImage.src = proxy;
+    load(0);
     return () => { cancelled = true; };
-  }, [canvasReady, product, activeSide, variantImages]);
+  }, [canvasReady, product, activeSide, variantImages, photoAttempt]);
+
+  /** Ready-made texts only say how far above or below the middle each line goes. */
+  const isUnplaced = (transform: NonNullable<PrintLayer["transform"]>) =>
+    transform.left === 0 && transform.scaleX === 1 && !transform.angle;
 
   const getLayerSizeSignature = (layer: PrintLayer) => `${layer.sizeLabel ?? ""}:${layer.sizeMinCm ?? ""}:${layer.sizeMaxCm ?? ""}`;
 
@@ -390,8 +460,11 @@ export default function ProductCanvas({
       delete layerSizeSignatureRef.current[layer.id];
       return;
     }
-    if (layerSizeSignatureRef.current[layer.id] === signature) return;
-    if ((obj as any)._userScaled) {
+    const previous = layerSizeSignatureRef.current[layer.id];
+    if (previous === signature) return;
+    // A design that was saved with its size opens at that size.
+    const restored = previous === undefined && !!layer.transform && !isUnplaced(layer.transform);
+    if ((obj as any)._userScaled || restored) {
       layerSizeSignatureRef.current[layer.id] = signature;
       return;
     }
@@ -427,6 +500,27 @@ export default function ProductCanvas({
     });
     obj.setCoords();
     layerSizeSignatureRef.current[layer.id] = signature;
+    if (layer.transform && !isUnplaced(layer.transform)) onLayerResizedRef.current?.(layer.id, readTransform(obj));
+  };
+
+  const readTransform = (obj: fabric.Object): NonNullable<PrintLayer["transform"]> => ({
+    left: obj.left ?? 0,
+    top: obj.top ?? 0,
+    scaleX: obj.scaleX ?? 1,
+    scaleY: obj.scaleY ?? 1,
+    angle: obj.angle ?? 0,
+    flipX: obj.flipX ?? false,
+  });
+
+  /** Applies opacity and keeps the first position, so undo can return to it. */
+  const rememberPlacement = (obj: fabric.Object, layer: PrintLayer) => {
+    obj.set("opacity", layer.opacity ?? 1);
+    initialTransforms.current[layer.id] ??= readTransform(obj);
+  };
+
+  /** Restored layers and other sides load quietly; only the layer being edited gets handles. */
+  const selectIfActive = (canvas: fabric.Canvas, obj: fabric.Object, layerId: string) => {
+    if (!readOnly && activeLayerIdRef.current === layerId) canvas.setActiveObject(obj);
   };
 
   const placeNewLayer = (canvas: fabric.Canvas, img: fabric.Image, layer: PrintLayer) => {
@@ -462,8 +556,9 @@ export default function ProductCanvas({
     (img as any)._layerId = layer.id;
     (img as any)._layerUrl = layer.url;
     syncLayerSizing(img, layer);
+    rememberPlacement(img, layer);
     canvas.add(img);
-        if (!readOnly) canvas.setActiveObject(img);
+    selectIfActive(canvas, img, layer.id);
     if (overlayRef.current) canvas.bringToFront(overlayRef.current);
     try { canvas.renderAll(); } catch {}
     setHasObjects(true);
@@ -488,26 +583,11 @@ export default function ProductCanvas({
     const fontStyle = layer.textItalic ? "italic" : "normal";
 
     if (curve !== 0) {
-      const radius = Math.max(50, Math.abs(5000 / curve));
-      const arcDeg = Math.min(Math.abs(curve), 340);
-      const arcRad = (arcDeg * Math.PI) / 180;
-      const startAngle = -Math.PI / 2 - arcRad / 2;
-      const endAngle = -Math.PI / 2 + arcRad / 2;
-      const x1 = radius * Math.cos(startAngle);
-      const y1 = radius * Math.sin(startAngle);
-      const x2 = radius * Math.cos(endAngle);
-      const y2 = radius * Math.sin(endAngle);
-      const largeArc = arcDeg > 180 ? 1 : 0;
-      const sweep = curve > 0 ? 1 : 0;
-      const path = new fabric.Path(`M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} ${sweep} ${x2} ${y2}`, { visible: false });
-      return new fabric.IText(content, {
+      const curved = new fabric.IText(content, {
         fontFamily,
         fontSize,
         fill,
         textAlign: align,
-        path,
-        pathStartOffset: 0,
-        pathSide: "left",
         hasControls: !readOnly,
         hasBorders: !readOnly,
         selectable: !readOnly,
@@ -523,6 +603,10 @@ export default function ProductCanvas({
         fontWeight,
         fontStyle,
       } as any);
+      curveText(curved, curve);
+      // The place saved with the design is the corner of the finished arc.
+      if (saved && !isUnplaced(saved)) curved.set({ left: baseLeft, top: baseTop });
+      return curved;
     }
 
     const textbox = new fabric.Textbox(content, {
@@ -539,7 +623,7 @@ export default function ProductCanvas({
       scaleX,
       scaleY,
       angle,
-      width: layer.textBoxWidth ?? 400,
+      width: layer.textBoxWidth ?? TEXT_MAX_WIDTH,
       editable: !readOnly,
       charSpacing,
       lineHeight,
@@ -559,17 +643,41 @@ export default function ProductCanvas({
     return textbox;
   };
 
-  const placeTextLayer = (canvas: fabric.Canvas, layer: PrintLayer) => {
-    ensureFont(layer.textFont ?? "Montserrat").then(() => {
-      if (!fabricRef.current) return;
+  const pendingTexts = useRef(new Set<string>());
+  const shownLayers = useRef<PrintLayer[]>([]);
+
+  const placeTextLayer = (added: PrintLayer) => {
+    if (pendingTexts.current.has(added.id)) return;
+    pendingTexts.current.add(added.id);
+    ensureFont(added.textFont ?? "Montserrat").then(() => {
+      pendingTexts.current.delete(added.id);
+      const canvas = fabricRef.current;
+      // The layer may have been changed, removed or left on another side meanwhile.
+      const layer = shownLayers.current.find((l) => l.id === added.id);
+      if (!canvas || !layer || canvas.getObjects().some((obj) => (obj as any)._layerId === layer.id)) return;
       const text = buildTextObject(layer, layerTransforms.current[layer.id]);
       (text as any)._isLayer = true;
       (text as any)._layerId = layer.id;
       (text as any)._isText = true;
       (text as any)._textCurve = layer.textCurve ?? 0;
+      const saved = layerTransforms.current[layer.id];
+      const isNew = !saved || isUnplaced(saved);
+      if (text instanceof fabric.Textbox && layer.textBoxWidth == null) {
+        const left = text.left;
+        hugText(text);
+        if (!isNew) text.set("left", left);
+      }
       syncLayerSizing(text, layer);
+      if (isNew) {
+        text.set({
+          left: (CANVAS_SIZE - text.getScaledWidth()) / 2,
+          top: (saved?.top ?? CANVAS_SIZE / 2) - text.getScaledHeight() / 2,
+        });
+        text.setCoords();
+      }
+      rememberPlacement(text, layer);
       canvas.add(text);
-      if (!readOnly) canvas.setActiveObject(text);
+      selectIfActive(canvas, text, layer.id);
       if (overlayRef.current) canvas.bringToFront(overlayRef.current);
       try { canvas.renderAll(); } catch {}
       setHasObjects(true);
@@ -580,6 +688,7 @@ export default function ProductCanvas({
     const canvas = fabricRef.current;
     if (!canvas) return;
     const sideLayers = layers.filter((layer) => layer.side === activeSide);
+    shownLayers.current = sideLayers;
     const wantedIds = new Set(sideLayers.map((layer) => layer.id));
 
     // Snapshot current positions BEFORE removing objects (side switch persistence)
@@ -633,8 +742,9 @@ export default function ProductCanvas({
               (newText as any)._isText = true;
               (newText as any)._textCurve = layer.textCurve ?? 0;
               syncLayerSizing(newText, layer);
+              newText.set("opacity", layer.opacity ?? 1);
               canvas.add(newText);
-              canvas.setActiveObject(newText);
+              selectIfActive(canvas, newText, layer.id);
             } else {
               const textObj = existing as fabric.IText;
               // Don't overwrite text while user is editing inline on canvas
@@ -657,10 +767,22 @@ export default function ProductCanvas({
                   fontWeight,
                   fontStyle,
                 } as any);
-                if (existing instanceof fabric.Textbox && layer.textBoxWidth != null) {
-                  existing.set("width", layer.textBoxWidth);
+                if (existing instanceof fabric.Textbox) {
+                  if (layer.textBoxWidth != null) {
+                    existing.set("width", layer.textBoxWidth);
+                    delete (existing as any)._hugWidth;
+                  } else {
+                    const before = existing.width;
+                    hugText(existing);
+                    // Still at the size of its price tier: keep it there as the text changes.
+                    if (existing.width !== before) layerSizeSignatureRef.current[layer.id] = "";
+                  }
                 }
-                if (typeof (textObj as any).initDimensions === "function") (textObj as any).initDimensions();
+                if (layer.textCurve) {
+                  const before = textObj.width;
+                  curveText(textObj, layer.textCurve);
+                  if (textObj.width !== before) layerSizeSignatureRef.current[layer.id] = "";
+                } else if (typeof (textObj as any).initDimensions === "function") (textObj as any).initDimensions();
                 syncLayerSizing(textObj, layer);
               }
             }
@@ -668,7 +790,7 @@ export default function ProductCanvas({
           });
           return;
         }
-        if (!existingIds.has(layer.id)) placeTextLayer(canvas, layer);
+        if (!existingIds.has(layer.id)) placeTextLayer(layer);
         return;
       }
 
@@ -703,8 +825,9 @@ export default function ProductCanvas({
           (img as any)._layerUrl = layer.url;
           if (!fabricRef.current) return;
           syncLayerSizing(img, layer);
+          img.set("opacity", layer.opacity ?? 1);
           canvas.add(img);
-    if (!readOnly) canvas.setActiveObject(img);
+          selectIfActive(canvas, img, layer.id);
           if (overlayRef.current) canvas.bringToFront(overlayRef.current);
           canvas.renderAll();
         }, options as any);
@@ -743,11 +866,29 @@ export default function ProductCanvas({
     const total = canvas.getObjects().filter((obj) => (obj as any)._isLayer).length;
     sideLayers.forEach((layer, index) => {
       const obj = canvas.getObjects().find((item) => (item as any)._layerId === layer.id);
-      if (obj) canvas.moveTo(obj, total - 1 - index);
+      if (!obj) return;
+      obj.set("opacity", layer.opacity ?? 1);
+      canvas.moveTo(obj, total - 1 - index);
     });
     if (overlayRef.current) canvas.bringToFront(overlayRef.current);
     canvas.renderAll();
   }, [layers, activeSide]);
+
+  // Undo and redo change the layers; move the objects on the canvas to match.
+  useEffect(() => {
+    const canvas = fabricRef.current;
+    if (!canvas || historyTick === 0) return;
+    for (const layer of layersRef.current) {
+      const transform = layer.transform ?? initialTransforms.current[layer.id];
+      if (!transform) continue;
+      layerTransforms.current[layer.id] = { ...transform };
+      const obj = canvas.getObjects().find((item) => (item as any)._layerId === layer.id);
+      if (!obj) continue;
+      obj.set({ ...transform });
+      obj.setCoords();
+    }
+    canvas.renderAll();
+  }, [historyTick]);
 
   useEffect(() => {
     const canvas = fabricRef.current;
@@ -763,38 +904,6 @@ export default function ProductCanvas({
       canvas.renderAll();
     }
   }, [activeLayerId]);
-
-  const deleteSelected = useCallback(() => {
-    const canvas = fabricRef.current;
-    if (!canvas) return;
-    const obj = canvas.getActiveObject();
-    if (obj && (obj as any)._isLayer) {
-      canvas.remove(obj);
-      canvas.renderAll();
-      onLayerDelete?.((obj as any)._layerId);
-    }
-    setHasObjects(canvas.getObjects().some((item) => (item as any)._isLayer));
-  }, [onLayerDelete]);
-
-  const centerSelected = useCallback(() => {
-    const canvas = fabricRef.current;
-    if (!canvas) return;
-    const obj = canvas.getActiveObject();
-    if (!obj) return;
-    obj.set({ left: (CANVAS_SIZE - obj.getScaledWidth()) / 2, top: (CANVAS_SIZE - obj.getScaledHeight()) / 2 });
-    obj.setCoords();
-    canvas.renderAll();
-  }, []);
-
-  const handleZoom = useCallback((delta: number) => {
-    const canvas = fabricRef.current;
-    if (!canvas) return;
-    const obj = canvas.getActiveObject();
-    if (!obj) return;
-    obj.scale(Math.max(0.05, (obj.scaleX ?? 1) + delta));
-    obj.setCoords();
-    canvas.renderAll();
-  }, []);
 
   const captureNow = useCallback((): string => {
     const canvas = fabricRef.current;
@@ -839,9 +948,23 @@ export default function ProductCanvas({
       const isEditable = tag === "input" || tag === "textarea" || (document.activeElement as HTMLElement)?.isContentEditable;
       if (isEditable) return;
 
+      // Ctrl+Z / Cmd+Z - Undo
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        onUndoRef.current?.();
+        return;
+      }
+
+      // Ctrl+Shift+Z / Cmd+Shift+Z - Redo
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        onRedoRef.current?.();
+        return;
+      }
+
       const canvas = fabricRef.current;
       if (!canvas) return;
-      
+
       const activeObj = canvas.getActiveObject();
       if (!activeObj || !(activeObj as any)._isLayer) return;
 
@@ -914,20 +1037,6 @@ export default function ProductCanvas({
         onLayerSelectRef.current?.(newId);
         return;
       }
-
-      // Ctrl+Z / Cmd+Z - Undo
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z") {
-        e.preventDefault();
-        onUndoRef.current?.();
-        return;
-      }
-
-      // Ctrl+Shift+Z / Cmd+Shift+Z - Redo
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "z") {
-        e.preventDefault();
-        onRedoRef.current?.();
-        return;
-      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -935,210 +1044,28 @@ export default function ProductCanvas({
   }, [readOnly]);
 
   return (
-    <div className="flex flex-col items-center gap-3 w-full">
-      {/* ── Dynamic contextual toolbar — only shown when a layer is selected ── */}
-      {!readOnly && activeLayerId && (() => {
-        const activeLayer = layers.find(l => l.id === activeLayerId) ?? null;
-        if (!activeLayer) return null;
-
-        const isText = activeLayer.kind === "text";
-        const isDrawing = activeLayer.kind === "drawing";
-        const isSvg = !isText && !isDrawing && (
-          activeLayer.file?.type === "image/svg+xml" ||
-          activeLayer.url?.includes(".svg") ||
-          activeLayer.uploadedUrl?.includes(".svg") ||
-          activeLayer.svgFillColor !== undefined
-        );
-        const isRaster = !isText && !isDrawing && !isSvg;
-
-        const canRemoveBg = isRaster && !removingBg && (() => {
-          const url = activeLayer.url ?? "";
-          const mime = activeLayer.file?.type ?? "";
-          const ext = url.split("?")[0].split(".").pop()?.toLowerCase() ?? "";
-          const allowed = ["jpg", "jpeg", "png", "webp"];
-          const allowedMime = ["image/jpeg", "image/png", "image/webp"];
-          if (mime && !allowedMime.includes(mime)) return false;
-          if (!mime && !allowed.includes(ext)) return false;
-          return true;
-        })();
-
-        const patch = (p: Partial<typeof activeLayer>) => onLayerPatch?.(activeLayerId, p);
-
-        return (
-          <div className="flex items-center gap-1 bg-card border border-border rounded-xl px-2 py-1.5 shadow-sm overflow-x-auto max-w-full">
-
-            {/* ── Undo / Redo ── */}
-            <ToolBtn onClick={() => onUndo?.()} title={t("canvas.undoTitle")} label={t("canvas.undo")} disabled={!canUndo}>
-              <RotateCcw className="size-3.5" />
-            </ToolBtn>
-            <ToolBtn onClick={() => onRedo?.()} title={t("canvas.redoTitle")} label={t("canvas.redo")} disabled={!canRedo}>
-              <RotateCw className="size-3.5" />
-            </ToolBtn>
-
-            <div className="w-px h-4 bg-border mx-1 shrink-0" />
-
-            {/* ── Generic actions ── */}
-            <ToolBtn onClick={centerSelected} title={t("toolbar.center")} label={t("toolbar.alignCenter")} disabled={isCentered}>
-              <Focus className="size-3.5" />
-            </ToolBtn>
-            {onLayerDuplicate && (
-              <ToolBtn onClick={() => onLayerDuplicate(activeLayer)} title={t("toolbar.duplicate")} label={t("canvas.copy")}>
-                <Copy className="size-3.5" />
-              </ToolBtn>
-            )}
-
-            <div className="w-px h-4 bg-border mx-1 shrink-0" />
-
-            {/* ── Text controls ── */}
-            {isText && (
-              <>
-                {/* Font family */}
-                <select
-                  value={activeLayer.textFont ?? "Montserrat"}
-                  onChange={(e) => patch({ textFont: e.target.value as typeof activeLayer.textFont })}
-                  className="h-8 px-1.5 text-xs rounded-lg border border-border bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-w-[110px] shrink-0"
-                  style={{ fontFamily: activeLayer.textFont ?? "Montserrat" }}
-                >
-                  {TEXT_FONTS.map(f => (
-                    <option key={f.id} value={f.id} style={{ fontFamily: f.id }}>{f.label}</option>
-                  ))}
-                </select>
-                {/* Font size */}
-                <div className="flex items-center gap-0.5 shrink-0">
-                  <button type="button" aria-label={t("canvas.fontSmaller")} onClick={() => patch({ textFontSize: Math.max(8, (activeLayer.textFontSize ?? 36) - 2) })}
-                    className="size-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:bg-muted text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">−</button>
-                  <span className="w-8 text-center text-xs tabular-nums">{activeLayer.textFontSize ?? 36}</span>
-                  <button type="button" aria-label={t("canvas.fontBigger")} onClick={() => patch({ textFontSize: Math.min(200, (activeLayer.textFontSize ?? 36) + 2) })}
-                    className="size-6 flex items-center justify-center rounded border border-border text-muted-foreground hover:bg-muted text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">+</button>
-                </div>
-                <ToolBtn title={t("toolbar.bold")} label={t("canvas.boldShort")} active={!!activeLayer.textBold} onClick={() => patch({ textBold: !activeLayer.textBold })}>
-                  <Bold className="size-3.5" />
-                </ToolBtn>
-                <ToolBtn title={t("toolbar.italic")} label={t("canvas.italicShort")} active={!!activeLayer.textItalic} onClick={() => patch({ textItalic: !activeLayer.textItalic })}>
-                  <Italic className="size-3.5" />
-                </ToolBtn>
-                {/* Text color */}
-                <div className="flex flex-col items-center gap-0.5 shrink-0 min-w-[44px] min-h-[48px] justify-center">
-                  <input type="color" value={activeLayer.textColor ?? INK_BLACK}
-                    onChange={(e) => patch({ textColor: e.target.value })}
-                    aria-label={t("toolbar.textColor")}
-                    className="w-6 h-6 rounded border border-border cursor-pointer p-0.5 bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-                  <span className="text-xs leading-none text-muted-foreground">{t("common.color")}</span>
-                </div>
-                {/* Align */}
-                <ToolBtn title={t("toolbar.alignLeft")} label="←" active={(activeLayer.textAlign ?? "center") === "left"} onClick={() => patch({ textAlign: "left" })}>
-                  <AlignLeft className="size-3.5" />
-                </ToolBtn>
-                <ToolBtn title={t("toolbar.alignCenter")} label="↔" active={(activeLayer.textAlign ?? "center") === "center"} onClick={() => patch({ textAlign: "center" })}>
-                  <AlignCenter className="size-3.5" />
-                </ToolBtn>
-                <ToolBtn title={t("toolbar.alignRight")} label="→" active={(activeLayer.textAlign ?? "center") === "right"} onClick={() => patch({ textAlign: "right" })}>
-                  <AlignRight className="size-3.5" />
-                </ToolBtn>
-                <div className="w-px h-4 bg-border mx-1 shrink-0" />
-              </>
-            )}
-
-            {/* ── SVG controls ── */}
-            {isSvg && (
-              <>
-                <div className="flex flex-col items-center gap-0.5 shrink-0 min-w-[44px] min-h-[48px] justify-center">
-                  <input type="color" value={activeLayer.svgFillColor ?? INK_BLACK}
-                    onChange={(e) => patch({ svgFillColor: e.target.value })}
-                    aria-label={t("toolbar.fillColor")}
-                    className="w-6 h-6 rounded border border-border cursor-pointer p-0.5 bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-                  <span className="text-xs leading-none text-muted-foreground">{t("toolbar.fill")}</span>
-                </div>
-                <div className="flex flex-col items-center gap-0.5 shrink-0 min-w-[44px] min-h-[48px] justify-center">
-                  <input type="color" value={activeLayer.svgStrokeColor ?? INK_BLACK}
-                    onChange={(e) => patch({ svgStrokeColor: e.target.value })}
-                    aria-label={t("toolbar.strokeColor")}
-                    className="w-6 h-6 rounded border border-border cursor-pointer p-0.5 bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-                  <span className="text-xs leading-none text-muted-foreground">{t("toolbar.stroke")}</span>
-                </div>
-                <div className="w-px h-4 bg-border mx-1 shrink-0" />
-              </>
-            )}
-
-            {/* ── Raster: remove BG ── */}
-            {isRaster && (
-              <>
-                <ToolBtn
-                  onClick={async () => {
-                    if (!canRemoveBg) return;
-                    setRemovingBg(true);
-                    try {
-                      const objectUrl = await removeBgClient(activeLayer.url);
-                      onRemoveBg?.(activeLayerId, objectUrl);
-                    } catch (err) {
-                      toast.error(t("canvas.removeBgFailed"));
-                    } finally { setRemovingBg(false); }
-                  }}
-                  title={t("toolbar.removeBg")} label={t("canvas.bgShort")} disabled={!canRemoveBg}
-                >
-                  {removingBg ? <Loader2 className="size-3.5 animate-spin" /> : <Eraser className="size-3.5" />}
-                </ToolBtn>
-                <div className="w-px h-4 bg-border mx-1 shrink-0" />
-              </>
-            )}
-
-            {/* ── Drawing: edit in studio ── */}
-            {isDrawing && onOpenDrawingStudio && (
-              <>
-                <ToolBtn onClick={() => onOpenDrawingStudio(activeLayerId)} title={t("toolbar.editDrawing")} label={t("canvas.edit")}>
-                  <Pencil className="size-3.5" />
-                </ToolBtn>
-                <div className="w-px h-4 bg-border mx-1 shrink-0" />
-              </>
-            )}
-
-            {/* ── Opacity — all types ── */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-xs text-muted-foreground">{t("toolbar.opacity")}</span>
-              <input type="range" min={0} max={100}
-                aria-label={t("canvas.layerOpacity")}
-                value={Math.round((activeLayer.opacity ?? 1) * 100)}
-                onChange={(e) => {
-                  const v = Number(e.target.value) / 100;
-                  const obj = fabricRef.current?.getActiveObject();
-                  if (obj) { obj.set("opacity", v); fabricRef.current?.renderAll(); }
-                  patch({ opacity: v });
-                }}
-                className="w-20 h-1.5 accent-primary" />
-              <span className="text-xs text-muted-foreground w-7 text-right tabular-nums">
-                {Math.round((activeLayer.opacity ?? 1) * 100)}%
-              </span>
-            </div>
-
-            <div className="w-px h-4 bg-border mx-1 shrink-0" />
-
-            {/* ── Delete ── */}
-            <ToolBtn onClick={deleteSelected} title={t("canvas.deleteLayer")} label={t("common.delete")} danger>
-              <Trash2 className="size-3.5" />
-            </ToolBtn>
-          </div>
-        );
-      })()}
-
-      <div ref={containerRef} className="w-full" style={{ height: canvasSize }}>
+    <div className="flex h-full min-h-0 w-full flex-col items-center gap-3">
+      <div ref={containerRef} className="flex min-h-0 w-full flex-1 items-center justify-center">
         <div
-          className="relative mx-auto"
+          className="relative shrink-0"
           style={{ width: canvasSize, height: canvasSize }}
           onPointerEnter={() => setCanvasHovered(true)}
           onPointerLeave={() => setCanvasHovered(false)}
         >
-          <div className="rounded-2xl overflow-hidden shadow-lg border border-border/60 w-full h-full">
+          <div className="h-full w-full overflow-hidden rounded-2xl border border-border/60 bg-card shadow-lg">
             <canvas ref={canvasRef} />
           </div>
           {/* Print area: dashed rectangle, size label on hover or while a layer is selected */}
           {(() => {
             const zone = printZones[activeSide];
-            if (!zone || !backgroundLoaded) return null;
+            if (!zone || photo !== "ready") return null;
             const k = canvasSize / CANVAS_SIZE;
             const ratio = product.px_to_mm_ratio || 0;
             const wMm = zone.width_mm ?? (ratio ? zone.width / ratio : null);
             const hMm = zone.height_mm ?? (ratio ? zone.height / ratio : null);
-            const cm = (v: number) => (Math.round(v) / 10).toString().replace(".", ",");
+            const cm = (v: number) => (Math.round(v) / 10).toLocaleString(locale);
+            const cmUnit = (v: number) =>
+              (Math.round(v) / 10).toLocaleString(locale, { style: "unit", unit: "centimeter" });
             const showLabel = canvasHovered || !!activeLayerId;
             return (
               <div
@@ -1150,18 +1077,37 @@ export default function ProductCanvas({
                   <span
                     className={`absolute -top-5 left-0 rounded bg-foreground/80 px-1.5 py-0.5 text-xs font-medium leading-none text-background whitespace-nowrap transition-opacity ${showLabel ? "opacity-100" : "opacity-0"}`}
                   >
-                    {cm(wMm)} × {cm(hMm)} см
+                    {cm(wMm)} × {cmUnit(hMm)}
                   </span>
                 )}
               </div>
             );
           })()}
           {/* Skeleton overlay — shown until background image is loaded */}
-          {!backgroundLoaded && (
+          {(photo === "missing" || photo === "failed") && (
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-end gap-1 rounded-2xl p-4 text-center" role="status">
+              <div className="flex max-w-xs flex-col items-center gap-1 rounded-xl bg-background/95 px-4 py-3">
+                <ImageOff className="size-5 text-muted-foreground" aria-hidden="true" />
+                <p className="text-sm font-medium">{t(photo === "missing" ? "canvas.noPhotoTitle" : "canvas.photoFailed")}</p>
+                {photo === "missing" ? (
+                  <p className="text-sm text-muted-foreground">{t("canvas.noPhotoText")}</p>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setPhotoAttempt((n) => n + 1)}
+                    className="pointer-events-auto h-11 rounded-full px-4 text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {t("common.retry")}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+          {photo === "loading" && (
             <div className="absolute inset-0 rounded-2xl overflow-hidden z-10 pointer-events-none bg-muted/60">
               <div className="w-full h-full flex flex-col items-center justify-center gap-3">
                 <Shirt className="w-12 h-12 opacity-15 text-foreground" aria-hidden="true" />
-                <span className="text-xs font-medium text-muted-foreground/60 tracking-wide select-none">{t("canvas.loadingImage")}</span>
+                <span className="text-xs font-medium text-muted-foreground tracking-wide select-none">{t("canvas.loadingImage")}</span>
               </div>
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-[shimmer_1.4s_ease-in-out_infinite]"
                 style={{ backgroundSize: "200% 100%", animation: "shimmer 1.4s ease-in-out infinite" }}
@@ -1171,7 +1117,7 @@ export default function ProductCanvas({
         </div>
       </div>
 
-      {onSideChange && (() => {
+      {onSideChange && !hideSides && (() => {
         const productImgs = resolveProductImages((product as any).product_images, product.images);
         const images = variantImages && Object.keys(variantImages).length > 0
           ? variantImages
@@ -1190,15 +1136,15 @@ export default function ProductCanvas({
           neck_inner: t("canvas.sides.neck_inner"), sleeve_left: t("canvas.sides.sleeve_left"), sleeve_right: t("canvas.sides.sleeve_right"),
         };
         return (
-          <div className="flex items-center gap-2 justify-center flex-wrap overflow-x-auto max-w-full pb-0.5">
+          <div className="flex max-w-full shrink-0 items-center gap-2 overflow-x-auto p-0.5 [scrollbar-width:none]">
             {keys.map((key) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => onSideChange(key)}
                 aria-pressed={activeSide === key}
-                className={`shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                  activeSide === key ? "bg-primary text-primary-foreground border-primary" : "bg-background text-muted-foreground border-border hover:border-primary/50"
+                className={`h-11 shrink-0 rounded-full border px-5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  activeSide === key ? "bg-primary text-primary-foreground border-primary" : "bg-card text-foreground border-border hover:border-primary/50"
                 }`}
               >
                 {printZones[key]?.label || labelMap[key] || key}
@@ -1208,34 +1154,5 @@ export default function ProductCanvas({
         );
       })()}
     </div>
-  );
-}
-
-function ToolBtn({ children, onClick, title, label, disabled, danger, active }: {
-  children: React.ReactNode;
-  onClick: () => void;
-  title: string;
-  label: string;
-  disabled?: boolean;
-  danger?: boolean;
-  active?: boolean;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      title={title}
-      aria-label={title}
-      disabled={disabled}
-      className={`min-w-[44px] min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary px-1 ${
-        active
-          ? "bg-primary/10 text-primary"
-          : danger
-          ? "hover:bg-destructive/10 hover:text-destructive text-muted-foreground"
-          : "hover:bg-muted text-muted-foreground hover:text-foreground"
-      }`}
-    >
-      {children}
-      <span className="text-xs leading-none mt-0.5">{label}</span>
-    </button>
   );
 }

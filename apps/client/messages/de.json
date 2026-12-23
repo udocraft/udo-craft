@@ -1228,7 +1228,9 @@
       "retry": "Erneut versuchen",
       "retryShort": "Wiederholen",
       "settings": "Einstellungen",
-      "size": "Größe"
+      "size": "Größe",
+      "add": "Hinzufügen",
+      "done": "Fertig"
     },
     "tabs": {
       "prints": "Prints",
@@ -1296,7 +1298,9 @@
       "noteLabel": "Hinweis:",
       "noteText": "Die Preise sind Richtwerte. Der Endpreis kann sich nach Bestätigung durch einen Manager ändern.",
       "itemNote": "Notiz zu diesem Artikel",
-      "notePlaceholder": "Besondere Wünsche..."
+      "notePlaceholder": "Besondere Wünsche...",
+      "decrease": "Menge verringern",
+      "increase": "Menge erhöhen"
     },
     "layout": {
       "removeBgTitle": "Hintergrund wird mit KI entfernt",
@@ -1382,7 +1386,8 @@
         "decorative": "Dekorativ",
         "handwritten": "Handschrift",
         "technical": "Technisch"
-      }
+      },
+      "font": "Schriftart"
     },
     "prints": {
       "prompts": {
@@ -1444,7 +1449,10 @@
         "neck_inner": "Innenetikett",
         "sleeve_left": "Linker Ärmel",
         "sleeve_right": "Rechter Ärmel"
-      }
+      },
+      "noPhotoTitle": "Noch kein Foto",
+      "noPhotoText": "Du kannst trotzdem gestalten. Die Druckgrößen bleiben gleich.",
+      "photoFailed": "Produktfoto konnte nicht geladen werden"
     },
     "layers": {
       "layer": "Ebene",
@@ -1452,7 +1460,8 @@
       "setupText": "Wähle Druckart und Größe. Der Preis aktualisiert sich automatisch.",
       "printType": "Druckart",
       "printSize": "Druckgröße",
-      "image": "Bild"
+      "image": "Bild",
+      "style": "Stil"
     },
     "paywall": {
       "title": "Für KI brauchst du ein Konto",
@@ -1483,7 +1492,7 @@
       },
       "layers": {
         "title": "Ebenen",
-        "body": "Alle Elemente deines Designs in einer Liste. Neu ordnen, duplizieren, löschen. Die gewählte Ebene hat eine eigene Leiste über der Fläche."
+        "body": "Alle Elemente deines Designs in einer Liste. Neu ordnen, duplizieren, löschen. Wähle eine Ebene, um ihre Einstellungen zu öffnen."
       },
       "mode": {
         "title": "Design und Vorschau",
@@ -1524,6 +1533,16 @@
       "emptyBody": "Füge im Designmodus ein Bild, Text oder einen Print hinzu, und wir zeigen das Kleidungsstück aus mehreren Blickwinkeln.",
       "backToDesign": "Zurück zum Design",
       "readOnly": "Nur Vorschau."
+    },
+    "buy": {
+      "chooseSize": "Größe wählen",
+      "choosePrintSize": "Druckgröße wählen"
+    },
+    "leave": {
+      "title": "Editor verlassen?",
+      "text": "Nicht gespeicherte Änderungen gehen verloren.",
+      "stay": "Bleiben",
+      "go": "Verlassen"
     }
   },
   "sizeChart": {

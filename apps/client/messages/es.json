@@ -1228,7 +1228,9 @@
       "retry": "Intentar de nuevo",
       "retryShort": "Reintentar",
       "settings": "Ajustes",
-      "size": "Talla"
+      "size": "Talla",
+      "add": "Añadir",
+      "done": "Listo"
     },
     "tabs": {
       "prints": "Diseños",
@@ -1296,7 +1298,9 @@
       "noteLabel": "Importante:",
       "noteText": "Los precios son orientativos. El precio final puede cambiar tras la confirmación de un gestor.",
       "itemNote": "Nota para este artículo",
-      "notePlaceholder": "Peticiones especiales..."
+      "notePlaceholder": "Peticiones especiales...",
+      "decrease": "Reducir cantidad",
+      "increase": "Aumentar cantidad"
     },
     "layout": {
       "removeBgTitle": "Quitando el fondo con IA",
@@ -1382,7 +1386,8 @@
         "decorative": "Decorativa",
         "handwritten": "Manuscrita",
         "technical": "Técnica"
-      }
+      },
+      "font": "Fuente"
     },
     "prints": {
       "prompts": {
@@ -1444,7 +1449,10 @@
         "neck_inner": "Etiqueta interior",
         "sleeve_left": "Manga izquierda",
         "sleeve_right": "Manga derecha"
-      }
+      },
+      "noPhotoTitle": "Aún no hay foto",
+      "noPhotoText": "Puedes diseñar igualmente. Los tamaños de impresión no cambian.",
+      "photoFailed": "No se pudo cargar la foto del producto"
     },
     "layers": {
       "layer": "Capa",
@@ -1452,7 +1460,8 @@
       "setupText": "Elige el tipo y el tamaño del estampado. El precio se actualiza solo.",
       "printType": "Tipo de estampado",
       "printSize": "Tamaño del estampado",
-      "image": "Imagen"
+      "image": "Imagen",
+      "style": "Estilo"
     },
     "paywall": {
       "title": "La IA requiere una cuenta",
@@ -1483,7 +1492,7 @@
       },
       "layers": {
         "title": "Capas",
-        "body": "Todos los elementos del diseño en una lista. Reordena, duplica, elimina. La capa seleccionada tiene su propia barra sobre el lienzo."
+        "body": "Todos los elementos del diseño en una lista. Reordena, duplica, elimina. Selecciona una capa para abrir sus ajustes."
       },
       "mode": {
         "title": "Diseño y vista previa",
@@ -1524,6 +1533,16 @@
       "emptyBody": "Añade una imagen, texto o estampado en modo diseño y mostraremos la prenda desde varios ángulos.",
       "backToDesign": "Volver al diseño",
       "readOnly": "Solo vista previa."
+    },
+    "buy": {
+      "chooseSize": "Elige una talla",
+      "choosePrintSize": "Elige el tamaño de impresión"
+    },
+    "leave": {
+      "title": "¿Salir del editor?",
+      "text": "Se perderán los cambios no guardados.",
+      "stay": "Quedarse",
+      "go": "Salir"
     }
   },
   "sizeChart": {
