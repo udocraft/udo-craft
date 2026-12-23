@@ -8,12 +8,16 @@ begin;
 
 -- ── 1. app_settings: staff only ─────────────────────────────────────────────
 
-drop policy if exists "Allow authenticated users to read app_settings" on public.app_settings;
-drop policy if exists "Allow authenticated users to insert app_settings" on public.app_settings;
-drop policy if exists "Allow authenticated users to update app_settings" on public.app_settings;
-drop policy if exists "Staff manage app_settings" on public.app_settings;
-create policy "Staff manage app_settings" on public.app_settings for all to authenticated
-  using (public.is_staff_member()) with check (public.is_staff_member());
+-- Production never got this table, so everything about it is conditional.
+do $$ begin
+  if to_regclass('public.app_settings') is null then return; end if;
+  drop policy if exists "Allow authenticated users to read app_settings" on public.app_settings;
+  drop policy if exists "Allow authenticated users to insert app_settings" on public.app_settings;
+  drop policy if exists "Allow authenticated users to update app_settings" on public.app_settings;
+  drop policy if exists "Staff manage app_settings" on public.app_settings;
+  create policy "Staff manage app_settings" on public.app_settings for all to authenticated
+    using (public.is_staff_member()) with check (public.is_staff_member());
+end $$;
 
 -- ── 2. Integrations ─────────────────────────────────────────────────────────
 
@@ -98,6 +102,7 @@ grant execute on function public.integrations_load() to service_role;
 do $$
 declare rec record;
 begin
+  if to_regclass('public.app_settings') is null then return; end if;
   for rec in
     select key, value from public.app_settings
     where key in ('keycrm', 'nova_poshta') and nullif(value->>'api_key', '') is not null
