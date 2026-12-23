@@ -69,6 +69,17 @@ for (const screen of SCREENS) {
       await audit(page);
     });
 
+    test("the last change is kept when the page closes at once", async ({ page }) => {
+      test.skip(!(await openEditor(page)), "no active product with sizes");
+      await page.locator("nav button", { hasText: "Text" }).click();
+      await page.getByRole("button", { name: "Add a text block" }).click();
+      await page.getByRole("textbox", { name: "Text", exact: true }).fill("Team 2027");
+      await page.reload();
+      await expect(page.locator("canvas.upper-canvas")).toBeVisible();
+      const saved = await page.evaluate(() => Object.entries(localStorage).find(([k]) => k.startsWith("udo_customizer_draft_"))?.[1] ?? "");
+      expect(saved).toContain("Team 2027");
+    });
+
     test("order several sizes, keep them in the cart as one design, and edit it", async ({ page }) => {
       test.skip(!(await openEditor(page)), "no active product with sizes");
       const buy = page.locator("[data-tour=actions]");
@@ -94,6 +105,8 @@ for (const screen of SCREENS) {
       expect(lines.map((l: { quantity: number }) => l.quantity)).toEqual([4, 6]);
       expect(new Set(lines.map((l: { designGroupId: string }) => l.designGroupId)).size).toBe(1);
       expect(lines[0].unitPriceCents).toBeLessThan(lines[0].productPrice);
+      // A design that is in the cart does not come back as an unfinished one.
+      expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("udo_customizer_draft_")))).toEqual([]);
 
       await page.goto("/cart");
       const design = page.locator("main li").filter({ has: page.getByRole("link", { name: "Edit" }) });

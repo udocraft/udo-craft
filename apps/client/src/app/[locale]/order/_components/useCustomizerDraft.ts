@@ -178,14 +178,17 @@ export interface CustomizerDraftState {
 export interface UseCustomizerDraftReturn {
   /** Call once on mount to get any saved draft. Returns null if none. */
   loadDraft: () => CustomizerDraftState | null;
-  /** Call whenever state changes to persist it. Debounced 800ms. */
+  /** Call whenever state changes to persist it. Debounced 800ms; leaving the page or the editor saves at once. */
   saveDraft: (state: CustomizerDraftState) => void;
-  /** Call when the user adds to cart or closes — removes the draft. */
+  /** Call when the design is in the cart: removes the draft and ignores later saves. */
   clearDraft: () => void;
 }
 
 export function useCustomizerDraft(productId: string): UseCustomizerDraftReturn {
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** The change that is still waiting to be written. */
+  const pendingRef = useRef<(() => void) | null>(null);
+  const finishedRef = useRef(false);
   const key = storageKey(productId);
 
   const loadDraft = useCallback((): CustomizerDraftState | null => {
@@ -214,9 +217,16 @@ export function useCustomizerDraft(productId: string): UseCustomizerDraftReturn 
     }
   }, [key, productId]);
 
-  const saveDraft = useCallback((state: CustomizerDraftState) => {
+  const flush = useCallback(() => {
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = setTimeout(() => {
+    pendingRef.current?.();
+    pendingRef.current = null;
+  }, []);
+
+  const saveDraft = useCallback((state: CustomizerDraftState) => {
+    if (finishedRef.current) return;
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    pendingRef.current = () => {
       try {
         const serializedLayers = state.layers
           .map(serializeLayer)
@@ -236,20 +246,28 @@ export function useCustomizerDraft(productId: string): UseCustomizerDraftReturn 
         };
         localStorage.setItem(key, JSON.stringify(draft));
       } catch { /* quota exceeded — ignore */ }
-    }, 800);
-  }, [key, productId]);
+    };
+    saveTimerRef.current = setTimeout(flush, 800);
+  }, [flush, key, productId]);
 
   const clearDraft = useCallback(() => {
+    finishedRef.current = true;
+    pendingRef.current = null;
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     try { localStorage.removeItem(key); } catch { /* ignore */ }
   }, [key]);
 
-  // Clean up pending save timer on unmount
+  // Phones often close a hidden page without any other event, so hiding it saves too.
   useEffect(() => {
+    const onHide = () => { if (document.visibilityState === "hidden") flush(); };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", flush);
     return () => {
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", flush);
+      flush();
     };
-  }, []);
+  }, [flush]);
 
   return { loadDraft, saveDraft, clearDraft };
 }
