@@ -1,14 +1,14 @@
 "use client";
 
-import { use, useMemo } from "react";
+import { useMemo } from "react";
 import { Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { AdminSection, AdminTablePanel } from "@/components/admin-layout";
 import { DetailPage } from "@/components/page-templates";
 import { docNumber, fmtDate, useDocs, useLookups, type ProductionOrder } from "../../_lib/documents";
 
-export default function ProductionDocPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function ProductionDocPage({ params }: { params: { id: string } }) {
+  const { id } = params;
   const { items, loading } = useDocs<ProductionOrder>("/api/erp/production-orders");
   const { leads } = useLookups();
   const o = items.find((x) => x.id === id);

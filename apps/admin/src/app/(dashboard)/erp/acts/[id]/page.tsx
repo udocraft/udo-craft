@@ -1,14 +1,13 @@
 "use client";
 
-import { use } from "react";
 import { Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { AdminSection, AdminTablePanel } from "@/components/admin-layout";
 import { DetailPage } from "@/components/page-templates";
 import { docNumber, fmtDate, useDocs, type Act } from "../../_lib/documents";
 
-export default function ActPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function ActPage({ params }: { params: { id: string } }) {
+  const { id } = params;
   const { items, loading } = useDocs<Act>("/api/erp/processing-acts");
   const a = items.find((x) => x.id === id);
 

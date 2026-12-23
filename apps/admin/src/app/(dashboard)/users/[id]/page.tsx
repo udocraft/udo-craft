@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Calendar, Clock, Loader2, Mail, Shield, ShoppingBag, User } from "lucide-react";
@@ -14,8 +14,8 @@ import { DetailPage } from "@/components/page-templates";
 import { useUsers } from "../_components/useUsers";
 import { STAGE_BADGE, STAGE_LABELS, errMsg, fmtDate, fmtMoney, initials, stageLabel, usersApi } from "../_components/user-utils";
 
-export default function UserPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function UserPage({ params }: { params: { id: string } }) {
+  const { id } = params;
   const router = useRouter();
   const { users, loading } = useUsers();
   const [deleting, setDeleting] = useState(false);
