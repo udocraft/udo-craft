@@ -53,12 +53,23 @@ for (const screen of SCREENS) {
       const text = page.getByRole("textbox", { name: "Text", exact: true });
       await audit(page);
       await text.fill("Team 2027");
-      await expect(buy).toBeInViewport();
+      // While a layer is open the main button finishes the layer; ordering comes back after that.
+      const done = page.getByRole("button", { name: "Done" });
+      await expect(done).toHaveCount(1);
+      await expect(done).toBeInViewport();
+      await expect(buy).toHaveCount(0);
 
       await undo.click();
       await expect(undo).toBeEnabled();
       await page.getByRole("button", { name: "Redo", exact: true }).click();
       await expect(text).toHaveValue("Team 2027");
+
+      // A double click on "Done" does not press the order button that takes its place.
+      await done.dblclick();
+      await expect(done).toHaveCount(0);
+      await expect(buy).toBeInViewport();
+      const sizeChoice = page.getByRole("group", { name: "Size", exact: true });
+      if (screen.name === "phone") await expect(sizeChoice).toHaveCount(0);
 
       const askForSize = await buy.innerText();
       await buy.click();

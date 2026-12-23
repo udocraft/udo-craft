@@ -17,6 +17,8 @@ interface MobileSheetProps {
   fit?: boolean;
   /** Move focus into the panel when it opens. Off when it opens from a touch on the canvas. */
   autoFocus?: boolean;
+  /** Leave out "Done" in the title row when the bar under the panel has it. */
+  hideDone?: boolean;
   actions?: React.ReactNode;
   children: React.ReactNode;
 }
@@ -30,7 +32,7 @@ const DRAG_PX = 36;
  * Panel under the garment on phones. It is part of the layout and not an overlay: the garment
  * shrinks to stay visible above it. Drag the handle, or use its button, to switch heights.
  */
-export default function MobileSheet({ title, onClose, editorHeight, fill, fit, autoFocus, actions, children }: MobileSheetProps) {
+export default function MobileSheet({ title, onClose, editorHeight, fill, fit, autoFocus, hideDone, actions, children }: MobileSheetProps) {
   const t = useTranslations("editor");
   const [tall, setTall] = useState(false);
   const [drag, setDrag] = useState<number | null>(null);
@@ -101,9 +103,11 @@ export default function MobileSheet({ title, onClose, editorHeight, fill, fit, a
               <Icon className="size-4" aria-hidden="true" />
             </Button>
           )}
-          <Button type="button" variant="ghost" className="px-3 font-semibold text-primary" onClick={onClose}>
-            {t("common.done")}
-          </Button>
+          {!hideDone && (
+            <Button type="button" variant="ghost" className="px-3 font-semibold text-primary" onClick={onClose}>
+              {t("common.done")}
+            </Button>
+          )}
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">

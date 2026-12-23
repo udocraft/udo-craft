@@ -579,6 +579,13 @@ export function Customizer({
 
   // ── Buy bar ───────────────────────────────────────────────────────────
 
+  /** The layer whose settings are open. Until it is done, the main button finishes the layer and not the order. */
+  const showLayer = mode === "edit" && !isReadOnly ? selectedLayer : null;
+  const finishLayer = () => {
+    closeToolOnPhone();
+    s.setActiveLayerId(null);
+  };
+
   const buyStep = nextBuyStep({ sizes: product.available_sizes, selectedSize: s.selectedSize, layers: s.layers, multi: s.multi, quantity: s.quantity });
 
   /** The button is never dead: it leads to the choice that is still missing. */
@@ -630,8 +637,13 @@ export function Customizer({
             <ChevronUp className={cn("size-4 shrink-0 text-muted-foreground transition-transform", optionsOpen && "rotate-180")} aria-hidden="true" />
           </button>
         )}
-        {!isReadOnly && (
-          <Button data-tour="actions" type="button" className={cn("shrink-0 font-semibold", isDesktop && "w-full")} disabled={busy} onClick={buy}>
+        {showLayer ? (
+          <Button key="done" type="button" className={cn("shrink-0 font-semibold", isDesktop && "w-full")} disabled={busy} onClick={finishLayer}>
+            {t("common.done")}
+          </Button>
+        ) : !isReadOnly && (
+          // It takes the place of "Done": the second click of a double click must not order.
+          <Button key="buy" data-tour="actions" type="button" className={cn("shrink-0 font-semibold", isDesktop && "w-full")} disabled={busy} onClick={(e) => { if (e.detail <= 1) buy(); }}>
             {busy ? (
               <><Loader2 className="size-4 animate-spin" aria-hidden="true" /> {t(s.removingBg ? "common.removingBg" : "common.adding")}</>
             ) : t(buyStep.step === "size" ? "buy.chooseSize" : buyStep.step === "quantity" ? "buy.enterQuantity" : buyStep.step === "printSize" ? "buy.choosePrintSize" : isDesktop ? "common.addToOrder" : "common.add")}
@@ -689,8 +701,6 @@ export function Customizer({
 
   // ── Panels ────────────────────────────────────────────────────────────
 
-  const showLayer = mode === "edit" && !isReadOnly ? selectedLayer : null;
-
   // The list of layers floats over the canvas; the other tools have a column.
   const tool = s.activeTab === "layers" ? null : s.activeTab;
   const toolWidth = isWide ? 280 : 248;
@@ -717,9 +727,6 @@ export function Customizer({
         {layerActions(showLayer)}
       </div>
       <div className="pt-2">{layerSettings(showLayer)}</div>
-      <div className="px-4 pb-4">
-        <Button type="button" variant="outline" className="w-full" onClick={() => s.setActiveLayerId(null)}>{t("common.done")}</Button>
-      </div>
     </section>
   ) : (
     <section data-tour="price" aria-label={t("common.qtyPrice")} className="pt-4">{options}</section>
@@ -732,7 +739,7 @@ export function Customizer({
   } else if (s.activeTab) {
     dock = <MobileSheet key={s.activeTab} {...sheet} autoFocus title={tabLabel(s.activeTab)} onClose={() => s.setActiveTab(null)}>{panelContent(s.activeTab)}</MobileSheet>;
   } else if (showLayer) {
-    dock = <MobileSheet key="layer" {...sheet} fit title={layerTitle(showLayer)} actions={layerActions(showLayer)} onClose={() => s.setActiveLayerId(null)}>{layerSettings(showLayer)}</MobileSheet>;
+    dock = <MobileSheet key="layer" {...sheet} fit hideDone title={layerTitle(showLayer)} actions={layerActions(showLayer)} onClose={() => s.setActiveLayerId(null)}>{layerSettings(showLayer)}</MobileSheet>;
   } else {
     dock = (
       <>
