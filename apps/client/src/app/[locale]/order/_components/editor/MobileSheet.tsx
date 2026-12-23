@@ -70,7 +70,7 @@ export default function MobileSheet({ title, onClose, editorHeight, fill, fit, a
       className={cn(
         "flex min-h-0 flex-col border-t border-border bg-card outline-none",
         fill ? "flex-1 border-t-0" : "shrink-0 rounded-t-2xl",
-        drag === null && "transition-[height,max-height] duration-200 ease-out motion-reduce:transition-none",
+        drag === null && "transition-[height,max-height] duration-slow ease-out motion-reduce:transition-none",
       )}
       style={fill ? undefined : fit && drag === null ? { maxHeight: rest } : { height }}
     >

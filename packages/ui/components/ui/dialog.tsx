@@ -7,8 +7,15 @@ import { cn } from "../../lib/utils"
 import { Button } from "./button"
 import { X } from "lucide-react"
 
+/** False while a controlled dialog is closing; uncontrolled dialogs stay true. */
+const DialogOpenContext = React.createContext(true)
+
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+  return (
+    <DialogOpenContext.Provider value={props.open ?? true}>
+      <DialogPrimitive.Root data-slot="dialog" {...props} />
+    </DialogOpenContext.Provider>
+  )
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
@@ -31,7 +38,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-[10020] bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-[10020] bg-black/10 transition-opacity duration-slow ease-out supports-backdrop-filter:backdrop-blur-xs data-ending-style:opacity-0 data-ending-style:duration-base data-starting-style:opacity-0",
         className
       )}
       {...props}
@@ -50,13 +57,19 @@ function DialogContent({
   /** Width cap from `sm` (default) to `2xl`. */
   maxWidth?: "sm" | "md" | "lg" | "xl" | "2xl"
 }) {
+  // Callers often clear the data behind a dialog to close it. Keep the last open content
+  // on screen until the exit transition ends, so the panel does not collapse while fading.
+  const open = React.useContext(DialogOpenContext)
+  const lastOpenChildren = React.useRef(children)
+  if (open) lastOpenChildren.current = children
+
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-[10021] grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-background p-4 text-sm ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed top-1/2 left-1/2 z-[10021] grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl bg-background p-4 text-sm ring-1 ring-foreground/10 transition-[opacity,scale] duration-slow ease-out outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-ending-style:duration-base data-starting-style:scale-95 data-starting-style:opacity-0",
           {
             sm: "sm:max-w-sm",
             md: "sm:max-w-md",
@@ -68,7 +81,7 @@ function DialogContent({
         )}
         {...props}
       >
-        {children}
+        {lastOpenChildren.current}
         {showCloseButton && (
           <DialogPrimitive.Close
             render={
@@ -111,7 +124,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
+        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-2xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
         className
       )}
       {...props}

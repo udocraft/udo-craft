@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useOpenAfterMount } from "@/hooks/useOpenAfterMount";
 import { sound } from "@/lib/sound";
 import { TOPIC_TRIGGER_CLASS, TopicTriggerBody, type TopicOption } from "./TopicTrigger";
 
@@ -17,10 +18,11 @@ interface Props {
 /** base-ui popover version of the topic picker. Loaded on first interaction by TopicPicker. */
 export function TopicPickerMenu({ topics, value, disabled, defaultOpen = false, onChange }: Props) {
   const [open, setOpen] = useState(defaultOpen);
+  const shown = useOpenAfterMount(open);
   const selected = topics.find((t) => t.value === value) ?? topics[0];
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={shown} onOpenChange={setOpen}>
       <PopoverTrigger disabled={disabled} className={TOPIC_TRIGGER_CLASS}>
         <TopicTriggerBody selected={selected} open={open} />
       </PopoverTrigger>

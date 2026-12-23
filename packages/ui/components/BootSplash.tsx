@@ -24,7 +24,7 @@ export function BootSplash({ label = "Завантаження…" }: { label?: 
       role="status"
       aria-live="polite"
       aria-hidden={phase === "leaving" || undefined}
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-background transition-opacity duration-300 ease-out motion-reduce:transition-none"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-background transition-opacity duration-slow ease-out motion-reduce:transition-none"
       style={{ opacity: phase === "leaving" ? 0 : 1, pointerEvents: phase === "leaving" ? "none" : "auto" }}
     >
       <LogoMarkShimmer className="w-36 sm:w-44" />

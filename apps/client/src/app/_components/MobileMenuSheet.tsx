@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { buttonVariants } from "@udo/ui/components/ui/button-variants";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { socialLinks } from "@/components/social-links";
+import { useOpenAfterMount } from "@/hooks/useOpenAfterMount";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { MAPS_DIRECTIONS_URL, telHref, type SiteContacts } from "@/lib/contacts";
 
@@ -28,8 +29,9 @@ export function MobileMenuSheet({ open, onOpenChange, links, contacts }: MobileM
   const tHome = useTranslations("homeContact");
   const close = () => onOpenChange(false);
   const [askMaps, setAskMaps] = useState(false);
+  const shown = useOpenAfterMount(open);
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={shown} onOpenChange={onOpenChange}>
       <SheetContent side="right" showCloseButton={false} className="w-full gap-0 border-l border-border p-0 sm:max-w-sm">
         {/* Header: title left, close right, both on the same centre line */}
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-border pl-6 pr-2">

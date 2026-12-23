@@ -107,7 +107,7 @@ export function DemoIsland({ items, labels }: { items: DemoItem[]; labels: DemoL
               alt={item.name}
               fill
               sizes="(min-width: 640px) 30rem, 70vw"
-              className="object-contain p-6 sm:p-10 animate-in fade-in duration-300"
+              className="object-contain p-6 sm:p-10 animate-fade-in"
             />
           )}
           {logo && (

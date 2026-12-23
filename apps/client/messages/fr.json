@@ -1584,7 +1584,14 @@
     "title": "Guide des tailles",
     "empty": "Le tableau est vide",
     "schemeAlt": "{name} : schéma des tailles",
-    "note": "Toutes les mesures sont en centimètres. Entre deux tailles, prenez la plus grande."
+    "note": "Toutes les mesures sont en centimètres. Entre deux tailles, prenez la plus grande.",
+    "close": "Fermer"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "text": "Elle a peut-être été déplacée, ou le produit n’est plus disponible. Jetez un œil au catalogue.",
+    "catalogue": "Voir le catalogue",
+    "home": "Accueil"
   },
   "editorial": {
     "statement": {

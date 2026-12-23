@@ -71,7 +71,8 @@ export function OrderChat({ lead, onOpenFile }: { lead: Lead; onOpenFile: (url: 
 
   useEffect(() => {
     knownIds.current = new Set(messages.map((m) => m.id));
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    endRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
   }, [messages]);
 
   // Fallback when websocket updates are delayed or unavailable.

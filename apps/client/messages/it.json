@@ -1584,7 +1584,14 @@
     "title": "Tabella taglie",
     "empty": "La tabella è vuota",
     "schemeAlt": "{name}: schema delle taglie",
-    "note": "Tutte le misure sono in centimetri. Se sei tra due taglie, scegli la più grande."
+    "note": "Tutte le misure sono in centimetri. Se sei tra due taglie, scegli la più grande.",
+    "close": "Chiudi"
+  },
+  "notFound": {
+    "title": "Pagina non trovata",
+    "text": "Potrebbe essere stata spostata oppure il prodotto non è più disponibile. Dai un’occhiata al catalogo.",
+    "catalogue": "Vai al catalogo",
+    "home": "Home"
   },
   "editorial": {
     "statement": {

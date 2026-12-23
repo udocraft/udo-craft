@@ -4,6 +4,9 @@ import { useTranslations } from "next-intl";
 
 import { useState, useEffect } from "react";
 import { X, Ruler } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Skeleton } from "@udo/ui/components/ui/skeleton";
 
 interface SizeChartRow { [col: string]: string; }
 interface SizeChart { id: string; name: string; rows: SizeChartRow[]; image_url?: string | null; }
@@ -17,7 +20,7 @@ export function SizeChartModal({ chartId, trigger }: Props) {
   const t = useTranslations("sizeChart");
   const [open, setOpen] = useState(false);
   const [chart, setChart] = useState<SizeChart | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!open || !chartId || chart) return;
@@ -34,92 +37,75 @@ export function SizeChartModal({ chartId, trigger }: Props) {
   const columns = chart?.rows?.[0] ? Object.keys(chart.rows[0]) : [];
 
   return (
-    <>
-      {/* Trigger */}
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
-      >
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline">
         {trigger ?? (
           <>
-            <Ruler className="w-3.5 h-3.5" />
+            <Ruler className="size-3.5" aria-hidden="true" />
             {t("title")}
           </>
         )}
-      </button>
+      </DialogTrigger>
 
-      {/* Modal overlay */}
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Backdrop */}
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setOpen(false)} />
+      <DialogContent showCloseButton={false} maxWidth="2xl" className="flex max-h-[80dvh] flex-col gap-0 overflow-hidden p-0">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border py-2 pl-5 pr-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <Ruler className="size-4 shrink-0 text-primary" aria-hidden="true" />
+            <DialogTitle className="truncate font-semibold leading-snug">{chart?.name ?? t("title")}</DialogTitle>
+          </div>
+          <DialogClose render={<Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={t("close")} />}>
+            <X aria-hidden="true" />
+          </DialogClose>
+        </div>
 
-          {/* Panel */}
-          <div className="relative bg-background rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden">
-            {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-              <div className="flex items-center gap-2">
-                <Ruler className="w-4 h-4 text-primary" />
-                <h2 className="font-bold text-base">{chart?.name ?? t("title")}</h2>
-              </div>
-              <button onClick={() => setOpen(false)} className="p-1.5 rounded-lg hover:bg-muted transition-colors">
-                <X className="w-4 h-4" />
-              </button>
+        <div className="min-h-0 flex-1 overflow-auto p-5" aria-busy={loading}>
+          {loading ? (
+            <div className="space-y-3">
+              {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-9 w-full" />)}
             </div>
-
-            {/* Content */}
-            <div className="flex-1 overflow-auto p-5">
-              {loading ? (
-                <div className="flex items-center justify-center py-12">
-                  <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+          ) : !chart || (chart.rows.length === 0 && !chart.image_url) ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">{t("empty")}</p>
+          ) : (
+            <div className="space-y-5">
+              {chart.image_url && (
+                <div className="overflow-hidden rounded-xl border border-border bg-white">
+                  <img src={chart.image_url} alt={t("schemeAlt", { name: chart.name })} className="max-h-[360px] w-full object-contain" />
                 </div>
-              ) : !chart || (chart.rows.length === 0 && !chart.image_url) ? (
-                <p className="text-center text-sm text-muted-foreground py-8">{t("empty")}</p>
-              ) : (
-                <div className="space-y-5">
-                  {chart.image_url && (
-                    <div className="overflow-hidden rounded-xl border border-border bg-white">
-                      <img src={chart.image_url} alt={t("schemeAlt", { name: chart.name })} className="max-h-[360px] w-full object-contain" />
-                    </div>
-                  )}
-                  {chart.rows.length > 0 && (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="border-b-2 border-border">
-                            {columns.map(col => (
-                              <th key={col} className="px-4 py-2.5 text-left text-xs font-bold text-muted-foreground uppercase tracking-wide whitespace-nowrap">
-                                {col}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {chart.rows.map((row, i) => (
-                            <tr key={i} className={`border-b border-border last:border-0 ${i % 2 === 0 ? "" : "bg-muted/30"}`}>
-                              {columns.map((col, j) => (
-                                <td key={col} className={`px-4 py-2.5 ${j === 0 ? "font-bold text-foreground" : "text-muted-foreground"}`}>
-                                  {row[col] ?? "—"}
-                                </td>
-                              ))}
-                            </tr>
+              )}
+              {chart.rows.length > 0 && (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b-2 border-border">
+                        {columns.map(col => (
+                          <th key={col} className="px-4 py-2.5 text-left text-xs font-bold text-muted-foreground uppercase tracking-wide whitespace-nowrap">
+                            {col}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {chart.rows.map((row, i) => (
+                        <tr key={i} className={`border-b border-border last:border-0 ${i % 2 === 0 ? "" : "bg-muted/30"}`}>
+                          {columns.map((col, j) => (
+                            <td key={col} className={`px-4 py-2.5 ${j === 0 ? "font-bold text-foreground" : "text-muted-foreground"}`}>
+                              {row[col] ?? "—"}
+                            </td>
                           ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               )}
             </div>
-
-            {/* Footer hint */}
-            <div className="px-5 py-3 border-t border-border bg-muted/30">
-              <p className="text-xs text-muted-foreground">{t("note")}</p>
-            </div>
-          </div>
+          )}
         </div>
-      )}
-    </>
+
+        <div className="shrink-0 border-t border-border bg-muted/30 px-5 py-3">
+          <p className="text-xs text-muted-foreground">{t("note")}</p>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

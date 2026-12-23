@@ -19,7 +19,7 @@ export function TopicTriggerBody({ selected, open }: { selected: TopicOption; op
         <p className="text-foreground text-sm font-medium leading-tight">{selected.label}</p>
         <p className="text-muted-foreground text-xs mt-0.5 truncate">{selected.desc}</p>
       </div>
-      <ChevronDown className={`w-4 h-4 text-muted-foreground shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+      <ChevronDown className={`w-4 h-4 text-muted-foreground shrink-0 transition-transform duration-base ease-out ${open ? "rotate-180" : ""}`} />
     </>
   );
 }

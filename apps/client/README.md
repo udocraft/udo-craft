@@ -57,7 +57,6 @@ The core feature. Full canvas-based design tool:
   CustomizerCanvas.tsx       ← Fabric.js canvas wrapper
   CustomizerLeftPanel.tsx    ← Product/color/size selectors
   CustomizerLayout.tsx       ← Layout shell
-  CustomizerMobileSheet.tsx  ← Mobile bottom sheet
   QtyPriceContent.tsx        ← Quantity stepper + price breakdown
   CartSummary.tsx            ← Cart items + order form
   DesktopCartPanel.tsx       ← Desktop cart sidebar

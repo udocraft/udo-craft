@@ -1584,7 +1584,14 @@
     "title": "Tabela de tamanhos",
     "empty": "A tabela está vazia",
     "schemeAlt": "{name}: esquema de tamanhos",
-    "note": "Todas as medidas estão em centímetros. Se estiver entre dois tamanhos, escolha o maior."
+    "note": "Todas as medidas estão em centímetros. Se estiver entre dois tamanhos, escolha o maior.",
+    "close": "Fechar"
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "text": "Pode ter sido movida ou o produto já não está disponível. Veja o que temos no catálogo.",
+    "catalogue": "Ver o catálogo",
+    "home": "Página inicial"
   },
   "editorial": {
     "statement": {

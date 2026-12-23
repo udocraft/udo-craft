@@ -24,7 +24,7 @@ interface NavBarProps {
 }
 
 // Long ease-out: fast start, very soft landing.
-const morph = "duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
+const morph = "duration-700 ease-out motion-reduce:transition-none";
 
 /** Content inset shared by both rows; the pill's edges sit on the max-w-6xl box. */
 const rowInner = "mx-auto flex max-w-6xl items-center px-gutter md:px-8 lg:px-10";

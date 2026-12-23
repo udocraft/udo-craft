@@ -6,6 +6,7 @@ import { useRouter, usePathname } from "@/i18n/navigation";
 import { locales, type Locale } from "@/i18n/routing";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { useOpenAfterMount } from "@/hooks/useOpenAfterMount";
 import { FLAGS, TRIGGER_CLASS, TriggerBody } from "./LanguageTrigger";
 
 const NAMES: Record<Locale, string> = {
@@ -26,6 +27,7 @@ export function LanguageSwitcherMenu({ defaultOpen = false }: { defaultOpen?: bo
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(defaultOpen);
+  const shown = useOpenAfterMount(open);
   // cmdk always keeps a row "selected" for Enter (the first one on open). Only paint
   // that cursor once the visitor uses the keyboard; the mouse paints the hovered row.
   const [usingKeys, setUsingKeys] = useState(false);
@@ -42,7 +44,7 @@ export function LanguageSwitcherMenu({ defaultOpen = false }: { defaultOpen?: bo
   // Popover + Command, not a dropdown menu: a menu moves focus onto items on hover
   // and handles letter/Space keys itself, which fights a search field inside it.
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
+    <Popover open={shown} onOpenChange={onOpenChange}>
       <PopoverTrigger aria-label="Language" className={TRIGGER_CLASS}>
         <TriggerBody locale={locale} />
       </PopoverTrigger>

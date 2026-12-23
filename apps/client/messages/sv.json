@@ -1584,7 +1584,14 @@
     "title": "Storleksguide",
     "empty": "Tabellen är tom",
     "schemeAlt": "{name}: storleksschema",
-    "note": "Alla mått är i centimeter. Om du är mellan två storlekar, välj den större."
+    "note": "Alla mått är i centimeter. Om du är mellan två storlekar, välj den större.",
+    "close": "Stäng"
+  },
+  "notFound": {
+    "title": "Sidan hittades inte",
+    "text": "Den kan ha flyttats eller så finns produkten inte längre. Ta en titt i katalogen.",
+    "catalogue": "Till katalogen",
+    "home": "Till startsidan"
   },
   "editorial": {
     "statement": {

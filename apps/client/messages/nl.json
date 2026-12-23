@@ -1584,7 +1584,14 @@
     "title": "Maattabel",
     "empty": "De tabel is leeg",
     "schemeAlt": "{name}: maatschema",
-    "note": "Alle maten zijn in centimeters. Zit je tussen twee maten, kies dan de grotere."
+    "note": "Alle maten zijn in centimeters. Zit je tussen twee maten, kies dan de grotere.",
+    "close": "Sluiten"
+  },
+  "notFound": {
+    "title": "Pagina niet gevonden",
+    "text": "Misschien is de pagina verplaatst of is het product niet meer beschikbaar. Bekijk wat er in de catalogus staat.",
+    "catalogue": "Naar de catalogus",
+    "home": "Naar home"
   },
   "editorial": {
     "statement": {

@@ -19,14 +19,7 @@ import { MobileCartBar } from "./_components/MobileCartBar";
 import { DesktopCartPanel } from "./_components/DesktopCartPanel";
 import { ProductGrid } from "./_components/ProductGrid";
 import { StepHeader } from "./_components/StepHeader";
-// Simple inline loader to avoid hydration issues
-function SimpleLoader() {
-  return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-    </div>
-  );
-}
+import { OrderSkeletonForUrl } from "./_components/OrderSkeleton";
 import { createClient } from "@/lib/supabase/client";
 import { useAiQuota } from "@/hooks/useAiQuota";
 import type { LoadedCustomizerShare } from "./_lib/customizerShare";
@@ -283,7 +276,7 @@ export function OrderPageInner({
   const stepIdx = step === "select" ? 0 : 1;
 
   if (loading) {
-    return <SimpleLoader />;
+    return <OrderSkeletonForUrl checkout={step === "contact"} />;
   }
 
   if (loadError && products.length === 0) {

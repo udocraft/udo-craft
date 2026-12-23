@@ -27,6 +27,7 @@ import {
 import { TEXT_FONTS, type PrintLayer, type TextFontId, type PrintTypePricingRow } from "@udo/shared";
 import type { TextLayerPatch } from "./TextPanel";
 import { INK_BLACK, INK_WHITE, PRINT_SWATCHES } from "@/lib/canvas-colors";
+import { DURATION, EASE_OUT } from "@/lib/motion";
 
 // ── Types ─────────────────────────────────────────────────────────────────
 
@@ -273,7 +274,7 @@ function FontSelect({
         <svg className={`size-3 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 5l3 3 3-3"/></svg>
       </button>
       {open && (
-        <div className="absolute top-full left-0 mt-1 z-50 bg-card border border-border rounded-xl shadow-xl w-[260px] overflow-hidden animate-in fade-in-0 zoom-in-95 duration-150">
+        <div className="absolute top-full left-0 mt-1 z-50 bg-card border border-border rounded-xl shadow-xl w-[260px] overflow-hidden animate-scale-in origin-top-left">
           {/* Search */}
           <div className="p-2 border-b border-border">
             <div className="relative">
@@ -662,7 +663,7 @@ export default function ContextualToolbar({
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.15 }}
+          transition={{ duration: DURATION.fast, ease: EASE_OUT }}
           className="hidden md:flex items-center gap-1 px-3 py-2 bg-card border border-border rounded-2xl shadow-sm overflow-x-auto max-w-full mb-2"
         >
           {/* Generic actions */}

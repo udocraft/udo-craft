@@ -33,7 +33,7 @@ export function StepsProgress({ items }: { items: { title: string; desc: string 
           <li
             key={i}
             className={cn(
-              "transition-opacity duration-500 motion-reduce:opacity-100 motion-reduce:transition-none",
+              "transition-opacity duration-reveal ease-out motion-reduce:opacity-100 motion-reduce:transition-none",
               reached ? "opacity-100" : "opacity-85",
             )}
           >

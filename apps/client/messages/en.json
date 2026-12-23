@@ -1584,7 +1584,14 @@
     "title": "Size chart",
     "empty": "The chart is empty",
     "schemeAlt": "{name}: size diagram",
-    "note": "All measurements are in centimetres. If you're between two sizes, pick the larger one."
+    "note": "All measurements are in centimetres. If you're between two sizes, pick the larger one.",
+    "close": "Close"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "It may have moved, or the product is no longer available. Have a look at what’s in the catalogue.",
+    "catalogue": "Browse the catalogue",
+    "home": "Home page"
   },
   "editorial": {
     "statement": {
