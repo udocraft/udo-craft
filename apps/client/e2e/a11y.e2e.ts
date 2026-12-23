@@ -1,12 +1,17 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { STATIC_PAGES, VIEWPORTS, productPath, seedCart } from "./helpers";
 
+/** Visible words of the home page statement; screen readers get a separate plain sentence. */
+const STATEMENT_WORDS = '#statement-heading > span[aria-hidden="true"]';
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 
 /** Plan.md Phase 5: 0 serious/critical. Lesser findings are attached, not failed. */
-async function audit(page: import("@playwright/test").Page, testInfo: import("@playwright/test").TestInfo) {
-  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+async function audit(page: Page, testInfo: TestInfo, { include, exclude }: { include?: string; exclude?: string } = {}) {
+  const axe = new AxeBuilder({ page }).withTags(WCAG_TAGS);
+  if (include) axe.include(include);
+  if (exclude) axe.exclude(exclude);
+  const results = await axe.analyze();
   const summary = results.violations.map((v) => ({
     id: v.id,
     impact: v.impact,
@@ -28,7 +33,19 @@ for (const viewport of VIEWPORTS) {
     for (const { name, path } of STATIC_PAGES) {
       test(name, async ({ page }, testInfo) => {
         await page.goto(path, { waitUntil: "networkidle" });
-        await audit(page, testInfo);
+        const isHome = name.startsWith("home");
+        await audit(page, testInfo, isHome ? { exclude: STATEMENT_WORDS } : {});
+        if (!isHome) return;
+
+        // The big sentence fills in from faint to full while it is scrolled into view,
+        // so its contrast is measured where the filling ends.
+        const words = page.locator(`${STATEMENT_WORDS} span[style*="opacity"]`);
+        await expect(words.first()).toBeAttached();
+        await page.locator("#statement-heading").evaluate((el) => {
+          window.scrollBy({ top: el.getBoundingClientRect().bottom - window.innerHeight * 0.4, behavior: "instant" });
+        });
+        await expect.poll(() => words.evaluateAll((els) => Math.min(...els.map((el) => Number(getComputedStyle(el).opacity))))).toBe(1);
+        await audit(page, testInfo, { include: "#statement-heading" });
       });
     }
 
