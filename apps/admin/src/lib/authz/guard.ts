@@ -111,6 +111,17 @@ export async function requireAdminPermission(
   return { ok: true, user: authzUser, permissions };
 }
 
+/** For staff who act outside a browser session, such as through the team's Telegram bot. */
+export async function staffHasPermission(
+  userId: string,
+  permission: AdminPermission,
+): Promise<{ email: string | null } | null> {
+  const { data, error } = await createServiceClient().auth.admin.getUserById(userId);
+  if (error || !data.user) return null;
+  const permissions = await resolvePermissions(toAuthzUser(data.user));
+  return hasPermission(permissions, permission) ? { email: data.user.email ?? null } : null;
+}
+
 export async function requireAdminPermissionForRequest(
   request: NextRequest,
   permission: AdminPermission,

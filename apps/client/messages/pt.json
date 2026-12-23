@@ -611,7 +611,9 @@
         "desc": "Enviámos um e-mail de confirmação para {email}.",
         "loginBtn": "Iniciar sessão na conta",
         "homeLink": "Voltar ao início"
-      }
+      },
+      "telegram": "Acompanhar no Telegram",
+      "telegramDesc": "Recebe as alterações de estado e escreve ao teu gestor no Telegram."
     },
     "back": "Voltar",
     "header": "U:DO",
@@ -706,7 +708,10 @@
       "subtitle": "Acompanhe o estado, os ficheiros e o chat de cada encomenda"
     },
     "tracking": {
-      "title": "Progresso da encomenda"
+      "title": "Progresso da encomenda",
+      "telegram": "Acompanhar no Telegram",
+      "telegramDesc": "Recebe as alterações de estado e escreve ao teu gestor no Telegram.",
+      "telegramError": "Não foi possível abrir o Telegram. Tenta novamente."
     },
     "messages": {
       "title": "Mensagens",

@@ -5,6 +5,7 @@ import { buttonVariants } from "@udo/ui/components/ui/button-variants";
 import { Link } from "@/i18n/navigation";
 import { ContactForm } from "@/components/ContactForm";
 import { cmsAttrs, cmsText, cmsValue, type HomeCtx } from "./context";
+import { DEFAULT_CONTACTS } from "@/lib/contacts";
 
 export async function Contact({ ctx }: { ctx: HomeCtx }) {
   const [t, tContact, tCta] = await Promise.all([
@@ -17,7 +18,7 @@ export async function Contact({ ctx }: { ctx: HomeCtx }) {
   const phone = cmsValue(ctx, "home_contact", "phone", "+380 63 070 33 072");
   const address = cmsText(ctx, "home_contact", "address", t("address"));
   const instagram = cmsValue(ctx, "home_contact", "instagram", "https://www.instagram.com/u.do.craft/");
-  const telegram = cmsValue(ctx, "home_contact", "telegram", "https://t.me/udostore");
+  const telegram = cmsValue(ctx, "home_contact", "telegram", DEFAULT_CONTACTS.telegram);
 
   const linkCls =
     "inline-flex min-h-11 items-center rounded-control text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";

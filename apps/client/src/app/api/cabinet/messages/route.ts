@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { CabinetMessageRequestSchema } from "@udo/shared";
 import { parseJsonBody } from "@/lib/api/request";
 import { ilikeExact } from "@/lib/auth/email-match";
+import { notifyTeam } from "@/lib/inbox-dispatch";
 import { createServiceClient } from "@/lib/supabase/service";
 
 // This route reads and writes messages for the currently authenticated user's leads.
@@ -82,5 +83,6 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  await notifyTeam(data.id);
   return NextResponse.json(data, { status: 201 });
 }

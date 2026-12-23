@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { FooterSection } from "@/app/_sections/FooterSection";
 import { Container } from "@udo/ui";
 import { sanitizeCmsHtml } from "@/lib/sanitize-cms-html";
+import { DEFAULT_CONTACTS } from "@/lib/contacts";
 
 export async function ContentPageShell({
   title,
@@ -34,7 +35,7 @@ export async function ContentPageShell({
         tagline={tFooter("tagline")}
         copyright={tFooter("copyright")}
         instagram="https://www.instagram.com/u.do.craft/"
-        telegram="https://t.me/udostore"
+        telegram={DEFAULT_CONTACTS.telegram}
       />
     </div>
   );

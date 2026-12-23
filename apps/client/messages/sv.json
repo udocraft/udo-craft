@@ -611,7 +611,9 @@
         "desc": "Vi skickade ett bekräftelsemail till {email}.",
         "loginBtn": "Logga in på konto",
         "homeLink": "Tillbaka till startsidan"
-      }
+      },
+      "telegram": "Följ i Telegram",
+      "telegramDesc": "Få statusändringar och skriv till din account manager i Telegram."
     },
     "back": "Tillbaka",
     "header": "U:DO",
@@ -706,7 +708,10 @@
       "subtitle": "Följ status, filer och chatt för varje beställning"
     },
     "tracking": {
-      "title": "Beställningens förlopp"
+      "title": "Beställningens förlopp",
+      "telegram": "Följ i Telegram",
+      "telegramDesc": "Få statusändringar och skriv till din account manager i Telegram.",
+      "telegramError": "Det gick inte att öppna Telegram. Försök igen."
     },
     "messages": {
       "title": "Meddelanden",

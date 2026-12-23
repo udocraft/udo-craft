@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Building2, Calendar, Check, Clock, Download, ExternalLink, FileText, FolderOpen, Loader2, Mail, Package, Phone } from "lucide-react";
@@ -11,6 +11,7 @@ import { generateInvoicePDF } from "@/lib/generate-invoice";
 import { aggregateOrderFiles } from "@/lib/aggregateOrderFiles";
 import { CabinetPage } from "../../_components/CabinetPage";
 import { OrderChat } from "../../_components/OrderChat";
+import { TelegramLink } from "../../_components/TelegramLink";
 import { PROGRESS_STEPS, useCabinet, useStatusConfig, type Message } from "../../_lib/cabinet";
 
 type Tab = "details" | "chat" | "files";
@@ -28,8 +29,8 @@ function Row({ icon: Icon, value, label }: { icon: React.ElementType; value: Rea
   );
 }
 
-export default function OrderPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function OrderPage({ params }: { params: { id: string } }) {
+  const { id } = params;
   const t = useTranslations("cabinet");
   const statusConfig = useStatusConfig();
   const searchParams = useSearchParams();
@@ -125,6 +126,7 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
                   );
                 })}
               </ol>
+              <TelegramLink leadId={lead.id} />
             </section>
 
             <section className="space-y-3 rounded-xl border border-border bg-card p-4">

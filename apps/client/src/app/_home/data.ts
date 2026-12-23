@@ -1,6 +1,7 @@
 import { createServiceClient } from "@/lib/supabase/service";
 import type { Material, ProductColorVariant } from "@udo/shared";
 import type { CmsMap, HomeCategory, HomeCtx, HomeProduct } from "./context";
+import { DEFAULT_CONTACTS } from "@/lib/contacts";
 
 // What src/app/_home/* and ProductCardDetailed read. Keep in sync with them.
 // Materials and variants are narrowed in SQL. Products and categories are read
@@ -77,7 +78,7 @@ export function organizationJsonLd(siteUrl: string, description: string, cms: Cm
     description,
     sameAs: [
       (contact.instagram as string) ?? "https://www.instagram.com/u.do.craft/",
-      (contact.telegram as string) ?? "https://t.me/udostore",
+      (contact.telegram as string) ?? DEFAULT_CONTACTS.telegram,
     ],
   };
 }

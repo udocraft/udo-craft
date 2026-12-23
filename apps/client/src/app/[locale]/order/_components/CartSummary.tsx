@@ -62,7 +62,7 @@ export interface CartSummaryProps {
   setContact: (c: ContactData) => void;
   setStep: (s: "select" | "contact") => void;
   onEditCartItem: (i: number) => void;
-  onSubmitSuccess: (email: string) => void;
+  onSubmitSuccess: (email: string, telegramUrl?: string | null) => void;
   extraFiles: File[];
   setExtraFiles: (files: File[]) => void;
 }
@@ -177,7 +177,7 @@ export function CartSummary({ cart, contact, setContact, setStep, onEditCartItem
       track("form_submit", { form: "order", lead_id: lead.id });
       sessionStorage.removeItem(SESSION_KEY);
       sound.celebration();
-      onSubmitSuccess(contact.email);
+      onSubmitSuccess(contact.email, lead.telegram_url);
     } catch (err) {
       console.error("[handleSubmit]", err);
       toast.error(t("submitError"));
