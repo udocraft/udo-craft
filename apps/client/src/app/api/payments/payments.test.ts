@@ -59,4 +59,8 @@ describe("payment routes", () => {
     const { POST } = await import("./webhook/route");
     expect((await POST(jsonPost("/api/payments/webhook", { reference: id }))).status).toBe(500);
   });
+
+  it("status: never uses a stored copy of the database's answer", async () => {
+    expect((await import("./[id]/route")).fetchCache).toBe("force-no-store");
+  });
 });
