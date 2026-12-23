@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
+import { requireAdminPermission } from "@/lib/authz/guard";
 import { notifyOrderStatus } from "@/lib/inbox/order-status";
 import { withCurrentFieldNames } from "@/lib/leads/customer-data";
 import { withProductNames } from "@/lib/leads/server";
@@ -124,11 +125,8 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   try {
-    const supabase = await createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const authz = await requireAdminPermission("orders.delete");
+    if (!authz.ok) return authz.response;
 
     const { error } = await getServiceClient()
       .from("leads")

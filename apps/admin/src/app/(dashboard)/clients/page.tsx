@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BulkActionBar, TypedDeleteDialog, useRowSelection } from "@/components/bulk-actions";
+import { usePermission } from "@/components/permissions";
 import { exportCsv, exportPdf, type ExportColumn } from "@/lib/export";
 import { EmptyState } from "@/components/empty-state";
 import { AdminFilter, AdminFilterReset, AdminSearch, AdminSort, AdminTablePanel, AdminTableSkeletonRows, AdminToolbar } from "@/components/admin-layout";
@@ -57,6 +58,7 @@ export default function ClientsPage() {
   // ── Bulk actions ─────────────────────────────────────────────────────
   const selection = useRowSelection(filtered.map((c) => c.key));
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const canDelete = usePermission("orders.delete");
   const selectedClients = filtered.filter((c) => selection.isSelected(c.key));
   const selectedOrderIds = selectedClients.flatMap((c) => c.leads.map((l) => l.id));
   const clientsNoun = (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "клієнта" : "клієнтів"}`;
@@ -199,7 +201,7 @@ export default function ClientsPage() {
         onClear={selection.clear}
         onExportCsv={() => exportCsv("clients", exportColumns, selectedClients)}
         onExportPdf={() => exportPdf("clients", "Клієнти", exportColumns, selectedClients)}
-        onDelete={() => setBulkDeleteOpen(true)}
+        onDelete={canDelete ? () => setBulkDeleteOpen(true) : undefined}
       />
       <TypedDeleteDialog
         open={bulkDeleteOpen}

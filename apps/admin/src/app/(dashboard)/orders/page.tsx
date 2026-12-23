@@ -12,6 +12,7 @@ import { playNotificationTone } from "@/lib/notifications";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BulkActionBar, TypedDeleteDialog, useRowSelection } from "@/components/bulk-actions";
+import { usePermission } from "@/components/permissions";
 import { exportCsv, exportPdf, type ExportColumn } from "@/lib/export";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -370,6 +371,7 @@ function OrdersBoard() {
   // ── Bulk actions (list view) ─────────────────────────────────────────
   const selection = useRowSelection(viewMode === "list" ? filteredLeads.map((l) => l.id) : []);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const canDelete = usePermission("orders.delete");
   const selectedLeads = filteredLeads.filter((l) => selection.isSelected(l.id));
   const ordersNoun = (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "замовлення" : "замовлень"}`;
   const exportColumns: ExportColumn<Lead>[] = [
@@ -596,7 +598,7 @@ function OrdersBoard() {
         onClear={selection.clear}
         onExportCsv={() => exportCsv("orders", exportColumns, selectedLeads)}
         onExportPdf={() => exportPdf("orders", "Замовлення", exportColumns, selectedLeads)}
-        onDelete={() => setBulkDeleteOpen(true)}
+        onDelete={canDelete ? () => setBulkDeleteOpen(true) : undefined}
       />
       <TypedDeleteDialog
         open={bulkDeleteOpen}
