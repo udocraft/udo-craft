@@ -51,18 +51,25 @@ function baseTemplate(content: string): string {
 </html>`;
 }
 
+export interface EmailAction {
+  label: string;
+  url: string;
+}
+
 export async function sendNewMessageNotification({
   to,
   name,
   preview,
   leadId,
+  action,
 }: {
   to: string;
   name: string;
   preview: string;
   leadId: string;
+  action?: EmailAction;
 }) {
-  const cabinetUrl = `${APP_URL}/cabinet`;
+  const button = action ?? { label: "Відповісти →", url: `${APP_URL}/cabinet` };
   const truncated = preview.length > 120 ? preview.slice(0, 120) + "…" : preview;
 
   const content = `
@@ -78,9 +85,9 @@ export async function sendNewMessageNotification({
       <p style="margin:0;font-size:14px;color:#333;line-height:1.6;font-family:${FONT};">${truncated}</p>
     </div>
 
-    <a href="${cabinetUrl}"
+    <a href="${button.url}"
        style="display:inline-block;background:#1B18AC;color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-size:14px;font-weight:700;font-family:${FONT};">
-      Відповісти →
+      ${button.label}
     </a>
 
     <p style="margin:24px 0 0;font-size:12px;color:#aaa;font-family:${FONT};">

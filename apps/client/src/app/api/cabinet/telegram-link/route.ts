@@ -4,7 +4,15 @@ import { parseJsonBody } from "@/lib/api/request";
 import { ilikeExact } from "@/lib/auth/email-match";
 import { rateLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
-import { createOrderTelegramLink } from "@/lib/telegram-link";
+import { createOrderTelegramLink, telegramBotName } from "@/lib/telegram-link";
+
+export const dynamic = "force-dynamic";
+
+// GET /api/cabinet/telegram-link — whether the bot is connected, so the button can be shown.
+export async function GET() {
+  const name = await telegramBotName().catch(() => null);
+  return NextResponse.json({ available: !!name });
+}
 
 // POST /api/cabinet/telegram-link — a link that opens the bot and follows one of the customer's orders.
 export async function POST(request: NextRequest) {

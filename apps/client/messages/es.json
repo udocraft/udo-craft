@@ -1586,5 +1586,44 @@
     "types": "Impresión",
     "from": "desde {price} ₴",
     "add": "Añadir a prenda"
+  },
+  "pay": {
+    "title": "Pago",
+    "order": "Pedido",
+    "for": "Pago por",
+    "amount": "Importe a pagar",
+    "payButton": "Pagar {amount}",
+    "secure": "Los datos de la tarjeta se introducen en la página segura del banco. Nosotros no los vemos.",
+    "startError": "No se pudo abrir la página de pago. Inténtalo de nuevo en un minuto.",
+    "notPaid": "El pago no se completó. No se ha cobrado nada. Puedes intentarlo de nuevo.",
+    "waiting": "Pago pendiente",
+    "purpose": {
+      "full": "Pedido completo",
+      "deposit": "Anticipo del 50 %",
+      "balance": "Importe restante",
+      "custom": "Parte del pedido"
+    },
+    "status": {
+      "processing": {
+        "title": "Comprobando el pago",
+        "text": "El banco lo está confirmando. Esta página se actualiza sola."
+      },
+      "paid": {
+        "title": "Pago recibido",
+        "text": "¡Gracias! Tu gestor ya lo ve."
+      },
+      "partially_refunded": {
+        "title": "Reembolso parcial",
+        "text": "Parte del dinero se ha devuelto a tu tarjeta. Puede tardar unos días."
+      },
+      "refunded": {
+        "title": "Reembolsado",
+        "text": "El dinero se ha devuelto a tu tarjeta. Puede tardar unos días."
+      },
+      "cancelled": {
+        "title": "El enlace ya no está activo",
+        "text": "Pide a tu gestor un nuevo enlace de pago."
+      }
+    }
   }
 }

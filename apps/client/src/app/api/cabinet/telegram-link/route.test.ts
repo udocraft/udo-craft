@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { jsonPost, signedInUser } from "../../_test/helpers";
 
-const state = vi.hoisted(() => ({ owned: true, stored: [] as Record<string, unknown>[] }));
+const state = vi.hoisted(() => ({ owned: true, stored: [] as Record<string, unknown>[], saved: [] as Record<string, unknown>[] }));
 
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => {
@@ -10,7 +10,7 @@ vi.mock("@/lib/supabase/server", () => ({
   },
 }));
 vi.mock("@/lib/supabase/service", () => ({
-  createServiceClient: () => ({ from: () => ({ insert: async (row: Record<string, unknown>) => { state.stored.push(row); return { error: null }; } }) }),
+  createServiceClient: () => ({ rpc: async (fn: string) => ({ data: fn === "integrations_load" ? state.saved : true, error: null }), from: () => ({ insert: async (row: Record<string, unknown>) => { state.stored.push(row); return { error: null }; } }) }),
 }));
 
 const leadId = "7d7f2b0e-95e7-4a3c-8c6f-0c1a3f1a9d11";
@@ -24,6 +24,7 @@ describe("POST /api/cabinet/telegram-link", () => {
     vi.resetModules();
     state.owned = true;
     state.stored = [];
+    state.saved = [];
     vi.stubEnv("NEXT_PUBLIC_TELEGRAM_BOT_USERNAME", "@udo_test_bot");
   });
   afterEach(() => vi.unstubAllEnvs());
@@ -40,6 +41,14 @@ describe("POST /api/cabinet/telegram-link", () => {
 
   it("503 when the bot is not configured", async () => {
     vi.stubEnv("NEXT_PUBLIC_TELEGRAM_BOT_USERNAME", "");
+    expect((await post({ lead_id: leadId })).status).toBe(503);
+  });
+
+  it("uses the bot saved in the admin, and none when it is switched off there", async () => {
+    state.saved = [{ provider: "telegram_client", enabled: true, config: { username: "saved_bot" }, secrets: { bot_token: "t" } }];
+    expect((await (await post({ lead_id: leadId })).json()).url).toContain("https://t.me/saved_bot?start=");
+    vi.resetModules();
+    state.saved[0].enabled = false;
     expect((await post({ lead_id: leadId })).status).toBe(503);
   });
 

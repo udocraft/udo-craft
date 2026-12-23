@@ -172,12 +172,12 @@ function OrdersBoard() {
   const [keycrmEnabled, setKeycrmEnabled] = useState(false);
 
   useEffect(() => {
-    fetch("/api/settings?key=keycrm")
+    fetch("/api/keycrm/settings")
       .then(res => res.json())
       .then(data => {
         if (data && !data.error) {
-          setKeycrmEnabled(data.value.enabled);
-          if (data.value.auto_sync) {
+          setKeycrmEnabled(data.enabled);
+          if (data.auto_sync) {
             handleKeycrmSync();
           }
         }

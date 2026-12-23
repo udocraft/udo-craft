@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { liveIntegration } from "@udo/shared/integrations";
 import { createServiceClient } from "@/lib/supabase/service";
 import { rateLimit } from "@/lib/rate-limit";
 import { verifyTelegramLogin } from "@/lib/auth/telegram";
@@ -14,7 +15,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
 
-  const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const botToken = (await liveIntegration(createServiceClient(), "telegram_client"))?.secrets.bot_token;
   if (!botToken) return NextResponse.json({ error: "Telegram login is not configured" }, { status: 503 });
 
   const parsed = await parseJsonBody(req, TelegramLoginRequestSchema);

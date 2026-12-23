@@ -128,21 +128,11 @@ Use "Production" environment for `main` branch values, "Preview" for staging (`u
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (server-only, never expose) |
 | `NEXT_PUBLIC_APP_URL` | `https://admin.u-do-craft.store` |
 | `NEXT_PUBLIC_CLIENT_URL` | `https://u-do-craft.store` (links from the bot to the shop) |
-| `TELEGRAM_BOT_TOKEN` | Client bot, from @BotFather |
-| `TELEGRAM_BOT_USERNAME` | Client bot name without `@` |
-| `TELEGRAM_WEBHOOK_SECRET` | Any random string of letters and digits |
-| `TELEGRAM_TEAM_BOT_TOKEN` | Team bot, from @BotFather |
-| `TELEGRAM_TEAM_BOT_USERNAME` | Team bot name without `@` |
-| `TELEGRAM_TEAM_WEBHOOK_SECRET` | Another random string |
-| `TELEGRAM_TEAM_CHAT_ID` | Id of the team's group. Send `/id` there to get it |
 | `TELEGRAM_SERVERLESS` | `true` when the bots run on Telegram Serverless |
 | `TELEGRAM_MINI_APP_URL` | Optional. Adds a Mini App button to the client bot |
-| `INSTAGRAM_ACCESS_TOKEN` | From the Meta app. Renewed automatically every week |
-| `INSTAGRAM_APP_SECRET` | Instagram app secret from the Meta app |
-| `INSTAGRAM_VERIFY_TOKEN` | Any random string, the same one as in the Meta webhook form |
 | `INSTAGRAM_HUMAN_AGENT` | Optional. `true` only after Meta approves the Human Agent feature |
 | `INBOX_DISPATCH_SECRET` | Random string, the same in admin and client |
-| `CRON_SECRET` | Random string. Vercel sends it with the weekly token renewal |
+| `CRON_SECRET` | Random string. Vercel sends it with the scheduled jobs: Instagram token renewal and the payment check |
 | `RESEND_WEBHOOK_SECRET` | Required in production. Svix signing secret from Resend; inbound email is rejected without it |
 | `OTP_PEPPER` | Required. Random 32+ byte secret used to hash password-reset codes |
 | `IMAGE_PROXY_ALLOWED_HOSTS` | Required for the image proxy. Comma-separated hosts (`*.supabase.co` allowed). Empty means no images load |
@@ -165,25 +155,58 @@ Use "Production" environment for `main` branch values, "Preview" for staging (`u
 
 ---
 
-## Message channels (Telegram and Instagram)
+## Integrations (payments, delivery, KeyCRM, Telegram, Instagram)
 
-Apply the migration `20261223000000_multichannel_inbox.sql` **before** deploying the apps: the
-new code needs its tables. The old code keeps working after the migration.
+Keys are pasted in the admin: **Налаштування → Інтеграції**. Only administrators see this list.
+Keys are stored encrypted in Supabase Vault, and the browser never gets them back.
+For each integration: paste the keys → **Зберегти й перевірити** → turn the switch on. The switch
+stays locked until the check passes.
+
+Old variables (`TELEGRAM_BOT_TOKEN`, `INSTAGRAM_ACCESS_TOKEN`, `KEYCRM_API_KEY` and the like) still
+work until keys are saved in the admin. After that they can be removed.
+
+Before the first deploy, apply `20261223000000_multichannel_inbox.sql` and then
+`20261224000000_integrations_and_payments.sql`. Apply them **before** deploying the apps.
+
+### Card payments
+
+One payment system is live at a time. Turning on the second turns the first off. A manager opens an
+order → **Оплата карткою** → sends a link for the full amount, a 50% deposit or another amount.
+The order becomes paid only after our server gets the status and amount from the bank.
+
+**monobank**: paste the acquiring token from web.monobank.ua. For fiscal receipts connect ПРРО in
+the monobank cabinet; the order's items are sent with each payment.
+
+**Portmone**: paste the Payee ID, login, password and signature key from your Portmone manager. Ask
+the manager to turn on JSON notifications to `https://u-do-craft.store/api/payments/webhook`.
+Portmone payments need a separate fiscal solution.
+
+If a notification is lost, the payment is found when the customer returns to the page, when a
+manager presses **Оновити**, or by the daily check at 04:00 UTC (needs `CRON_SECRET`).
+
+### Nova Poshta
+
+Paste the API key, then choose the branch you send from. **Створити ТТН** on the order page creates
+a real waybill. It can be deleted there until the parcel is handed over.
+
+### KeyCRM
+
+Paste the API key. Orders are only imported from KeyCRM; website orders are not sent there.
 
 ### Telegram
 
-1. Create the team bot in @BotFather. In **Bot Settings → Group Privacy** turn privacy off,
-   otherwise the bot does not see replies in the group.
-2. Create a private group, turn on **Topics**, add the team bot as an administrator with the
-   right to manage topics.
-3. Add the Telegram variables from the table above, except `TELEGRAM_TEAM_CHAT_ID`, and deploy.
-4. Connect the bots, either way:
-   - Telegram Serverless: follow [serverless/telegram/README.md](serverless/telegram/README.md).
-   - Normal webhook: Налаштування → Інтеграції → Канали повідомлень → **Підключити**.
-5. Send `/id` in the group, save the answer as `TELEGRAM_TEAM_CHAT_ID` and redeploy.
-6. Each manager opens Налаштування → Інтеграції and presses **Прив'язати мій Telegram**.
+1. Create two bots in @BotFather: one for clients and one for the team. For the team bot turn
+   **Bot Settings → Group Privacy** off, otherwise it does not see replies in the group.
+2. Paste both tokens and turn both bots on. This also sets their webhooks.
+   For Telegram Serverless follow [serverless/telegram/README.md](serverless/telegram/README.md) instead.
+3. Create a private group, turn on **Topics**, add the team bot as an administrator with the right
+   to manage topics. Send `/id` there and paste the answer as the group ID.
+4. Each manager opens Налаштування → Інтеграції and presses **Прив'язати мій Telegram**.
    Without this their replies in the group are not sent to clients.
-7. In the CMS set the Telegram contact to the client bot's link.
+5. In the CMS set the Telegram contact to the client bot's link.
+
+"Sign in with Telegram" on the website also needs `NEXT_PUBLIC_TELEGRAM_BOT_ID` in the client app, a
+new build, and the site's domain set in @BotFather.
 
 ### Instagram
 
@@ -192,15 +215,14 @@ new code needs its tables. The old code keeps working after the migration.
 2. Create an app at developers.facebook.com with **Instagram API with Instagram Login**, add the
    account and generate a token with `instagram_business_basic` and
    `instagram_business_manage_messages`.
-3. Add the Instagram variables and deploy.
-4. In the Meta app set the webhook to `https://admin.u-do-craft.store/api/instagram/webhook`
-   with the value of `INSTAGRAM_VERIFY_TOKEN`, and subscribe to `messages` and
+3. Paste the token and the Instagram app secret in the admin. The card then shows a Callback URL and
+   a Verify token: enter both in the Meta app's webhook form and subscribe to `messages` and
    `messaging_postbacks`.
-5. Press **Підключити** in Канали повідомлень.
-6. Publish the app. Until Meta grants access to these permissions, only people with a role in the
+4. Turn the switch on. The check cannot prove the app secret: send a test message to do that.
+5. Publish the app. Until Meta grants access to these permissions, only people with a role in the
    app can be tested.
 
-Instagram accepts replies for 24 hours after the client's last message.
+Instagram accepts replies for 24 hours after the client's last message. The token is renewed every week.
 
 ---
 

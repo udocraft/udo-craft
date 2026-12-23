@@ -1,4 +1,5 @@
 import type { createServiceClient } from "@/lib/supabase/service";
+import { live } from "@/lib/integrations/live";
 import { telegram } from "./telegram-api";
 
 /** Only these three moves are announced to the client. */
@@ -16,10 +17,11 @@ export function statusTextForClient(leadId: string, status: string): string | nu
 
 /** Tells the client on Telegram, if they linked it. Never throws and never blocks the status change. */
 export async function notifyOrderStatus(service: ReturnType<typeof createServiceClient>, leadId: string, status: string): Promise<void> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
   const text = statusTextForClient(leadId, status);
-  if (!token || !text) return;
+  if (!text) return;
   try {
+    const token = (await live("telegram_client"))?.secrets.bot_token;
+    if (!token) return;
     const { data: lead } = await service.from("leads").select("conversation_id").eq("id", leadId).maybeSingle();
     if (!lead?.conversation_id) return;
     const { data: accounts } = await service
