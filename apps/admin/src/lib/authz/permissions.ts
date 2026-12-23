@@ -30,7 +30,6 @@ export function permissionForAdminApi(request: NextRequest): AdminPermission | n
   if (pathname.startsWith("/api/ai/")) return "ai.generate";
   if (pathname.startsWith("/api/erp")) return isMutation ? "erp.manage" : "erp.read";
   if (pathname.startsWith("/api/keycrm")) return "erp.manage";
-  if (pathname.startsWith("/api/production")) return "erp.read";
 
   if (
     pathname.startsWith("/api/categories") ||

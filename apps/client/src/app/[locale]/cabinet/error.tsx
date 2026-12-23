@@ -29,12 +29,7 @@ export default function CabinetError({
           <Button onClick={reset} variant="primary">
             {t("retry")}
           </Button>
-          <Link
-            href="/"
-            className="inline-flex items-center border border-border hover:bg-accent text-foreground font-medium text-sm px-6 py-3 rounded-full transition-all"
-          >
-            {t("home")}
-          </Link>
+          <Button asChild variant="outline"><Link href="/">{t("home")}</Link></Button>
         </div>
       </div>
     </div>

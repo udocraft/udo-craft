@@ -2,7 +2,9 @@
 
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Clock, Monitor, MousePointerClick, RefreshCw, Smartphone, Tablet } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
+import { orderHref } from "@/lib/leads/links";
 import { DashboardPage } from "@/components/dashboard-page";
 import { AdminEmptyState, AdminSearch, AdminTablePanel, AdminToolbar } from "@/components/admin-layout";
 import { Badge } from "@/components/ui/badge";
@@ -32,7 +34,7 @@ interface Visitor {
   dropped_cart: boolean;
   conversion_time_ms: number | null;
   events: VisitorEvent[];
-  leads: unknown[];
+  leads: { id: string; customer_data?: { name?: string } }[];
 }
 
 // ── Helpers (module-level: no re-creation per render) ─────────────────────────
@@ -77,6 +79,7 @@ function BehaviorBadge({ v }: { v: Visitor }) {
 const VisitorRow = memo(function VisitorRow({ v }: { v: Visitor }) {
   const first = v.events[0];
   const geo = first?.metadata?.geo;
+  const order = v.leads[v.leads.length - 1];
 
   return (
     <TableRow>
@@ -97,6 +100,11 @@ const VisitorRow = memo(function VisitorRow({ v }: { v: Visitor }) {
       </TableCell>
       <TableCell className="px-4 py-3">
         <BehaviorBadge v={v} />
+        {order && (
+          <Link href={orderHref(order.id)} className="mt-1 block max-w-40 truncate text-sm text-primary hover:underline">
+            {order.customer_data?.name || "Відкрити замовлення"}
+          </Link>
+        )}
       </TableCell>
       <TableCell className="px-4 py-3">
         <div className="flex items-center gap-3 text-xs font-medium tabular-nums text-muted-foreground">

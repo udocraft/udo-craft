@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { listUserRoles } from "@/lib/authz/memberships";
+import { clientHref, clientKey, orderHref } from "@/lib/leads/links";
 
 type SearchResult = {
   id: string;
@@ -50,11 +51,23 @@ export async function GET(request: NextRequest) {
   const query = (new URL(request.url).searchParams.get("q") || "").trim().toLowerCase();
   const service = createServiceClient();
 
-  const [leadsRes, productsRes, categoriesRes, usersRes] = await Promise.all([
-    service.from("leads").select("id,status,customer_data,total_amount_cents,created_at").order("created_at", { ascending: false }).limit(80),
+  // The newest orders are matched here; older ones are found by the database.
+  // Characters with a meaning in its filter language are dropped.
+  const safe = query.replace(/[^\p{L}\p{N}@.+\-_ ]/gu, "").trim();
+  const LEAD_FIELDS = "id,status,customer_data,total_amount_cents,created_at";
+  const olderLeads = safe.length < 2 ? null : service
+    .from("leads")
+    .select(LEAD_FIELDS)
+    .or(["name", "email", "phone", "company", "keycrm_id"].map((field) => `customer_data->>${field}.ilike."%${safe}%"`).join(","))
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  const [leadsRes, productsRes, categoriesRes, usersRes, olderRes] = await Promise.all([
+    service.from("leads").select(LEAD_FIELDS).order("created_at", { ascending: false }).limit(80),
     service.from("products").select("id,name,slug,is_active").order("created_at", { ascending: false }).limit(80),
     service.from("categories").select("id,name,slug,is_active").order("sort_order", { ascending: true }).limit(80),
     service.auth.admin.listUsers({ perPage: 80 }),
+    olderLeads,
   ]);
 
   if (leadsRes.error) return NextResponse.json({ error: leadsRes.error.message }, { status: 500 });
@@ -63,11 +76,12 @@ export async function GET(request: NextRequest) {
   if (usersRes.error) return NextResponse.json({ error: usersRes.error.message }, { status: 500 });
   const rolesByUser = await listUserRoles(usersRes.data.users.map((adminUser) => adminUser.id));
 
-  const leads = leadsRes.data || [];
+  if (olderRes?.error) console.error("[search] older orders failed:", olderRes.error.message);
+  const leads = [...new Map([...(leadsRes.data || []), ...(olderRes?.data ?? [])].map((lead) => [lead.id, lead])).values()];
   const orderResults: SearchResult[] = leads
     .filter((lead) => {
       const customer = lead.customer_data as Record<string, unknown> | null;
-      return matches(query, lead.id, shortId(lead.id), lead.status, customer?.name, customer?.email, customer?.phone, customer?.company);
+      return matches(query, lead.id, shortId(lead.id), lead.status, customer?.name, customer?.email, customer?.phone, customer?.company, customer?.keycrm_id);
     })
     .slice(0, 8)
     .map((lead) => {
@@ -77,7 +91,7 @@ export async function GET(request: NextRequest) {
         type: "order",
         title: `#${shortId(lead.id)} · ${customer.name || "Без імені"}`,
         subtitle: [customer.company, customer.email, lead.status].filter(Boolean).join(" · "),
-        url: `/orders?leadId=${lead.id}`,
+        url: orderHref(lead.id),
         actionLabel: "Відкрити",
       };
     });
@@ -85,7 +99,7 @@ export async function GET(request: NextRequest) {
   const clientMap = new Map<string, SearchResult>();
   for (const lead of leads) {
     const customer = (lead.customer_data || {}) as Record<string, string>;
-    const key = customer.email || customer.phone || customer.name || lead.id;
+    const key = clientKey(lead);
     if (!matches(query, customer.name, customer.email, customer.phone, customer.company)) continue;
     if (!clientMap.has(key)) {
       clientMap.set(key, {
@@ -93,7 +107,7 @@ export async function GET(request: NextRequest) {
         type: "client",
         title: customer.name || customer.company || "Клієнт",
         subtitle: [customer.company, customer.email || customer.phone].filter(Boolean).join(" · "),
-        url: `/clients?search=${encodeURIComponent(customer.email || customer.phone || customer.name || "")}`,
+        url: clientHref(key),
         actionLabel: "Переглянути",
       });
     }
@@ -131,7 +145,7 @@ export async function GET(request: NextRequest) {
       type: "user",
       title: adminUser.user_metadata?.full_name || adminUser.email || "Користувач",
       subtitle: [adminUser.email, rolesByUser.get(adminUser.id) || "client"].filter(Boolean).join(" · "),
-      url: "/users",
+      url: `/users/${adminUser.id}`,
       actionLabel: "Керувати",
     }));
 

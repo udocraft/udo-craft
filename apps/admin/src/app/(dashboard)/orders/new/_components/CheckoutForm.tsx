@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ChevronRight, X, Upload, Plus } from "lucide-react";
 import type { CartItem } from "./CartSummary";
-import { PREDEFINED_TAGS, DELIVERY_OPTIONS } from "../_lib/constants";
+import { PREDEFINED_TAGS, DELIVERY_OPTIONS, SOCIAL_NETWORKS } from "../_lib/constants";
 import { useCipherText } from "./useCipherText";
 
 export interface ContactData {
@@ -105,7 +105,7 @@ export function CheckoutForm({
               <div className="flex gap-2">
                 <select value={contact.socialNetwork} onChange={set("socialNetwork")}
                   className="h-11 shrink-0 rounded-xl border border-border/40 bg-background/50 px-3 text-sm font-bold focus:bg-background transition-all outline-none">
-                  {["Instagram", "Telegram", "Facebook", "TikTok", "Viber"].map((s) => (
+                  {SOCIAL_NETWORKS.map((s) => (
                     <option key={s} value={s}>{s}</option>
                   ))}
                 </select>

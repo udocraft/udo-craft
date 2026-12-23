@@ -1,13 +1,14 @@
 "use client";
 
+import { useParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { AdminSection, AdminTablePanel } from "@/components/admin-layout";
 import { DetailPage } from "@/components/page-templates";
 import { docNumber, fmtDate, useDocs, type Transfer } from "../../_lib/documents";
 
-export default function TransferPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default function TransferPage() {
+  const { id } = useParams<{ id: string }>();
   const { items, loading } = useDocs<Transfer>("/api/erp/transfers");
   const t = items.find((x) => x.id === id);
 

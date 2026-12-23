@@ -5,7 +5,11 @@ export interface InvoiceItem {
   size: string;
   color: string;
   quantity: number;
+  /** Final garment price per unit; the volume discount is already in it. */
   unitPriceCents: number;
+  /** Garment price per unit before the discount, to show how much was taken off. */
+  listPriceCents?: number;
+  /** Print price per unit. */
   printCostCents?: number;
   printAreaLabel?: string;
   printUrl?: string;
@@ -31,14 +35,16 @@ export interface InvoiceData {
   createdAt?: Date;
 }
 
-const DISCOUNT_TIERS = [
-  { min: 100, pct: 15 },
-  { min: 50,  pct: 12 },
-  { min: 10,  pct: 5  },
-];
-
-function getDiscount(qty: number): number {
-  return DISCOUNT_TIERS.find((t) => qty >= t.min)?.pct ?? 0;
+/** Prices of one row. They come from the order as they are; nothing is discounted here again. */
+export function invoiceRow(item: Pick<InvoiceItem, "quantity" | "unitPriceCents" | "listPriceCents" | "printCostCents">) {
+  const print = item.printCostCents ?? 0;
+  const list = Math.max(item.listPriceCents ?? 0, item.unitPriceCents);
+  return {
+    unitCents: item.unitPriceCents + print,
+    listCents: list + print,
+    discountPct: list > 0 ? Math.round((1 - item.unitPriceCents / list) * 100) : 0,
+    totalCents: (item.unitPriceCents + print) * item.quantity,
+  };
 }
 
 function fmt(cents: number): string {
@@ -323,10 +329,7 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
 
   for (let i = 0; i < data.items.length; i++) {
     const item = data.items[i];
-    const discPct  = getDiscount(item.quantity);
-    const unitFinal = item.unitPriceCents * (1 - discPct / 100);
-    const printCost = item.printCostCents ?? 0;
-    const rowTotal  = (unitFinal + printCost / item.quantity) * item.quantity;
+    const { unitCents, listCents, discountPct: discPct, totalCents: rowTotal } = invoiceRow(item);
     grandTotal += rowTotal;
 
     const layerLines = (item.layers ?? []).map((l) => {
@@ -400,10 +403,10 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
     doc.setFont("Cousine", "normal");
     doc.setFontSize(8);
     doc.setTextColor(...MGRAY);
-    doc.text(fmt(item.unitPriceCents), C.price, y + 6.5);
+    doc.text(fmt(listCents), C.price, y + 6.5);
     if (discPct > 0) {
       doc.setTextColor(...GREEN);
-      doc.text(fmt(unitFinal), C.price, y + 11.5);
+      doc.text(fmt(unitCents), C.price, y + 11.5);
     }
 
     // Discount

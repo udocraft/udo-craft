@@ -6,6 +6,8 @@ export const PREDEFINED_TAGS = [
   { id: "new_client", label: "Новий клієнт",  color: "#0284c7", bg: "#e0f2fe" },
 ] as const;
 
+export const SOCIAL_NETWORKS = ["Instagram", "Telegram", "Facebook", "TikTok", "Viber"] as const;
+
 export const DELIVERY_OPTIONS = [
   { id: "nova_poshta", label: "Нова Пошта",  desc: "2–3 робочих дні" },
   { id: "pickup",      label: "Самовивіз",   desc: "Львів, Джерельна, 69, офіс 10" },

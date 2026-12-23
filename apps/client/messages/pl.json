@@ -691,12 +691,14 @@
       "attachLabel": "Dołącz plik",
       "loading": "Ładowanie wiadomości...",
       "empty": "Brak wiadomości",
-      "fileTooLarge": "\"{name}\" przekracza 10 MB",
-      "sendError": "Nie udało się wysłać wiadomości. Spróbuj ponownie."
+      "sendError": "Nie udało się wysłać wiadomości. Spróbuj ponownie.",
+      "loadError": "Nie udało się wczytać wiadomości."
     },
     "files": {
       "empty": "Brak plików",
-      "openFile": "Otwórz plik"
+      "openFile": "Otwórz plik",
+      "notUploaded": "Nie przesłano pliku {name}, dlatego nic nie zostało wysłane. Spróbuj ponownie lub usuń plik.",
+      "tooMany": "Maksymalna liczba plików: {n}"
     },
     "nav": {
       "orders": "Zamówienia",
@@ -705,7 +707,9 @@
     },
     "orders": {
       "title": "Moje zamówienia",
-      "subtitle": "Śledź status, pliki i czat każdego zamówienia"
+      "subtitle": "Śledź status, pliki i czat każdego zamówienia",
+      "loadError": "Nie udało się wczytać zamówień. Sprawdź połączenie i spróbuj ponownie.",
+      "number": "Zamówienie {id}"
     },
     "tracking": {
       "title": "Postęp zamówienia",
@@ -760,7 +764,9 @@
       "confirm": "Potwierdź nowe hasło",
       "confirmPlaceholder": "Powtórz nowe hasło",
       "changing": "Zmienianie...",
-      "change": "Zmień hasło"
+      "change": "Zmień hasło",
+      "show": "Pokaż hasło",
+      "hide": "Ukryj hasło"
     },
     "prints": {
       "title": "Moje nadruki",
@@ -779,7 +785,16 @@
         "uploaded": "W weryfikacji",
         "approved": "Zatwierdzony",
         "rejected": "Odrzucony"
-      }
+      },
+      "cancel": "Anuluj"
+    },
+    "notify": {
+      "manager": "Menedżer U:DO",
+      "message": "Nowa wiadomość",
+      "open": "Otwórz",
+      "order": "Nowe zamówienie",
+      "orderText": "Na Twoim koncie pojawiło się nowe zamówienie.",
+      "status": "Status zamówienia: {status}"
     }
   },
   "popup": {
@@ -1285,7 +1300,8 @@
     "state": {
       "restored": "Przywrócono poprzednią sesję edycji",
       "chooseGarmentSize": "Wybierz rozmiar.",
-      "choosePrintSizes": "Wybierz rozmiar dla każdego nadruku."
+      "choosePrintSizes": "Wybierz rozmiar dla każdego nadruku.",
+      "uploadFailed": "Nie udało się zapisać pliku nadruku. Sprawdź połączenie i spróbuj ponownie."
     },
     "qty": {
       "fromQty": "od {n}",
@@ -1305,7 +1321,11 @@
       "itemNote": "Uwaga do pozycji",
       "notePlaceholder": "Specjalne życzenia...",
       "decrease": "Zmniejsz ilość",
-      "increase": "Zwiększ ilość"
+      "increase": "Zwiększ ilość",
+      "toNext": "Jeszcze {n} szt. do rabatu −{pct}%",
+      "units": "{n} szt.",
+      "details": "Szczegóły ceny",
+      "tiers": "Rabaty ilościowe"
     },
     "layout": {
       "removeBgTitle": "Usuwanie tła za pomocą AI",
@@ -1541,13 +1561,20 @@
     },
     "buy": {
       "chooseSize": "Wybierz rozmiar",
-      "choosePrintSize": "Wybierz rozmiar nadruku"
+      "choosePrintSize": "Wybierz rozmiar nadruku",
+      "enterQuantity": "Podaj ilości"
     },
     "leave": {
       "title": "Opuścić edytor?",
       "text": "Niezapisane zmiany zostaną utracone.",
       "stay": "Zostań",
       "go": "Wyjdź"
+    },
+    "multi": {
+      "on": "Kilka rozmiarów i kolorów",
+      "off": "Jeden rozmiar i kolor",
+      "chosen": "Wybrano: {n}",
+      "textHidden": "Na tym kolorze nie widać tekstu. Zmień kolor tekstu."
     }
   },
   "sizeChart": {

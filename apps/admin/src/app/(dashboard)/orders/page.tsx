@@ -5,6 +5,7 @@ import { updateLeadStatus } from "@/lib/leads/status";
 import { Suspense, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebouncedCallback } from "use-debounce";
+import { useLinkedLead } from "@/lib/leads/use-linked-lead";
 import { PREDEFINED_TAGS } from "@udo/shared";
 import { createClient } from "@/lib/supabase/client";
 import { playNotificationTone } from "@/lib/notifications";
@@ -279,12 +280,7 @@ function OrdersBoard() {
   }, [fetchLeads]);
 
   useEffect(() => { fetchLeads(); }, [fetchLeads]);
-  useEffect(() => {
-    const leadId = searchParams.get("leadId");
-    if (!leadId || !leads.length) return;
-    const found = leads.find((l) => l.id === leadId);
-    if (found) setSelectedLead(found);
-  }, [leads, searchParams]);
+  useLinkedLead(searchParams.get("leadId"), leads, loading, setSelectedLead);
   useEffect(() => {
     if (selectedLead) {
       const fresh = leads.find((l) => l.id === selectedLead.id);

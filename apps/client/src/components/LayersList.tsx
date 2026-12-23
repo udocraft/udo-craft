@@ -145,15 +145,8 @@ export default function LayersList({
             <div
               draggable onDragStart={(e) => handleDragStart(e, idx, layer.id)}
               onDragOver={(e) => handleDragOver(e, idx)} onDragEnd={handleDragEnd}
-              onClick={() => onSelect(isActive ? null : layer.id)}
-              role="button" tabIndex={0} aria-pressed={isActive}
-              onKeyDown={(e) => {
-                if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
-                e.preventDefault();
-                onSelect(isActive ? null : layer.id);
-              }}
               className={[
-                "relative rounded-xl border cursor-pointer select-none transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "relative rounded-xl border select-none transition-all",
                 draggingId === layer.id ? "opacity-30 scale-95" : "",
                 isActive
                   ? isText ? "border-violet-400 shadow-sm shadow-violet-100 bg-violet-50/50" : "border-primary shadow-sm bg-primary/5"
@@ -166,7 +159,11 @@ export default function LayersList({
                   onTouchStart={(e) => onTouchStart(e, idx)} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
                   <GripVertical className="size-3.5" />
                 </div>
-                <div className="size-10 rounded-lg overflow-hidden shrink-0 flex items-center justify-center border border-border/40"
+                <button
+                  type="button" aria-pressed={isActive} onClick={() => onSelect(isActive ? null : layer.id)}
+                  className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                <span className="size-10 rounded-lg overflow-hidden shrink-0 flex items-center justify-center border border-border/40"
                   style={{ background: isText && readableInk(layer.textColor ?? INK_BLACK, CHECKER_LIGHT) !== (layer.textColor ?? INK_BLACK) ? INK_BLACK : `repeating-conic-gradient(${CHECKER_LIGHT} 0% 25%, transparent 0% 50%) 0 0 / 8px 8px` }}>
                   {isText ? (
                     <svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
@@ -179,12 +176,12 @@ export default function LayersList({
                   ) : (
                     <img src={layer.url} alt="" className="size-full object-contain" />
                   )}
-                </div>
-                <div className="flex-1 min-w-0 px-2">
-                  <p className="text-sm font-medium truncate leading-tight text-foreground">
+                </span>
+                <span className="block flex-1 min-w-0 px-2">
+                  <span className="block text-sm font-medium truncate leading-tight text-foreground">
                     {isText ? (layer.textContent?.replace(/\n/g, " ").slice(0, 24) || t("canvas.defaultText")) : layer.file?.name}
-                  </p>
-                  <div className="flex items-center gap-1 mt-0.5">
+                  </span>
+                  <span className="flex items-center gap-1 mt-0.5">
                     {isText ? (
                       <span className="inline-flex items-center gap-0.5 text-xs px-1.5 py-0.5 rounded-full font-semibold bg-violet-100 text-violet-700">
                         <Type className="size-2.5" /> {t("tabs.text")}
@@ -192,8 +189,9 @@ export default function LayersList({
                     ) : (
                       <PrintTypeBadge typeId={layer.type} small types={printTypes} />
                     )}
-                  </div>
-                </div>
+                  </span>
+                </span>
+                </button>
                 <div className="flex items-center shrink-0" onPointerDown={(e) => e.stopPropagation()}>
                   {onDuplicate && (
                     <button type="button" onClick={(e) => { e.stopPropagation(); onDuplicate(layer.id); }} title={t("toolbar.duplicate")} aria-label={t("toolbar.duplicate")}

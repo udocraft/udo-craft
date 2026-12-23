@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/link-button";
 import { cn } from "@/lib/utils";
 import { DashboardPage } from "@/components/dashboard-page";
 import { AdminTabs } from "@/components/admin-layout";
@@ -64,10 +64,10 @@ export function ListPage<T extends string = string>({
         <>
           {actions}
           {createHref && (
-            <Button size="sm" nativeButton={false} render={<Link href={createHref} aria-label={createLabel} />}>
+            <LinkButton href={createHref} aria-label={createLabel} size="sm">
               <Plus className="size-4" />
               <span className="hidden sm:inline">{createLabel}</span>
-            </Button>
+            </LinkButton>
           )}
         </>
       }
@@ -113,9 +113,9 @@ export function FormPage({
         <div className="flex-1 space-y-6 px-4 py-6 md:px-6">{children}</div>
         <div className="sticky bottom-0 z-10 flex items-center justify-end gap-2 border-t border-border bg-background px-4 py-3 md:px-6">
           {extraActions && <div className="mr-auto flex items-center gap-2">{extraActions}</div>}
-          <Button variant="outline" size="sm" nativeButton={false} render={<Link href={backHref} />}>
+          <LinkButton href={backHref} variant="outline" size="sm">
             Скасувати
-          </Button>
+          </LinkButton>
           <Button type="submit" size="sm" disabled={submitting}>
             {submitting ? "Збереження..." : submitLabel}
           </Button>

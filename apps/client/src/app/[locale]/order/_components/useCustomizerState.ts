@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useCustomizer, discountPctForQty, type PrintLayer, type SidebarTabId } from "@udo/shared";
+import { useCustomizer, discountPctForQty, nextDiscountTier, printLayerUnitCents, type PrintLayer, type SidebarTabId } from "@udo/shared";
 import type { Product, PrintZonesMap, Material, ProductColorVariant } from "@udo/shared";
 import { type PrintTypePricingRow } from "@/components/LayersPanel";
 import { toast } from "sonner";
@@ -15,6 +15,11 @@ import { hydrateSharePayload } from "../_lib/customizerShare";
 import { INK_BLACK, readableInk } from "@/lib/canvas-colors";
 import { LayerHistory } from "../_lib/layerHistory";
 import { closestPrintSize } from "../_lib/printSize";
+import { linesFromPick, pickFromLines, togglePickColor, totalQuantity, type VariantLine, type VariantPick } from "../_lib/variantPick";
+import { composeMockup } from "../_lib/mockups";
+import { layersToUpload, uploadFiles, uploadLayers } from "../_lib/uploads";
+import { dataUrlToFile } from "../_lib/dataUrlToFile";
+import { garmentSides, sidePhoto } from "@/lib/garment-image";
 
 interface ProductWithConfig extends Product {
   size_chart_id?: string | null;
@@ -26,11 +31,12 @@ interface UseCustomizerStateProps {
   printZones: PrintZonesMap;
   materials: Material[];
   variants: ProductColorVariant[];
-  onAdd: (item: CartItem) => void;
+  /** One item per size and colour of the design. */
+  onAdd: (items: CartItem[]) => void;
   initialSize?: string;
   initialColor?: string;
-  initialLayers?: PrintLayer[];
-  existingMockupUploadedUrl?: string;
+  /** The design being edited: its lines in the cart. */
+  editItems?: CartItem[];
   initialSharePayload?: CustomizerSharePayload;
 }
 
@@ -42,12 +48,12 @@ export function useCustomizerState({
   onAdd,
   initialSize,
   initialColor,
-  initialLayers,
-  existingMockupUploadedUrl,
+  editItems,
   initialSharePayload,
 }: UseCustomizerStateProps) {
   const t = useTranslations("editor");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const capturePrintsRef = useRef<(() => string) | null>(null);
   const canvasSaveRef = useRef<(() => string) | null>(null);
   const fabricCanvasRef = useRef<import("fabric").fabric.Canvas | null>(null);
   const [activeTab, setActiveTab] = useState<SidebarTabId | null>(null);
@@ -72,7 +78,6 @@ export function useCustomizerState({
     addLayer: addLayerFromHook,
     addTextLayer: addTextLayerFromHook,
     resolveLayerPrice: resolveLayerPriceFromHook,
-    handleAddToCart: handleAddToCartFromHook,
   } = useCustomizer({ uploadUrl: "/api/upload", uploadResponseKey: "urls[0]" });
 
   void setLayers;
@@ -83,29 +88,73 @@ export function useCustomizerState({
 
   // ── Draft persistence ─────────────────────────────────────────────────
   const { loadDraft, saveDraft, clearDraft } = useCustomizerDraft(product.id);
-  const draft = useRef(loadDraft()).current; // load once synchronously before state init
-  const sharedDraft = useRef(initialSharePayload ? hydrateSharePayload(initialSharePayload) : null).current;
+  // A design from the cart is edited as it is there; the draft belongs to the next, unfinished one.
+  const editing = useRef(editItems && editItems.length > 0 ? editItems : null).current;
+  const draft = useRef(editing ? null : loadDraft()).current; // load once synchronously before state init
+  const sharedDraft = useRef(!editing && initialSharePayload ? hydrateSharePayload(initialSharePayload) : null).current;
+  const saved = sharedDraft ?? draft;
+  const designGroupId = useRef(editing?.[0].designGroupId ?? crypto.randomUUID()).current;
 
-  const [selectedSize, setSelectedSize] = useState(initialSize ?? sharedDraft?.selectedSize ?? draft?.selectedSize ?? "");
-  const [selectedColor, setSelectedColor] = useState(initialColor ?? sharedDraft?.selectedColor ?? draft?.selectedColor ?? defaultColor);
-  const initialVariant = (() => {
-    const colorToMatch = initialColor ?? sharedDraft?.selectedColor ?? draft?.selectedColor;
-    return colorToMatch
-      ? (variants.find((v) => materials.find((m) => m.id === v.material_id)?.name === colorToMatch) ?? variants[0] ?? null)
-      : (variants[0] ?? null);
-  })();
-  const [selectedVariant, setSelectedVariant] = useState(initialVariant);
-  const [quantity, setQuantity] = useState(sharedDraft?.quantity ?? draft?.quantity ?? 1);
-  const [qtyStr, setQtyStr] = useState(String(sharedDraft?.quantity ?? draft?.quantity ?? 1));
+  const [selectedSize, setSelectedSize] = useState(editing?.[0].size ?? initialSize ?? saved?.selectedSize ?? "");
+  const variantOf = (color: string | undefined) =>
+    variants.find((v) => materials.find((m) => m.id === v.material_id)?.name === color);
+  const wantedColor = editing?.[0].color ?? initialColor ?? saved?.selectedColor;
+  /** The colour on the canvas. With several colours chosen it is one of them. */
+  const [selectedColor, setSelectedColor] = useState(
+    // A colour that is no longer sold must not stay in the order under another photo.
+    wantedColor && (variants.length === 0 || variantOf(wantedColor)) ? wantedColor : defaultColor,
+  );
+  const [selectedVariant, setSelectedVariant] = useState(variantOf(wantedColor) ?? variants[0] ?? null);
+  const [singleQuantity, setSingleQuantity] = useState(editing?.[0].quantity ?? saved?.quantity ?? 1);
+
+  // ── Several sizes and colours of one design ───────────────────────────
+  const sizes = Array.isArray(product.available_sizes) ? (product.available_sizes as string[]) : [];
+  const initialPick = useRef<VariantPick | null>(
+    editing ? (editing.length > 1 ? pickFromLines(editing) : null) : saved?.pick ?? null,
+  ).current;
+  const [multi, setMulti] = useState(initialPick !== null);
+  const [pick, setPick] = useState<VariantPick>(initialPick ?? { colors: [], quantities: {} });
+  const lines: VariantLine[] = multi
+    ? linesFromPick(pick, sizes)
+    : [{ color: selectedColor, size: selectedSize, quantity: singleQuantity }];
+  /** Units of the whole design: every size and colour counts towards the discount. */
+  const quantity = totalQuantity(lines);
+  const tierQuantity = Math.max(1, quantity);
+
+  const showColor = (color: string) => {
+    setSelectedColor(color);
+    setSelectedVariant(variantOf(color) ?? variants[0] ?? null);
+  };
+  const toggleMulti = () => {
+    if (!multi) {
+      // Back to what was entered before, unless the single choice was changed meanwhile.
+      const before = linesFromPick(pick, sizes);
+      const same = before.some((l) => l.color === selectedColor && l.size === selectedSize && l.quantity === singleQuantity);
+      if (!same) setPick(pickFromLines([{ color: selectedColor, size: selectedSize, quantity: selectedSize || sizes.length === 0 ? singleQuantity : 0 }]));
+    } else {
+      const first = lines.find((l) => l.color === selectedColor) ?? lines[0];
+      if (first) {
+        showColor(first.color);
+        setSelectedSize(first.size);
+        setSingleQuantity(first.quantity);
+      }
+    }
+    setMulti(!multi);
+  };
+  const togglePickedColor = (color: string) => {
+    const next = togglePickColor(pick, color);
+    setPick(next);
+    if (next.colors.includes(color)) showColor(color);
+    else if (color === selectedColor) showColor(next.colors[0]);
+  };
   const [activeSide, setActiveSide] = useState<string>(() => {
-    if (sharedDraft?.activeSide) return sharedDraft.activeSide;
-    if (draft?.activeSide) return draft.activeSide;
+    if (saved?.activeSide) return saved.activeSide;
     const imgs = (variants[0]?.images && Object.keys(variants[0].images).length > 0
       ? variants[0].images : product.images) as Record<string, string> ?? {};
     return (Object.keys(imgs)[0] ?? "front") as string;
   });
   const [offsetTopMm, setOffsetTopMm] = useState(0);
-  const [itemNote, setItemNote] = useState(sharedDraft?.itemNote ?? draft?.itemNote ?? "");
+  const [itemNote, setItemNote] = useState(editing?.[0].itemNote ?? saved?.itemNote ?? "");
   const [printPricing, setPrintPricing] = useState<PrintTypePricingRow[]>([]);
   /** The last layer resized by hand and its longer side on the canvas. */
   const [resized, setResized] = useState<{ id: string; sizePx: number } | null>(null);
@@ -122,9 +171,8 @@ export function useCustomizerState({
   useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
-    if (initialLayers && initialLayers.length > 0) {
-      // Edit mode — cart item takes priority over any saved draft
-      setLayersWithRef(initialLayers);
+    if (editing) {
+      setLayersWithRef(editing[0].layers ?? []);
     } else if (sharedDraft?.layers && sharedDraft.layers.length > 0) {
       setLayersWithRef(sharedDraft.layers);
     } else if (draft?.layers && draft.layers.length > 0) {
@@ -152,18 +200,16 @@ export function useCustomizerState({
 
   // Derived pricing values
   // Same rules as the server (packages/shared/src/orders.ts), so the cart total is what gets stored.
-  const discountPct = discountPctForQty((product as { discount_grid?: unknown }).discount_grid, quantity);
+  const discountPct = discountPctForQty(product.discount_grid, tierQuantity);
+  const nextDiscount = nextDiscountTier(product.discount_grid, quantity);
   const unitPrice = product.base_price_cents / 100;
   const discounted = Math.round(product.base_price_cents * (1 - discountPct / 100)) / 100;
   const resolveLayerPrice = (layer: PrintLayer): number =>
-    resolveLayerPriceFromHook(layer, quantity, printPricing);
+    resolveLayerPriceFromHook(layer, tierQuantity, printPricing);
   const printCostPerUnit = layers.reduce((sum, layer) => sum + resolveLayerPrice(layer) / 100, 0);
   const total = (discounted + printCostPerUnit) * quantity;
-  const requiresGarmentSize = Array.isArray(product.available_sizes) && product.available_sizes.length > 0;
+  const requiresGarmentSize = !multi && sizes.length > 0;
   const hasIncompletePrintSizes = layers.some((layer) => !layer.sizeLabel);
-  const addDisabledReason = requiresGarmentSize && !selectedSize
-    ? t("state.chooseGarmentSize")
-    : hasIncompletePrintSizes ? t("state.choosePrintSizes") : null;
 
   // ── History-aware setLayersWithRef ────────────────────────────────────
   const syncHistory = useCallback(() => {
@@ -196,13 +242,13 @@ export function useCustomizerState({
   const addTextLayer = () => { recordHistory(); addTextLayerFromHook(activeSide, printPricing); };
 
   const layerHandlers = useLayerHandlers({
-    activeLayerId, printPricing, quantity, setActiveLayerId, setLayersWithRef: setLayersWithHistory, layersRef,
+    activeLayerId, printPricing, quantity: tierQuantity, setActiveLayerId, setLayersWithRef: setLayersWithHistory, layersRef,
   });
 
   // Resizing a print on the canvas picks the closest print size. Part of the resize itself, so
   // it is not a separate undo step.
   const { handleSizeLabelChange: matchPrintSize } = useLayerHandlers({
-    activeLayerId, printPricing, quantity, setActiveLayerId, setLayersWithRef, layersRef,
+    activeLayerId, printPricing, quantity: tierQuantity, setActiveLayerId, setLayersWithRef, layersRef,
   });
   useEffect(() => {
     const layer = resized && layersRef.current.find((l) => l.id === resized.id);
@@ -255,27 +301,117 @@ export function useCustomizerState({
 
   // ── Persist draft on every meaningful state change ────────────────────
   useEffect(() => {
-    if (!mounted) return;
-    saveDraft({ selectedColor, selectedSize, quantity, itemNote, activeSide, layers });
+    if (!mounted || editing) return;
+    saveDraft({ selectedColor, selectedSize, quantity: singleQuantity, itemNote, activeSide, layers, pick: multi ? pick : undefined });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layers, selectedColor, selectedSize, quantity, itemNote, activeSide, mounted]);
+  }, [layers, selectedColor, selectedSize, singleQuantity, multi, pick, itemNote, activeSide, mounted]);
+
+  // ── Pictures of the design ────────────────────────────────────────────
+  const activeSideRef = useRef(activeSide);
+  activeSideRef.current = activeSide;
+  const capturing = useRef<Promise<unknown>>(Promise.resolve());
+
+  /** Resolves once the canvas shows exactly the prints of a side, or after four seconds. */
+  const sideShown = async (side: string) => {
+    const deadline = Date.now() + 4000;
+    const wanted = () => layersRef.current.filter((l) => l.side === side).map((l) => l.id).sort().join();
+    const shown = () => (fabricCanvasRef.current?.getObjects() ?? [])
+      .map((o) => (o as { _layerId?: string })._layerId).filter(Boolean).sort().join();
+    while (wanted() !== shown() && Date.now() < deadline) await new Promise((r) => setTimeout(r, 50));
+  };
+
+  /** The prints of every printed side, each on a transparent background. */
+  const capturePrints = () => {
+    const run = async () => {
+      const start = activeSideRef.current;
+      const sides = [...new Set(layersRef.current.map((l) => l.side))].sort((a, b) => Number(b === start) - Number(a === start));
+      const prints: Record<string, string> = {};
+      for (const side of sides) {
+        if (side !== activeSideRef.current) setActiveSide(side);
+        await sideShown(side);
+        prints[side] = capturePrintsRef.current?.() ?? "";
+      }
+      if (activeSideRef.current !== start) setActiveSide(start);
+      return prints;
+    };
+    // One at a time: a capture walks through the sides of the one canvas.
+    const next = capturing.current.then(run, run);
+    capturing.current = next.catch(() => {});
+    return next;
+  };
+
+  const mockupsFor = async (color: string, prints: Record<string, string>): Promise<Record<string, string>> => {
+    const variant = variantOf(color);
+    const photos = garmentSides(product, variant?.images);
+    const hex = materials.find((m) => m.id === variant?.material_id)?.hex_code;
+    const wanted = Object.keys(prints).length > 0 ? Object.keys(prints) : [photos.front ? "front" : Object.keys(photos)[0] ?? "front"];
+    const pictures = await Promise.all(wanted.map(async (side) => [side, await composeMockup(sidePhoto(photos, side), prints[side] ?? "", hex)] as const));
+    return Object.fromEntries(pictures.filter(([, url]) => url));
+  };
+
+  /** Pictures of all printed sides in the colour on screen, for the preview. */
+  const refreshMockups = async () => {
+    if (layersRef.current.length === 0) return;
+    const pictures = await mockupsFor(selectedColor, await capturePrints());
+    setMockups((prev) => ({ ...prev, ...pictures }));
+  };
+
+  /** Checkout sends only stored print files, so none may be missing here. */
+  const storePrintFiles = async (): Promise<boolean> => {
+    const deadline = Date.now() + 3000; // the first upload is usually still on its way
+    while (layersToUpload(layersRef.current).length > 0 && Date.now() < deadline) await new Promise((r) => setTimeout(r, 200));
+    const missing = layersToUpload(layersRef.current);
+    if (missing.length === 0) return true;
+    const urls = await uploadLayers(missing);
+    if (!urls) return false;
+    layersRef.current = layersRef.current.map((l) => (urls[l.id] ? { ...l, uploadedUrl: urls[l.id] } : l));
+    setLayersWithRef(layersRef.current);
+    return true;
+  };
 
   const handleAddToCart = async () => {
-    if (addingToCart) return;
+    if (addingToCart || quantity === 0) return;
     if (requiresGarmentSize && !selectedSize) { toast.error(t("state.chooseGarmentSize")); return; }
     if (hasIncompletePrintSizes) { toast.error(t("state.choosePrintSizes")); return; }
     setAddingToCart(true);
     try {
-      const item = await handleAddToCartFromHook({
-        activeSide, mockups, captureRef, layersRef, printPricing, quantity,
-        discounted, printCostPerUnit, product, selectedSize, selectedColor,
-        itemNote, offsetTopMm,
-        printZone: printZones.front ?? printZones.back ?? null,
-        requiresGarmentSize, hasIncompletePrintSizes,
-        existingMockupUploadedUrl,
+      if (!(await storePrintFiles())) { toast.error(t("state.uploadFailed")); return; }
+      const colors = [...new Set(lines.map((l) => l.color))];
+      const prints = await capturePrints();
+      const pictures = await Promise.all(colors.map((color) => mockupsFor(color, prints)));
+      const primary = pictures.map((sides) => sides.front ?? Object.values(sides)[0] ?? "");
+      const withPicture = primary.flatMap((url, i) => (url ? [i] : []));
+      // The order is complete without its picture: the prints and their sizes are sent as data.
+      const uploaded = await uploadFiles(withPicture.map((i) => dataUrlToFile(primary[i], "mockup.png")));
+      const finalLayers = layersRef.current.map((l) => ({
+        ...l,
+        priceCents: l.sizeLabel && printPricing.length > 0 ? printLayerUnitCents(l, tierQuantity, printPricing) : l.priceCents,
+      }));
+      const items = lines.map((line): CartItem => {
+        const i = colors.indexOf(line.color);
+        return {
+          designGroupId,
+          productId: product.id,
+          productName: product.name,
+          productImage: sidePhoto(garmentSides(product, variantOf(line.color)?.images), "front") ?? "",
+          productPrice: product.base_price_cents,
+          unitPriceCents: Math.round(discounted * 100),
+          printCostCents: Math.round(printCostPerUnit * 100),
+          quantity: line.quantity,
+          size: line.size,
+          color: line.color,
+          itemNote: itemNote.trim() || undefined,
+          layers: finalLayers,
+          mockupDataUrl: primary[i] || undefined,
+          mockupUploadedUrl: uploaded?.[withPicture.indexOf(i)],
+          mockupBackDataUrl: pictures[i].back,
+          mockupsMap: layers.length > 0 && Object.keys(pictures[i]).length > 0 ? pictures[i] : undefined,
+          offsetTopMm,
+          printZone: printZones.front ?? printZones.back ?? null,
+        };
       });
-      clearDraft();
-      onAdd(item);
+      if (!editing) clearDraft();
+      onAdd(items);
     } finally {
       setAddingToCart(false);
     }
@@ -283,21 +419,21 @@ export function useCustomizerState({
 
   return {
     // refs
-    fileInputRef, canvasSaveRef, fabricCanvasRef, captureRef, layersRef,
+    fileInputRef, canvasSaveRef, fabricCanvasRef, captureRef, capturePrintsRef, layersRef,
     // state
     mounted, layers, activeLayerId, setActiveLayerId, mockups, setMockups,
     setLayersWithRef, setLayersWithHistory, activeTab, setActiveTab,
     selectedSize, setSelectedSize, selectedColor, setSelectedColor,
     selectedVariant, setSelectedVariant,
-    quantity, setQuantity, qtyStr, setQtyStr,
+    quantity, tierQuantity, singleQuantity, setSingleQuantity,
+    multi, toggleMulti, pick, setPick, togglePickedColor, showColor,
     activeSide, setActiveSide, offsetTopMm, setOffsetTopMm,
     itemNote, setItemNote, printPricing, setResized,
     removingBg, setRemovingBg, addingToCart,
     // derived
-    discountPct, unitPrice, discounted, printCostPerUnit, total,
-    requiresGarmentSize, hasIncompletePrintSizes, addDisabledReason,
+    discountPct, nextDiscount, unitPrice, discounted, printCostPerUnit, total,
     // actions
-    addLayer, addLayerFull, addTextLayer, handleAddToCart, clearDraft, ...layerHandlers,
+    addLayer, addLayerFull, addTextLayer, handleAddToCart, refreshMockups, clearDraft, ...layerHandlers,
     handleUndo, handleRedo,
     ...historyState,
     historyTick,

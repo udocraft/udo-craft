@@ -4,9 +4,9 @@ import { useLocale, useTranslations } from "next-intl";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { fabric } from "fabric";
-import { Product, PrintZonesMap, TEXT_FONTS, type PrintLayer, resolveProductImages, getCustomizableImages } from "@udo/shared";
+import { Product, PrintZonesMap, TEXT_FONTS, type PrintLayer } from "@udo/shared";
 import { ImageOff, Shirt } from "lucide-react";
-import { garmentImageSources } from "@/lib/garment-image";
+import { garmentImageSources, garmentSides, sidePhoto } from "@/lib/garment-image";
 import { BRAND_FALLBACK, CANVAS_HANDLE_FILL, DESTRUCTIVE_FALLBACK, INK_BLACK } from "@/lib/canvas-colors";
 
 const fontStylesheets = new Map<string, Promise<void>>();
@@ -95,6 +95,10 @@ interface ProductCanvasProps {
   onOffsetChange?: (mm: number) => void;
   saveRef?: React.MutableRefObject<(() => string) | null>;
   captureRef?: React.MutableRefObject<(() => string) | null>;
+  /** The prints of the side on screen without the garment, on a transparent background. */
+  capturePrintsRef?: React.MutableRefObject<(() => string) | null>;
+  /** Fills the canvas when the garment has no photo, so prints are seen on the right colour. */
+  garmentColor?: string;
   fabricCanvasRef?: React.MutableRefObject<import("fabric").fabric.Canvas | null>;
   activeLayerId?: string | null;
   onLayerSelect?: (layerId: string | null) => void;
@@ -130,6 +134,8 @@ export default function ProductCanvas({
   onSave,
   saveRef,
   captureRef,
+  capturePrintsRef,
+  garmentColor,
   fabricCanvasRef,
   activeLayerId,
   onLayerSelect,
@@ -394,11 +400,7 @@ export default function ProductCanvas({
     if (!canvasReady) return;
     const canvas = fabricRef.current;
     if (!canvas) return;
-    const productImgs = resolveProductImages((product as any).product_images, product.images);
-    const images = variantImages && Object.keys(variantImages).length > 0
-      ? variantImages
-      : getCustomizableImages(productImgs);
-    const imgUrl = images[activeSide] ?? (activeSide !== "front" ? images.front : null) ?? Object.values(images)[0];
+    const imgUrl = sidePhoto(garmentSides(product, variantImages), activeSide);
     if (!imgUrl) {
       setPhoto("missing");
       return;
@@ -905,12 +907,14 @@ export default function ProductCanvas({
     }
   }, [activeLayerId]);
 
-  const captureNow = useCallback((): string => {
+  const capture = useCallback((withGarment: boolean): string => {
     const canvas = fabricRef.current;
     if (!canvas) return "";
     const active = canvas.getActiveObject();
+    const garment = canvas.backgroundImage;
     if (active) active.set({ hasControls: false, hasBorders: false });
     if (overlayRef.current) overlayRef.current.set("visible", false);
+    if (!withGarment) canvas.backgroundImage = undefined;
     canvas.renderAll();
     const multiplier = CANVAS_SIZE / canvas.getWidth();
     let dataUrl = "";
@@ -921,9 +925,15 @@ export default function ProductCanvas({
     }
     if (active) active.set({ hasControls: true, hasBorders: true });
     if (overlayRef.current) overlayRef.current.set("visible", true);
+    canvas.backgroundImage = garment;
     canvas.renderAll();
     return dataUrl;
   }, []);
+  const captureNow = useCallback(() => capture(true), [capture]);
+
+  useEffect(() => {
+    if (capturePrintsRef) capturePrintsRef.current = () => capture(false);
+  }, [capture, capturePrintsRef]);
 
   useEffect(() => {
     if (captureRef) captureRef.current = captureNow;
@@ -1052,7 +1062,7 @@ export default function ProductCanvas({
           onPointerEnter={() => setCanvasHovered(true)}
           onPointerLeave={() => setCanvasHovered(false)}
         >
-          <div className="h-full w-full overflow-hidden rounded-2xl border border-border/60 bg-card shadow-lg">
+          <div className="h-full w-full overflow-hidden rounded-2xl border border-border/60 bg-card shadow-lg" style={photo === "missing" || photo === "failed" ? { backgroundColor: garmentColor } : undefined}>
             <canvas ref={canvasRef} />
           </div>
           {/* Print area: dashed rectangle, size label on hover or while a layer is selected */}
@@ -1118,10 +1128,7 @@ export default function ProductCanvas({
       </div>
 
       {onSideChange && !hideSides && (() => {
-        const productImgs = resolveProductImages((product as any).product_images, product.images);
-        const images = variantImages && Object.keys(variantImages).length > 0
-          ? variantImages
-          : getCustomizableImages(productImgs);
+        const images = garmentSides(product, variantImages);
         const order = ["front", "back", "neck_inner", "sleeve_left", "sleeve_right"];
         const keys = Array.from(new Set([
           ...Object.keys(images).filter((key) => images[key]),
@@ -1136,7 +1143,7 @@ export default function ProductCanvas({
           neck_inner: t("canvas.sides.neck_inner"), sleeve_left: t("canvas.sides.sleeve_left"), sleeve_right: t("canvas.sides.sleeve_right"),
         };
         return (
-          <div className="flex max-w-full shrink-0 items-center gap-2 overflow-x-auto p-0.5 [scrollbar-width:none]">
+          <div className="flex max-w-full shrink-0 items-center gap-2 overflow-x-auto p-0.5 [scrollbar-width:none] max-lg:max-w-[calc(100%-6.5rem)]">
             {keys.map((key) => (
               <button
                 key={key}

@@ -691,12 +691,14 @@
       "attachLabel": "Bifoga fil",
       "loading": "Laddar meddelanden...",
       "empty": "Inga meddelanden ännu",
-      "fileTooLarge": "\"{name}\" överstiger 10 MB",
-      "sendError": "Det gick inte att skicka meddelandet. Försök igen."
+      "sendError": "Det gick inte att skicka meddelandet. Försök igen.",
+      "loadError": "Det gick inte att ladda meddelandena."
     },
     "files": {
       "empty": "Inga filer ännu",
-      "openFile": "Öppna fil"
+      "openFile": "Öppna fil",
+      "notUploaded": "{name} laddades inte upp, så inget skickades. Försök igen eller ta bort filen.",
+      "tooMany": "Du kan bifoga upp till {n} filer"
     },
     "nav": {
       "orders": "Beställningar",
@@ -705,7 +707,9 @@
     },
     "orders": {
       "title": "Mina beställningar",
-      "subtitle": "Följ status, filer och chatt för varje beställning"
+      "subtitle": "Följ status, filer och chatt för varje beställning",
+      "loadError": "Det gick inte att ladda dina beställningar. Kontrollera anslutningen och försök igen.",
+      "number": "Beställning {id}"
     },
     "tracking": {
       "title": "Beställningens förlopp",
@@ -760,7 +764,9 @@
       "confirm": "Bekräfta nytt lösenord",
       "confirmPlaceholder": "Upprepa det nya lösenordet",
       "changing": "Ändrar...",
-      "change": "Ändra lösenord"
+      "change": "Ändra lösenord",
+      "show": "Visa lösenord",
+      "hide": "Dölj lösenord"
     },
     "prints": {
       "title": "Mina tryck",
@@ -779,7 +785,16 @@
         "uploaded": "Granskas",
         "approved": "Godkänd",
         "rejected": "Avvisad"
-      }
+      },
+      "cancel": "Avbryt"
+    },
+    "notify": {
+      "manager": "U:DO-manager",
+      "message": "Nytt meddelande",
+      "open": "Öppna",
+      "order": "Ny beställning",
+      "orderText": "Det finns en ny beställning på ditt konto.",
+      "status": "Beställningsstatus: {status}"
     }
   },
   "popup": {
@@ -1285,7 +1300,8 @@
     "state": {
       "restored": "Din tidigare redigering har återställts",
       "chooseGarmentSize": "Välj en storlek.",
-      "choosePrintSizes": "Välj en storlek för varje tryck."
+      "choosePrintSizes": "Välj en storlek för varje tryck.",
+      "uploadFailed": "Tryckfilen kunde inte sparas. Kontrollera anslutningen och försök igen."
     },
     "qty": {
       "fromQty": "från {n}",
@@ -1305,7 +1321,11 @@
       "itemNote": "Anteckning för artikeln",
       "notePlaceholder": "Särskilda önskemål...",
       "decrease": "Minska antal",
-      "increase": "Öka antal"
+      "increase": "Öka antal",
+      "toNext": "{n} till för −{pct} %",
+      "units": "{n} st",
+      "details": "Prisdetaljer",
+      "tiers": "Mängdrabatter"
     },
     "layout": {
       "removeBgTitle": "Tar bort bakgrunden med AI",
@@ -1541,13 +1561,20 @@
     },
     "buy": {
       "chooseSize": "Välj storlek",
-      "choosePrintSize": "Välj tryckstorlek"
+      "choosePrintSize": "Välj tryckstorlek",
+      "enterQuantity": "Ange antal"
     },
     "leave": {
       "title": "Lämna redigeraren?",
       "text": "Osparade ändringar går förlorade.",
       "stay": "Stanna",
       "go": "Lämna"
+    },
+    "multi": {
+      "on": "Flera storlekar och färger",
+      "off": "En storlek och färg",
+      "chosen": "Valda: {n}",
+      "textHidden": "Texten syns inte på den här färgen. Ändra textfärgen."
     }
   },
   "sizeChart": {

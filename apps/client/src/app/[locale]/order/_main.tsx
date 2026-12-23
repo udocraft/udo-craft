@@ -8,6 +8,9 @@ import type { Product, PrintZone, Material, ProductColorVariant } from "@udo/sha
 import type { PrintLayer } from "@udo/shared";
 import { track } from "@/lib/analytics";
 import { Loader2 } from "lucide-react";
+import type { User } from "@supabase/supabase-js";
+import { Button } from "@/components/ui/button";
+import { fillContact, profileFrom } from "@/lib/profile";
 import { toast } from "sonner";
 import { Customizer, type CartItem } from "./_components/Customizer";
 import { CartSummary, type ContactData } from "./_components/CartSummary";
@@ -29,6 +32,7 @@ import { useAiQuota } from "@/hooks/useAiQuota";
 import type { LoadedCustomizerShare } from "./_lib/customizerShare";
 import { migrateLegacyCheckoutCart } from "./_lib/cart-migration";
 import { takeHandoffFile } from "@/lib/upload-handoff";
+import { designAt, replaceDesign } from "@/lib/cart-designs";
 
 // ── Types ─────────────────────────────────────────────────────────────────
 
@@ -70,8 +74,11 @@ export function OrderPageInner({
 
   const checkAuth = useCallback(() => {
     const supabase = createClient();
-    supabase.auth.getUser().then(({ data }: { data: { user: { id: string } | null } }) => {
+    supabase.auth.getUser().then(({ data }: { data: { user: Pick<User, "email" | "user_metadata"> | null } }) => {
       setIsAuthenticated(!!data.user);
+      // Signed in: the details saved in the account fill the empty checkout fields.
+      const user = data.user;
+      if (user) setContact((prev) => fillContact(prev, profileFrom(user.user_metadata), user.email ?? ""));
     });
   }, []);
 
@@ -262,17 +269,14 @@ export function OrderPageInner({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, products]);
 
-  const handleAddItem = useCallback((item: CartItem) => {
-    setCart((prev) => {
-      if (editingCartIndex !== null) { const next = [...prev]; next[editingCartIndex] = item; return next; }
-      return [...prev, item];
-    });
+  const handleAddItems = useCallback((items: CartItem[]) => {
+    setCart((prev) => (editingCartIndex !== null ? replaceDesign(prev, editingCartIndex, items) : [...prev, ...items]));
     setEditingCartIndex(null);
     setCustomizerInitialSize(null);
     setCustomizerInitialColor(null);
     setCustomizerInitialFile(null);
     setCustomizing(null);
-    track("customize_complete", { product_id: item.productId, quantity: item.quantity });
+    track("customize_complete", { product_id: items[0]?.productId, quantity: items.reduce((sum, item) => sum + item.quantity, 0) });
   }, [editingCartIndex]);
 
   const totalCents = cart.reduce((sum, item) => sum + (item.unitPriceCents + item.printCostCents) * item.quantity, 0);
@@ -287,13 +291,7 @@ export function OrderPageInner({
       <main id="main" className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-6 text-center">
         <p className="text-lg font-bold">{tE("main.catalogFailed")}</p>
         <p className="max-w-md text-sm text-muted-foreground">{loadError}</p>
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="mt-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
-        >
-          {tE("common.retry")}
-        </button>
+        <Button className="mt-2" onClick={() => window.location.reload()}>{tE("common.retry")}</Button>
       </main>
     );
   }
@@ -307,13 +305,12 @@ export function OrderPageInner({
           sizeChart={customizing.size_chart_id ? sizeCharts[customizing.size_chart_id] : null}
           materials={materials}
           variants={variants.filter((v) => v.product_id === customizing.id)}
-          onAdd={handleAddItem}
+          onAdd={handleAddItems}
           onClose={() => { setCustomizing(null); setEditingCartIndex(null); setCustomizerInitialSize(null); setCustomizerInitialColor(null); setCustomizerInitialFile(null); setActiveShare(null); }}
-          initialSize={editingCartIndex !== null ? cart[editingCartIndex]?.size : (customizerInitialSize ?? searchParams.get("size") ?? undefined)}
-          initialColor={editingCartIndex !== null ? cart[editingCartIndex]?.color : (customizerInitialColor ?? searchParams.get("color") ?? undefined)}
-          initialLayers={editingCartIndex !== null ? cart[editingCartIndex]?.layers : undefined}
+          initialSize={customizerInitialSize ?? searchParams.get("size") ?? undefined}
+          initialColor={customizerInitialColor ?? searchParams.get("color") ?? undefined}
+          editItems={editingCartIndex !== null ? designAt(cart, editingCartIndex) : undefined}
           initialFile={editingCartIndex === null ? customizerInitialFile ?? undefined : undefined}
-          existingMockupUploadedUrl={editingCartIndex !== null ? cart[editingCartIndex]?.mockupUploadedUrl : undefined}
           initialShare={activeShare ?? undefined}
           isAuthenticated={isAuthenticated}
           aiQuota={aiQuota}
@@ -382,7 +379,7 @@ export function OrderPageInner({
             totalCents={totalCents}
             onCheckout={() => setStep("contact")}
             onEdit={(i) => { const prod = products.find((p) => p.id === cart[i]?.productId); if (!prod) return; setCustomizerInitialSize(null); setCustomizerInitialColor(null); setEditingCartIndex(i); setCustomizing(prod); }}
-            onRemove={(i) => setCart((prev) => prev.filter((_, idx) => idx !== i))}
+            onRemove={(i) => setCart((prev) => replaceDesign(prev, i, []))}
             collapsible={step === "select"}
             hidden={step === "contact"}
           />
@@ -392,7 +389,7 @@ export function OrderPageInner({
             cart={cart}
             totalCents={totalCents}
             onCheckout={() => setStep("contact")}
-            onRemove={(i) => setCart((prev) => prev.filter((_, idx) => idx !== i))}
+            onRemove={(i) => setCart((prev) => replaceDesign(prev, i, []))}
             onEdit={(i) => { const prod = products.find((p) => p.id === cart[i]?.productId); if (!prod) return; setCustomizerInitialSize(null); setCustomizerInitialColor(null); setEditingCartIndex(i); setCustomizing(prod); }}
           />
         </main>

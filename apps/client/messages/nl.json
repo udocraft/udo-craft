@@ -691,12 +691,14 @@
       "attachLabel": "Bestand bijvoegen",
       "loading": "Berichten worden geladen...",
       "empty": "Nog geen berichten",
-      "fileTooLarge": "\"{name}\" overschrijdt 10 MB",
-      "sendError": "Het bericht kon niet worden verzonden. Probeer het opnieuw."
+      "sendError": "Het bericht kon niet worden verzonden. Probeer het opnieuw.",
+      "loadError": "De berichten konden niet worden geladen."
     },
     "files": {
       "empty": "Nog geen bestanden",
-      "openFile": "Bestand openen"
+      "openFile": "Bestand openen",
+      "notUploaded": "{name} is niet geüpload, dus er is niets verzonden. Probeer het opnieuw of verwijder het bestand.",
+      "tooMany": "Je kunt maximaal {n} bestanden toevoegen"
     },
     "nav": {
       "orders": "Bestellingen",
@@ -705,7 +707,9 @@
     },
     "orders": {
       "title": "Mijn bestellingen",
-      "subtitle": "Volg status, bestanden en chat van elke bestelling"
+      "subtitle": "Volg status, bestanden en chat van elke bestelling",
+      "loadError": "Je bestellingen konden niet worden geladen. Controleer je verbinding en probeer het opnieuw.",
+      "number": "Bestelling {id}"
     },
     "tracking": {
       "title": "Voortgang van de bestelling",
@@ -760,7 +764,9 @@
       "confirm": "Bevestig nieuw wachtwoord",
       "confirmPlaceholder": "Herhaal het nieuwe wachtwoord",
       "changing": "Wijzigen...",
-      "change": "Wachtwoord wijzigen"
+      "change": "Wachtwoord wijzigen",
+      "show": "Wachtwoord tonen",
+      "hide": "Wachtwoord verbergen"
     },
     "prints": {
       "title": "Mijn prints",
@@ -779,7 +785,16 @@
         "uploaded": "Wordt beoordeeld",
         "approved": "Goedgekeurd",
         "rejected": "Afgewezen"
-      }
+      },
+      "cancel": "Annuleren"
+    },
+    "notify": {
+      "manager": "U:DO-manager",
+      "message": "Nieuw bericht",
+      "open": "Openen",
+      "order": "Nieuwe bestelling",
+      "orderText": "Er staat een nieuwe bestelling in je account.",
+      "status": "Bestelstatus: {status}"
     }
   },
   "popup": {
@@ -1285,7 +1300,8 @@
     "state": {
       "restored": "Je vorige bewerkingssessie is hersteld",
       "chooseGarmentSize": "Kies een maat.",
-      "choosePrintSizes": "Kies een formaat voor elke bedrukking."
+      "choosePrintSizes": "Kies een formaat voor elke bedrukking.",
+      "uploadFailed": "Het printbestand kon niet worden opgeslagen. Controleer de verbinding en probeer het opnieuw."
     },
     "qty": {
       "fromQty": "vanaf {n}",
@@ -1305,7 +1321,11 @@
       "itemNote": "Notitie bij dit item",
       "notePlaceholder": "Speciale wensen...",
       "decrease": "Aantal verlagen",
-      "increase": "Aantal verhogen"
+      "increase": "Aantal verhogen",
+      "toNext": "Nog {n} voor −{pct}%",
+      "units": "{n} st.",
+      "details": "Prijsdetails",
+      "tiers": "Staffelkortingen"
     },
     "layout": {
       "removeBgTitle": "Achtergrond verwijderen met AI",
@@ -1541,13 +1561,20 @@
     },
     "buy": {
       "chooseSize": "Kies een maat",
-      "choosePrintSize": "Kies een drukformaat"
+      "choosePrintSize": "Kies een drukformaat",
+      "enterQuantity": "Vul aantallen in"
     },
     "leave": {
       "title": "Editor verlaten?",
       "text": "Niet-opgeslagen wijzigingen gaan verloren.",
       "stay": "Blijven",
       "go": "Verlaten"
+    },
+    "multi": {
+      "on": "Meerdere maten en kleuren",
+      "off": "Eén maat en kleur",
+      "chosen": "Gekozen: {n}",
+      "textHidden": "De tekst is niet zichtbaar op deze kleur. Wijzig de tekstkleur."
     }
   },
   "sizeChart": {

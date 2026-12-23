@@ -1,13 +1,15 @@
 "use client";
 
+import { useParams } from "next/navigation";
+import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { AdminSection, AdminTablePanel } from "@/components/admin-layout";
 import { DetailPage } from "@/components/page-templates";
 import { docNumber, fmtDate, useDocs, type Act } from "../../_lib/documents";
 
-export default function ActPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default function ActPage() {
+  const { id } = useParams<{ id: string }>();
   const { items, loading } = useDocs<Act>("/api/erp/processing-acts");
   const a = items.find((x) => x.id === id);
 
@@ -29,7 +31,7 @@ export default function ActPage({ params }: { params: { id: string } }) {
     >
       <AdminSection title="Деталі">
         <AdminTablePanel className="divide-y divide-border text-sm">
-          {([["Виробничий документ", docNumber(a.production_order?.id)], ["Склад", a.warehouse?.name ?? "—"], ["Коментар", a.comment || "—"]] as const).map(([k, v]) => (
+          {([["Виробничий документ", a.production_order ? <Link key="doc" href={`/erp/production/${a.production_order.id}`} className="font-mono text-primary hover:underline">{docNumber(a.production_order.id)}</Link> : "—"], ["Склад", a.warehouse?.name ?? "—"], ["Коментар", a.comment || "—"]] as const).map(([k, v]) => (
             <div key={k} className="grid grid-cols-[180px_1fr] gap-3 px-4 py-3"><span className="text-muted-foreground">{k}</span><span>{v}</span></div>
           ))}
         </AdminTablePanel>

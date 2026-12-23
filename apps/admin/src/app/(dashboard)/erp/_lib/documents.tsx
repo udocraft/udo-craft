@@ -11,7 +11,7 @@ export type Product = { id: string; name: string; slug: string };
 export type LeadOption = {
   id: string;
   status: string;
-  customer_data?: { name?: string; email?: string; keycrm_id?: string };
+  customer_data?: { name?: string; email?: string; phone?: string; keycrm_id?: string };
 };
 export type ProductionLine = {
   id: string;
@@ -28,6 +28,8 @@ export type ProductionOrder = {
   status: string;
   quantity: number;
   lead_id?: string | null;
+  /** Added by the server. */
+  lead?: LeadOption | null;
   notes?: string | null;
   lines?: ProductionLine[];
 };

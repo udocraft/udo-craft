@@ -2,9 +2,17 @@
 
 import { LEAD_STATUSES, LEAD_STATUS_LABELS, canTransitionLead } from "@udo/shared";
 import { updateLeadStatus } from "@/lib/leads/status";
+import { hasContact } from "@/lib/leads/customer-data";
+import { chatHref, clientHref, clientKey, newOrderHref } from "@/lib/leads/links";
+import type { OrderLine } from "@/lib/leads/order-items";
+import Link from "next/link";
+import { OrderLines } from "../_components/OrderLines";
+import { OrderProduction } from "../_components/OrderProduction";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/link-button";
+import { deliveryLabel } from "@/lib/leads/contact";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,31 +25,17 @@ import {
 import {
   Loader2, Save, Package, MessageCircle, Send,
   Building2, X, Plus,
-  FileText, Paperclip,
+  FileText, Paperclip, User,
 } from "lucide-react";
 import { toast } from "sonner";
-import { fmtTime } from "@/lib/utils";
+import { fmtMoney, fmtTime } from "@/lib/utils";
 import { PREDEFINED_TAGS } from "@udo/shared";
 import { PaymentsCard } from "./_components/PaymentsCard";
 import { Waybill } from "./_components/Waybill";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
-interface OrderItem {
-  id: string;
-  product_id: string;
-  quantity: number;
-  size: string;
-  color: string;
-  custom_print_url?: string;
-  mockup_url?: string;
-  unit_price_cents?: number;
-  technical_metadata?: {
-    unit_price_cents?: number;
-    item_note?: string;
-    mockups_map?: Record<string, string>;
-  };
-}
+type OrderItem = OrderLine & { mockup_url?: string };
 
 interface CustomerData {
   name: string;
@@ -56,6 +50,8 @@ interface CustomerData {
   source_details?: string;
   deadline?: string;
   comment?: string;
+  attachments?: string[];
+  keycrm_client_id?: number | string;
 }
 
 interface Lead {
@@ -85,6 +81,9 @@ interface Message {
   read_at?: string | null;
   attachments?: string[];
 }
+
+const SOURCE_LABELS: Record<string, string> = { site: "Сайт", instagram: "Instagram", telegram: "Telegram", viber: "Viber", phone: "Телефон", recommendation: "Рекомендація", other: "Інше" };
+const PAYMENT_LABELS: Record<string, string> = { unpaid: "Неоплачено", partial: "Частково", paid: "Оплачено", refunded: "Повернено" };
 
 const STATUSES = LEAD_STATUSES;
 const STATUS_LABELS: Record<string, string> = LEAD_STATUS_LABELS;
@@ -170,8 +169,8 @@ export default function OrderDetailPage() {
       toast.error("Ім'я обов'язкове");
       return;
     }
-    if (!contactData.phone?.trim() || !contactData.email?.trim()) {
-      toast.error("Телефон та email обов'язкові");
+    if (!hasContact(contactData)) {
+      toast.error("Вкажіть хоча б один контакт: телефон, email або соцмережу");
       return;
     }
     setSaving(true);
@@ -183,7 +182,8 @@ export default function OrderDetailPage() {
       });
       if (!r.ok) throw new Error();
       const updated: Lead = await r.json();
-      setLead(updated);
+      // The answer has no products in it.
+      setLead((l) => ({ ...l, ...updated }));
       toast.success("Збережено");
     } catch {
       toast.error("Помилка збереження");
@@ -203,7 +203,7 @@ export default function OrderDetailPage() {
       });
       if (!r.ok) throw new Error((await r.json()).error || "Помилка збереження ERP даних");
       const updated: Lead = await r.json();
-      setLead(updated);
+      setLead((l) => ({ ...updated, order_items: l?.order_items ?? updated.order_items }));
       toast.success("ERP дані замовлення збережено");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Помилка збереження ERP даних");
@@ -344,10 +344,14 @@ export default function OrderDetailPage() {
       backHref="/orders"
       maxWidth="7xl"
       actions={
-        <Button size="sm" onClick={handleSave} disabled={saving}>
-          {saving ? <Loader2 className="size-4 mr-1.5 animate-spin" /> : <Save className="size-4 mr-1.5" />}
-          Зберегти
-        </Button>
+        <>
+          <LinkButton href={clientHref(clientKey(lead))} variant="outline" size="sm"><User className="size-4" />Клієнт</LinkButton>
+          <LinkButton href={chatHref(lead.id)} variant="outline" size="sm"><MessageCircle className="size-4" />Чат</LinkButton>
+          <Button size="sm" onClick={handleSave} disabled={saving}>
+            {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+            Зберегти
+          </Button>
+        </>
       }
     >
       <div className="p-4 md:p-6 space-y-6">
@@ -374,7 +378,7 @@ export default function OrderDetailPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="email">Email *</Label>
+                  <Label htmlFor="email">Email</Label>
                   <Input
                     id="email"
                     type="email"
@@ -384,7 +388,7 @@ export default function OrderDetailPage() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="phone">Телефон *</Label>
+                  <Label htmlFor="phone">Телефон</Label>
                   <Input
                     id="phone"
                     value={contactData.phone || ""}
@@ -410,7 +414,7 @@ export default function OrderDetailPage() {
                     onValueChange={(v) => setContactData((prev) => ({ ...prev, source: v }))}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Оберіть джерело" />
+                      <SelectValue>{(value: string) => SOURCE_LABELS[value] ?? value}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="site">Сайт</SelectItem>
@@ -458,6 +462,30 @@ export default function OrderDetailPage() {
                   />
                 </div>
               </div>
+
+              {(contactData.social_channel || contactData.delivery) && (
+                <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm">
+                  {contactData.social_channel && <div className="space-y-1.5"><dt className="font-medium">Месенджер</dt><dd>{contactData.social_channel}</dd></div>}
+                  {contactData.delivery && <div className="space-y-1.5"><dt className="font-medium">Спосіб доставки</dt><dd>{deliveryLabel(contactData.delivery)}</dd></div>}
+                </dl>
+              )}
+              {contactData.comment && (
+                <div className="space-y-1.5 text-sm">
+                  <p className="font-medium">Коментар клієнта</p>
+                  <p className="whitespace-pre-wrap rounded-md bg-muted/60 px-3 py-2">{contactData.comment}</p>
+                </div>
+              )}
+              {(contactData.attachments?.length ?? 0) > 0 && (
+                <div className="space-y-1.5 text-sm">
+                  <p className="font-medium">Файли до замовлення</p>
+                  <ul className="flex flex-wrap gap-x-4 gap-y-1">
+                    {contactData.attachments!.map((url, i) => (
+                      <li key={url}><a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 text-primary hover:underline"><Paperclip className="size-4" aria-hidden="true" />Файл {i + 1}</a></li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <Link href={newOrderHref(lead.id)} className="inline-flex min-h-9 items-center text-sm text-primary hover:underline">Ще одне замовлення цього клієнта</Link>
             </CardContent>
             </Card>
 
@@ -466,57 +494,11 @@ export default function OrderDetailPage() {
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
               <CardTitle className="text-base">Товари</CardTitle>
               <div className="text-sm font-medium">
-                Всього: {(lead.total_amount_cents / 100).toLocaleString()} грн
+                Всього: {fmtMoney(lead.total_amount_cents)}
               </div>
             </CardHeader>
             <CardContent>
-              {(!lead.order_items || lead.order_items.length === 0) ? (
-                <div className="text-sm text-muted-foreground py-8 text-center">
-                  У цьому замовленні ще немає товарів
-                </div>
-              ) : (
-                <div className="divide-y divide-border/40">
-                  {lead.order_items.map((item) => (
-                    <div key={item.id} className="py-4 first:pt-0 last:pb-0 flex gap-4">
-                      <div className="size-16 rounded-md bg-muted border border-border/50 flex-shrink-0 flex items-center justify-center overflow-hidden">
-                        {item.mockup_url ? (
-                          <img src={item.mockup_url} alt="" className="size-full object-contain" />
-                        ) : (
-                          <Package className="size-6 text-muted-foreground/50" />
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <h4 className="text-sm font-medium leading-none mb-1">
-                              ID товару: {item.product_id}
-                            </h4>
-                            <p className="text-xs text-muted-foreground uppercase">
-                              Розмір: {item.size} • Колір: {item.color}
-                            </p>
-                          </div>
-                          <div className="text-sm font-medium text-right">
-                            {item.quantity} шт × {(item.unit_price_cents || 0) / 100} грн
-                          </div>
-                        </div>
-                        {item.custom_print_url && (
-                          <div className="mt-2">
-                            <a
-                              href={item.custom_print_url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center text-xs text-primary hover:underline gap-1"
-                            >
-                              <Paperclip className="size-3" />
-                              Макет друку
-                            </a>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <OrderLines lines={lead.order_items ?? []} />
             </CardContent>
             </Card>
           </div>
@@ -577,6 +559,8 @@ export default function OrderDetailPage() {
             <PaymentsCard
               leadId={id} totalCents={lead.total_amount_cents} paidCents={lead.payment_amount_cents ?? 0} onMoneyChange={refreshLead}
             />
+
+            <OrderProduction leadId={lead.id} canCreate={(lead.order_items?.length ?? 0) > 0} />
 
             {/* Tags */}
             <Card className="shadow-none border-border/60">
@@ -654,7 +638,7 @@ export default function OrderDetailPage() {
                       onValueChange={(v) => saveErpOrderData({ payment_status: v as any })}
                     >
                       <SelectTrigger className="h-8 text-xs">
-                        <SelectValue />
+                        <SelectValue>{(value: string) => PAYMENT_LABELS[value] ?? value}</SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="unpaid">Неоплачено</SelectItem>

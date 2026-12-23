@@ -65,12 +65,13 @@ export function DashboardPage({
       {/* ── One header per page: sidebar toggle, breadcrumbs + title, actions; optional tabs below ── */}
       <header className="shrink-0 bg-background">
         {/* 64px row with its rule inside (border-box), exactly like the sidebar header (h-16),
-            so both bottom lines sit at the same pixel. With tabs, the tabs' rule closes the header. */}
-        <div className={cn("flex h-16 items-center gap-2 px-4 md:px-6", !toolbar && "border-b border-border")}>
+            so both bottom lines sit at the same pixel. With tabs, the tabs' rule closes the header.
+            On phones, buttons that do not fit beside the title move below it. */}
+        <div className={cn("flex min-h-16 flex-wrap items-center gap-2 px-4 py-2 md:h-16 md:flex-nowrap md:py-0 md:px-6", !toolbar && "border-b border-border")}>
           {/* Desktop toggles from the sidebar header; on phones the sidebar is a sheet, so it opens from here. */}
           <SidebarTrigger className="-ml-2 size-9 min-h-0 min-w-0 shrink-0 rounded-full bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground md:hidden" />
 
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-40">
             {trail.length > 0 && (
               <nav aria-label="Навігація сторінкою" className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
                 {trail.map((crumb, i) => (
@@ -100,7 +101,7 @@ export function DashboardPage({
                   <ChevronLeft className="size-4" />
                 </Link>
               )}
-              <h1 className="shrink-0 truncate text-lg font-semibold leading-tight tracking-tight text-foreground md:text-xl">
+              <h1 className="min-w-0 truncate text-lg md:shrink-0 font-semibold leading-tight tracking-tight text-foreground md:text-xl">
                 {title}
               </h1>
               {titleAccessory && <div className="min-w-0 shrink">{titleAccessory}</div>}
@@ -109,7 +110,7 @@ export function DashboardPage({
             </div>
           </div>
 
-          {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+          {actions && <div className="flex max-w-full flex-wrap items-center gap-2 md:shrink-0 md:flex-nowrap">{actions}</div>}
         </div>
 
         {toolbar}

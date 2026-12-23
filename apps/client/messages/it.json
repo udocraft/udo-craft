@@ -691,12 +691,14 @@
       "attachLabel": "Allega file",
       "loading": "Caricamento messaggi...",
       "empty": "Ancora nessun messaggio",
-      "fileTooLarge": "\"{name}\" supera 10 MB",
-      "sendError": "Impossibile inviare il messaggio. Riprova."
+      "sendError": "Impossibile inviare il messaggio. Riprova.",
+      "loadError": "Impossibile caricare i messaggi."
     },
     "files": {
       "empty": "Ancora nessun file",
-      "openFile": "Apri file"
+      "openFile": "Apri file",
+      "notUploaded": "{name} non è stato caricato, quindi non è stato inviato nulla. Riprova o rimuovi il file.",
+      "tooMany": "Puoi allegare fino a {n} file"
     },
     "nav": {
       "orders": "Ordini",
@@ -705,7 +707,9 @@
     },
     "orders": {
       "title": "I miei ordini",
-      "subtitle": "Segui stato, file e chat di ogni ordine"
+      "subtitle": "Segui stato, file e chat di ogni ordine",
+      "loadError": "Impossibile caricare gli ordini. Controlla la connessione e riprova.",
+      "number": "Ordine {id}"
     },
     "tracking": {
       "title": "Avanzamento dell'ordine",
@@ -760,7 +764,9 @@
       "confirm": "Conferma la nuova password",
       "confirmPlaceholder": "Ripeti la nuova password",
       "changing": "Modifica in corso...",
-      "change": "Modifica password"
+      "change": "Modifica password",
+      "show": "Mostra password",
+      "hide": "Nascondi password"
     },
     "prints": {
       "title": "Le mie stampe",
@@ -779,7 +785,16 @@
         "uploaded": "In revisione",
         "approved": "Approvato",
         "rejected": "Rifiutato"
-      }
+      },
+      "cancel": "Annulla"
+    },
+    "notify": {
+      "manager": "Manager U:DO",
+      "message": "Nuovo messaggio",
+      "open": "Apri",
+      "order": "Nuovo ordine",
+      "orderText": "C'è un nuovo ordine nel tuo account.",
+      "status": "Stato dell'ordine: {status}"
     }
   },
   "popup": {
@@ -1285,7 +1300,8 @@
     "state": {
       "restored": "La sessione di modifica precedente è stata ripristinata",
       "chooseGarmentSize": "Scegli una taglia.",
-      "choosePrintSizes": "Scegli una dimensione per ogni stampa."
+      "choosePrintSizes": "Scegli una dimensione per ogni stampa.",
+      "uploadFailed": "Impossibile salvare il file di stampa. Controlla la connessione e riprova."
     },
     "qty": {
       "fromQty": "da {n}",
@@ -1305,7 +1321,11 @@
       "itemNote": "Nota per questo articolo",
       "notePlaceholder": "Richieste particolari...",
       "decrease": "Riduci quantità",
-      "increase": "Aumenta quantità"
+      "increase": "Aumenta quantità",
+      "toNext": "Ancora {n} per −{pct}%",
+      "units": "{n} pz",
+      "details": "Dettagli del prezzo",
+      "tiers": "Sconti quantità"
     },
     "layout": {
       "removeBgTitle": "Rimozione dello sfondo con l'IA",
@@ -1541,13 +1561,20 @@
     },
     "buy": {
       "chooseSize": "Scegli una taglia",
-      "choosePrintSize": "Scegli la dimensione di stampa"
+      "choosePrintSize": "Scegli la dimensione di stampa",
+      "enterQuantity": "Inserisci le quantità"
     },
     "leave": {
       "title": "Uscire dall’editor?",
       "text": "Le modifiche non salvate andranno perse.",
       "stay": "Resta",
       "go": "Esci"
+    },
+    "multi": {
+      "on": "Più taglie e colori",
+      "off": "Una taglia e un colore",
+      "chosen": "Selezionati: {n}",
+      "textHidden": "Il testo non si vede su questo colore. Cambia il colore del testo."
     }
   },
   "sizeChart": {

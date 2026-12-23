@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { DEFAULT_DISCOUNT_GRID, discountPctForQty } from "@udo/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -38,7 +39,6 @@ export interface PurchaseProps {
   children: React.ReactNode;
 }
 
-const fmtPrice = (cents: number) => `₴${(cents / 100).toFixed(0)}`;
 
 
 /**
@@ -129,10 +129,10 @@ export function ProductPurchase(p: PurchaseProps) {
         <div className="max-w-xl space-y-3">
           <div ref={ctaRef} className="flex items-center gap-4">
             <div className="shrink-0">
-              <span className="block text-h2 font-medium tabular-nums">{fmtPrice(unitCents)}</span>
+              <span className="block text-h2 font-medium tabular-nums">{formatMoney(unitCents)}</span>
               {discountPct > 0 && (
                 <span className="flex items-center gap-2 text-xs">
-                  <span className="text-muted-foreground line-through">{fmtPrice(p.basePriceCents)}</span>
+                  <span className="text-muted-foreground line-through">{formatMoney(p.basePriceCents)}</span>
                   <span className="rounded-full bg-success/10 px-2 py-0.5 font-semibold text-success">-{discountPct}%</span>
                 </span>
               )}
@@ -152,16 +152,16 @@ export function ProductPurchase(p: PurchaseProps) {
           <span role="status" className="sr-only">{added ? "Додано до кошика" : ""}</span>
           {quantity > 1 && (
             <p className="text-center text-sm text-muted-foreground">
-              Разом: <span className="font-semibold text-foreground">{fmtPrice(unitCents * quantity)}</span> за {quantity} шт
+              Разом: <span className="font-semibold text-foreground">{formatMoney(unitCents * quantity)}</span> за {quantity} шт
             </p>
           )}
         </div>
 
         <div className={`${rule} max-w-xl space-y-4 pt-6`}>
           {topTier ? (
-            <p className="text-sm font-medium">Від {topTier.qty} шт — {fmtPrice(topTierCents)} за одиницю</p>
+            <p className="text-sm font-medium">Від {topTier.qty} шт — {formatMoney(topTierCents)} за одиницю</p>
           ) : p.minOrderQty > 1 ? (
-            <p className="text-sm font-medium">Від {p.minOrderQty} шт — {fmtPrice(p.basePriceCents)} за одиницю</p>
+            <p className="text-sm font-medium">Від {p.minOrderQty} шт — {formatMoney(p.basePriceCents)} за одиницю</p>
           ) : null}
           <ul className="space-y-3 text-sm text-foreground/85">
             <li className="flex items-center gap-3"><Truck className="size-5 shrink-0" strokeWidth={1.5} aria-hidden="true" /> Доставка по Україні</li>
@@ -299,7 +299,7 @@ export function ProductPurchase(p: PurchaseProps) {
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-xs text-muted-foreground">Ціна зі знижкою</p>
-                  <p className="text-h3 font-semibold">{fmtPrice(unitCents)}</p>
+                  <p className="text-h3 font-semibold">{formatMoney(unitCents)}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-muted-foreground">Поточна знижка</p>
@@ -326,7 +326,7 @@ export function ProductPurchase(p: PurchaseProps) {
         <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-border bg-background/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{p.name}</p>
-            <p className="text-sm font-semibold text-primary">{fmtPrice(unitCents)}</p>
+            <p className="text-sm font-semibold text-primary">{formatMoney(unitCents)}</p>
           </div>
           <Button type="button" onClick={customize} variant="primary" className="rounded-full">
             Додати принт +

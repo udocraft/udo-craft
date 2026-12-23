@@ -1,51 +1,61 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { ChevronRight, Loader2, MessageCircle, Package } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { ChevronRight, Package } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { Button } from "@/components/ui/button";
-import { CabinetPage } from "./_components/CabinetPage";
-import { useCabinet, useStatusConfig } from "./_lib/cabinet";
+import { buttonVariants } from "@udo/ui/components/ui/button-variants";
+import { formatMoney } from "@/lib/money";
+import { cartDesigns } from "@/lib/cart-designs";
+import { CabinetListSkeleton, CabinetNotice, CabinetPage, UnreadBadge } from "./_components/CabinetPage";
+import { useCabinet, useStatusConfig, type Lead } from "./_lib/cabinet";
+import { orderLines, orderNumber } from "./_lib/order-lines";
+
+/** What was ordered: a customer has many orders, and their own name on each says nothing. */
+const orderTitle = (lead: Lead) => {
+  const designs = cartDesigns(orderLines(lead.order_items ?? []));
+  const names = [...new Set(designs.map((d) => d.lines[0].productName).filter(Boolean))].join(", ");
+  const unnamed = designs.filter((d) => !d.lines[0].productName).length;
+  return names && unnamed ? `${names} +${unnamed}` : names;
+};
 
 export default function OrdersPage() {
   const t = useTranslations("cabinet");
+  const locale = useLocale();
   const statusConfig = useStatusConfig();
-  const { leads, loading, unreadByLead } = useCabinet();
+  const { leads, loading, loadError, reload, unreadByLead } = useCabinet();
 
   return (
     <CabinetPage title={t("orders.title")} subtitle={t("orders.subtitle")}>
       <div className="mx-auto max-w-4xl px-4 py-6 md:px-6">
         {loading ? (
-          <div className="flex justify-center py-16"><Loader2 className="size-6 animate-spin text-muted-foreground" /></div>
+          <CabinetListSkeleton />
+        ) : loadError ? (
+          <CabinetNotice icon={Package} text={t("orders.loadError")} retryLabel={t("errorPage.retry")} onRetry={reload} />
         ) : leads.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 py-16 text-center">
-            <Package className="size-8 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">{t("noOrders")}</p>
-            <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/" />}>{t("toCatalog")}</Button>
-          </div>
+          <CabinetNotice icon={Package} text={t("noOrders")}>
+            <Link href="/order" className={buttonVariants()}>{t("toCatalog")}</Link>
+          </CabinetNotice>
         ) : (
-          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+          <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-card">
             {leads.map((lead) => {
               const cfg = statusConfig(lead.status);
               const unread = unreadByLead[lead.id] || 0;
               return (
                 <li key={lead.id}>
-                  <Link href={`/cabinet/orders/${lead.id}`} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none">
+                  <Link href={`/cabinet/orders/${lead.id}`} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{lead.customer_data.company || lead.customer_data.name}</p>
+                      <p className="truncate text-sm font-medium">{orderTitle(lead) || t("orders.number", { id: orderNumber(lead.id) })}</p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
-                        {new Date(lead.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
-                        {lead.order_items?.length ? ` · ${t("details.positions", { n: lead.order_items.length })}` : ""}
+                        {orderTitle(lead) && `#${orderNumber(lead.id)} · `}{new Date(lead.created_at).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" })}
+                        <span className="sm:hidden"> · {cfg.label}</span>
                       </p>
                     </div>
                     {unread > 0 && (
-                      <span className="flex items-center gap-1 rounded-full bg-red-100 px-1.5 py-0.5 text-xs font-semibold text-red-700">
-                        <MessageCircle className="size-3" />+{unread}
-                      </span>
+                      <UnreadBadge count={unread} />
                     )}
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${cfg.color}`}>{cfg.label}</span>
-                    {lead.total_amount_cents > 0 && <span className="w-16 text-right text-sm font-semibold tabular-nums">{(lead.total_amount_cents / 100).toFixed(0)} ₴</span>}
-                    <ChevronRight className="size-4 shrink-0 text-muted-foreground/50" />
+                    <span className={`max-sm:hidden shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${cfg.color}`}>{cfg.label}</span>
+                    {lead.total_amount_cents > 0 && <span className="shrink-0 text-right text-sm font-semibold tabular-nums sm:w-24">{formatMoney(lead.total_amount_cents)}</span>}
+                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   </Link>
                 </li>
               );

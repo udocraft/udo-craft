@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/service";
 import { validateFile } from "@/lib/validate-file";
 import { parseFilesBody } from "@/lib/api/request";
 import { UploadFilesRequestSchema } from "@udo/shared";
@@ -24,17 +25,19 @@ export async function POST(request: NextRequest) {
   const files = parsedBody.data;
 
   try {
-    const service = await createClient();
-
     if (!files.length) return NextResponse.json({ results: [] });
 
-    const results: { url: string }[] = [];
+    // Check every file before storing any, so a refused one leaves nothing behind.
     for (const file of files) {
       const validation = validateFile(file);
       if (!validation.valid) {
         return NextResponse.json({ error: validation.error }, { status: 400 });
       }
+    }
 
+    const service = createServiceClient();
+    const results: { url: string }[] = [];
+    for (const file of files) {
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
       const path = `messages/${crypto.randomUUID()}/${safeName}`;
       const buffer = Buffer.from(await file.arrayBuffer());

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { hasContact } from "@/lib/leads/customer-data";
+import { clientKey } from "@/lib/leads/links";
 import { FormPage } from "@/components/page-templates";
 import { ClientFormFields, EMPTY_CLIENT, clientHref } from "../_lib/clients";
 
@@ -20,21 +22,25 @@ export default function NewClientPage() {
       submitting={saving}
       onSubmit={async (e) => {
         e.preventDefault();
-        if (!form.name || !form.email || !form.phone) return toast.error("Ім'я, email та телефон обов'язкові");
+        if (!form.name.trim()) return toast.error("Вкажіть ім'я");
+        if (!hasContact(form)) return toast.error("Вкажіть хоча б один контакт: телефон, email або соцмережу");
         setSaving(true);
+        const customer = { name: form.name.trim(), email: form.email.trim() || undefined, phone: form.phone.trim() || undefined, company: form.company.trim() || undefined, social_channel: form.social_channel.trim() || undefined };
         try {
           const res = await fetch("/api/leads", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              status: "new",
-              customer_data: { name: form.name, email: form.email, phone: form.phone || undefined, company: form.company || undefined, social_channel: form.social_channel || undefined },
+              // Clients are stored as orders. A draft does not land in the work queue.
+              status: "draft",
+              customer_data: customer,
               total_amount_cents: 0,
             }),
           });
           if (!res.ok) throw new Error((await res.json()).error || "Помилка");
           toast.success("Клієнта додано");
-          router.push(clientHref(form.email));
+          const lead = await res.json();
+          router.push(clientHref(clientKey({ id: lead.id, customer_data: customer })));
         } catch (err) {
           toast.error(err instanceof Error ? err.message : "Помилка");
           setSaving(false);

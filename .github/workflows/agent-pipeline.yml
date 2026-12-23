@@ -310,7 +310,7 @@ jobs:
           done
       - uses: actions/setup-node@v4
         if: env.SKIP != '1' && steps.prep.outputs.stop != '1'
-        with: { node-version: "20", cache: npm }
+        with: { node-version: "26", cache: npm }
       - name: Install
         if: env.SKIP != '1' && steps.prep.outputs.stop != '1'
         run: npm ci && npm run build:shared && npm run build:ui

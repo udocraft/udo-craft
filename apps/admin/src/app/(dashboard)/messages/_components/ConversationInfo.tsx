@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Building2, FileText, Loader2, Mail, MessageCircle, Package, Phone, Plus, X } from "lucide-react";
+import { Building2, FileText, Loader2, Mail, MessageCircle, Package, Phone, Plus, User, X } from "lucide-react";
 import { Avatar, AvatarFallback } from "@udo/ui";
 import { isImage } from "@/components/file-viewer";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
+import { clientHref, clientKey } from "@/lib/leads/links";
 import { CHANNELS, fileLabel, initials, mainOrder, nameOf, realEmail, type Conversation } from "../_lib/conversation";
+import { OrderProducts } from "./OrderProducts";
 
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -92,7 +94,19 @@ export function ConversationInfo({
           </div>
         </Section>
 
+        {order && (
+          <Section label={c.orders.length > 1 ? `Товари · № ${order.id.slice(0, 8).toUpperCase()}` : "Товари"}>
+            <OrderProducts key={order.id} orderId={order.id} />
+          </Section>
+        )}
+
         <Section label="Контакти">
+          {order && (
+            <Link href={clientHref(clientKey(order))} className="mb-2 flex min-h-11 items-center gap-2 rounded-xl border border-border/60 px-3 text-xs font-medium transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <User className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              Картка клієнта
+            </Link>
+          )}
           {c.identities.map((i) => (
             <Detail
               key={i.channel + i.username}

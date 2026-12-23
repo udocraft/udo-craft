@@ -1,21 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Calendar, Clock, Loader2, Mail, Shield, ShoppingBag, User } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@udo/ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/link-button";
 import { AdminSection, AdminTablePanel } from "@/components/admin-layout";
 import { InfoRow, StatRow } from "@/components/detail-bits";
 import { DetailPage } from "@/components/page-templates";
+import { clientHref } from "@/lib/leads/links";
 import { useUsers } from "../_components/useUsers";
 import { STAGE_BADGE, STAGE_LABELS, errMsg, fmtDate, fmtMoney, initials, stageLabel, usersApi } from "../_components/user-utils";
 
-export default function UserPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default function UserPage() {
+  const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { users, loading } = useUsers();
   const [deleting, setDeleting] = useState(false);
@@ -54,7 +55,8 @@ export default function UserPage({ params }: { params: { id: string } }) {
       actions={
         <>
           <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={remove} disabled={deleting}>Видалити</Button>
-          <Button size="sm" nativeButton={false} render={<Link href={`/users/${user.id}/edit`} />}>Редагувати</Button>
+          {user.order_count > 0 && <LinkButton href={clientHref(user.email)} variant="outline" size="sm">Замовлення клієнта</LinkButton>}
+          <LinkButton href={`/users/${user.id}/edit`} size="sm">Редагувати</LinkButton>
         </>
       }
     >

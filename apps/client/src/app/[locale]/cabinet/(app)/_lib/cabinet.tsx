@@ -1,8 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { CheckCircle2, Clock, Package } from "lucide-react";
 import { toast } from "sonner";
 import type { User } from "@supabase/supabase-js";
@@ -17,7 +17,7 @@ export interface OrderItem {
   quantity: number;
   custom_print_url?: string;
   mockup_url?: string;
-  technical_metadata?: { offset_top_mm?: number; print_size_mm?: [number, number] };
+  technical_metadata?: { offset_top_mm?: number; print_size_mm?: [number, number]; product_name?: string; product_image_url?: string; design_group_id?: string } | null;
   unit_price_cents?: number | null;
   print_cost_cents?: number | null;
 }
@@ -35,6 +35,8 @@ export interface Lead {
     message?: string;
     attachments?: string[];
     delivery?: string;
+    delivery_details?: string;
+    payment?: string;
     deadline?: string;
     comment?: string;
   };
@@ -79,6 +81,8 @@ interface CabinetContextValue {
   user: { email: string; id: string };
   leads: Lead[];
   loading: boolean;
+  loadError: boolean;
+  reload: () => void;
   unreadByLead: Record<string, number>;
   totalUnread: number;
   addUnread: (leadId: string, n: number) => void;
@@ -105,10 +109,14 @@ export function CabinetProvider({ children, fallback }: { children: React.ReactN
   const statusConfig = useStatusConfig();
   const statusConfigRef = useRef(statusConfig);
   statusConfigRef.current = statusConfig;
+  const t = useTranslations("cabinet.notify");
+  const tRef = useRef(t);
+  tRef.current = t;
 
   const [user, setUser] = useState<{ email: string; id: string } | null>(null);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [unreadByLead, setUnreadByLead] = useState<Record<string, number>>({});
   const leadsRef = useRef<Lead[]>([]);
   const activeChatRef = useRef<string | null>(null);
@@ -126,18 +134,29 @@ export function CabinetProvider({ children, fallback }: { children: React.ReactN
     });
   }, [supabase, router]);
 
-  useEffect(() => {
-    if (!user) return;
-    (async () => {
+  const reload = useCallback(async () => {
+    setLoading(true);
+    setLoadError(false);
+    try {
       const res = await fetch("/api/cabinet/leads");
       if (res.status === 401) {
         router.push("/cabinet/login");
         return;
       }
-      setLeads((await res.json()) || []);
-      setLoading(false);
-    })();
-  }, [user, router]);
+      const data: unknown = res.ok ? await res.json() : null;
+      if (!Array.isArray(data)) throw new Error(`HTTP ${res.status}`);
+      setLeads(data);
+    } catch (error) {
+      console.error("[cabinet] orders not loaded", error);
+      setLoadError(true);
+    }
+    setLoading(false);
+  }, [router]);
+
+  const userId = user?.id;
+  useEffect(() => {
+    if (userId) void reload();
+  }, [userId, reload]);
 
   useEffect(() => {
     const unlock = () => enableNotificationAudio();
@@ -175,10 +194,10 @@ export function CabinetProvider({ children, fallback }: { children: React.ReactN
         if (incoming.sender === "manager" && activeChatRef.current !== incoming.lead_id) {
           playNotificationTone();
           addUnread(incoming.lead_id, 1);
-          toast.info(incoming.sender_email || "U:DO Manager", {
-            description: incoming.body || "New message",
+          toast.info(tRef.current("manager"), {
+            description: incoming.body || tRef.current("message"),
             style: TOAST_STYLE,
-            action: { label: "Open", onClick: () => router.push(`/cabinet/orders/${incoming.lead_id}?tab=chat`) },
+            action: { label: tRef.current("open"), onClick: () => router.push(`/cabinet/orders/${incoming.lead_id}?tab=chat`) },
           });
         }
         listeners.current.forEach((fn) => fn(incoming));
@@ -188,17 +207,17 @@ export function CabinetProvider({ children, fallback }: { children: React.ReactN
         if (!incoming?.customer_data?.email || incoming.customer_data.email !== user.email) return;
         setLeads((prev) => (prev.some((l) => l.id === incoming.id) ? prev : [incoming, ...prev]));
         playNotificationTone();
-        toast.success("New order", {
-          description: "A new order was created for your account.",
+        toast.success(tRef.current("order"), {
+          description: tRef.current("orderText"),
           style: TOAST_STYLE,
-          action: { label: "Open", onClick: () => router.push(`/cabinet/orders/${incoming.id}`) },
+          action: { label: tRef.current("open"), onClick: () => router.push(`/cabinet/orders/${incoming.id}`) },
         });
       })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "leads" }, (payload: { new: Lead }) => {
         const incoming = payload.new;
         const previous = leadsRef.current.find((l) => l.id === incoming.id);
         if (previous && previous.status !== incoming.status) {
-          toast.info("Order updated", { description: `Status: ${statusConfigRef.current(incoming.status).label}`, style: TOAST_STYLE });
+          toast.info(tRef.current("status", { status: statusConfigRef.current(incoming.status).label }), { style: TOAST_STYLE });
         }
         setLeads((prev) => prev.map((l) => (l.id === incoming.id ? { ...l, ...incoming } : l)));
       })
@@ -218,7 +237,7 @@ export function CabinetProvider({ children, fallback }: { children: React.ReactN
   if (!user) return <>{fallback}</>;
 
   return (
-    <CabinetContext.Provider value={{ user, leads, loading, unreadByLead, totalUnread, addUnread, markRead, setActiveChat, subscribeMessages, logout }}>
+    <CabinetContext.Provider value={{ user, leads, loading, loadError, reload, unreadByLead, totalUnread, addUnread, markRead, setActiveChat, subscribeMessages, logout }}>
       {children}
     </CabinetContext.Provider>
   );

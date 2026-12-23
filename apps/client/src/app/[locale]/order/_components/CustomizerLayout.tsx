@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Eye, HelpCircle, Loader2, Redo2, Share2, Undo2 } from "lucide-react";
+import { ArrowLeft, Eye, HelpCircle, Loader2, Pencil, Redo2, Share2, Undo2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -72,7 +72,8 @@ export function CustomizerLayout({
 
   return (
     <div className="fixed inset-x-0 z-[9999] flex flex-col bg-background" style={{ top: area.top, height: area.height }}>
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-card px-1.5 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-2 lg:px-3">
+      {/* Equal side columns keep the switch in the middle of the screen. Screens under 360 px have no room for that. */}
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-card px-1.5 min-[360px]:grid min-[360px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-3">
         <div className="flex min-w-0 items-center gap-1">
           <Button type="button" variant="ghost" size="icon" aria-label={t("common.back")} title={t("common.back")} onClick={onClose}>
             <ArrowLeft className="size-5" aria-hidden="true" />
@@ -80,43 +81,35 @@ export function CustomizerLayout({
           <p className="hidden min-w-0 truncate text-sm font-semibold sm:block">{productName}</p>
         </div>
 
-        <div className="flex items-center gap-1 lg:gap-3">
+        <div data-tour="mode" role="group" aria-label={t("mode.label")} className="inline-flex items-center rounded-full bg-muted p-0.5">
+          {([["edit", Pencil], ["preview", Eye]] as const).map(([id, Icon]) => (
+            <button
+              key={id} type="button" aria-pressed={mode === id} aria-label={t(`mode.${id}`)} onClick={() => onModeChange(id)}
+              className={cn("flex h-11 w-10 items-center justify-center rounded-full text-sm font-medium transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto sm:min-w-[92px] sm:px-4",
+                mode === id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}
+            >
+              <Icon className="size-4 sm:hidden" aria-hidden="true" />
+              <span className="hidden sm:inline">{t(`mode.${id}`)}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-end">
+          <Button type="button" variant="ghost" size="icon" className="hidden sm:inline-flex" aria-label={t("tour.replay")} title={t("tour.replay")} onClick={onHelp}>
+            <HelpCircle className="size-5" aria-hidden="true" />
+          </Button>
           {history && (
-            <div className="flex items-center">
+            <>
               <Button type="button" variant="ghost" size="icon" aria-label={t("canvas.undo")} title={t("canvas.undoTitle")} disabled={!history.canUndo || mode === "preview"} onClick={history.onUndo}>
                 <Undo2 className="size-5" aria-hidden="true" />
               </Button>
               <Button type="button" variant="ghost" size="icon" aria-label={t("canvas.redo")} title={t("canvas.redoTitle")} disabled={!history.canRedo || mode === "preview"} onClick={history.onRedo}>
                 <Redo2 className="size-5" aria-hidden="true" />
               </Button>
-            </div>
+            </>
           )}
-          <div data-tour="mode" role="group" aria-label={t("mode.label")} className="hidden items-center rounded-full bg-muted p-0.5 sm:inline-flex">
-            {(["edit", "preview"] as const).map((id) => (
-              <button
-                key={id} type="button" aria-pressed={mode === id} onClick={() => onModeChange(id)}
-                className={cn("h-11 min-w-[84px] rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  mode === id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}
-              >
-                {t(`mode.${id}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-center justify-end">
-          <Button
-            type="button" variant="ghost" size="icon" data-tour="mode" aria-label={t("mode.preview")} aria-pressed={mode === "preview"}
-            className={cn("sm:hidden", mode === "preview" && "bg-foreground text-background hover:bg-foreground hover:text-background")}
-            onClick={() => onModeChange(mode === "preview" ? "edit" : "preview")}
-          >
-            <Eye className="size-5" aria-hidden="true" />
-          </Button>
-          <Button type="button" variant="ghost" size="icon" aria-label={t("tour.replay")} title={t("tour.replay")} onClick={onHelp}>
-            <HelpCircle className="size-5" aria-hidden="true" />
-          </Button>
           {desktop ? (
-            <Button type="button" variant="outline" className="ml-1" onClick={onShare}><Share2 className="size-4" aria-hidden="true" /> {shareLabel}</Button>
+            <Button type="button" variant="outline" className="ml-2" onClick={onShare}><Share2 className="size-4" aria-hidden="true" /> {shareLabel}</Button>
           ) : (
             <Button type="button" variant="ghost" size="icon" aria-label={shareLabel} title={shareLabel} onClick={onShare}><Share2 className="size-5" aria-hidden="true" /></Button>
           )}
@@ -133,11 +126,11 @@ export function CustomizerLayout({
             </>
           )}
         </div>
-        <main key="stage" className="flex min-h-0 min-w-0 flex-1 flex-col bg-muted/40">{canvas}</main>
+        <main key="stage" className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-muted/40">{canvas}</main>
         <aside
           key="side"
           className={cn("flex min-h-0 flex-col bg-card",
-            desktop && "w-[280px] shrink-0 border-l border-border xl:w-[320px]",
+            desktop && "w-[300px] shrink-0 border-l border-border xl:w-[340px]",
             layout === "sideways" && "w-[46%] max-w-sm shrink-0 border-l border-border",
             layout === "phone" && "max-h-full shrink-0")}
         >

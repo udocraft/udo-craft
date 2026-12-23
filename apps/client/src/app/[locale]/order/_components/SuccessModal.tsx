@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CheckCircle, Loader2, Send } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { buttonVariants } from "@udo/ui/components/ui/button-variants";
 import { createClient } from "@/lib/supabase/client";
 import { Link } from "@/i18n/navigation";
@@ -42,29 +44,29 @@ export function SuccessModal({ email, telegramUrl, onClose }: { email: string; t
   const query = new URLSearchParams({ returnTo: "/cabinet", ...(email ? { email } : {}) }).toString();
 
   return (
-    <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm">
-      <div role="dialog" aria-modal="true" aria-labelledby="order-success-title" className="w-full max-w-md space-y-5 rounded-2xl bg-card p-6 shadow-xl">
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent showCloseButton={false} maxWidth="md" className="gap-5 p-6">
         <div className="text-center">
-          <div className="mb-3 inline-flex size-14 items-center justify-center rounded-full bg-emerald-100">
-            <CheckCircle className="size-7 text-emerald-600" />
+          <div className="mb-3 inline-flex size-14 items-center justify-center rounded-full bg-success/10 text-success">
+            <CheckCircle className="size-7" aria-hidden="true" />
           </div>
-          <h2 id="order-success-title" className="text-xl font-bold">{t("title")}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t("desc")}</p>
+          <DialogTitle className="text-h4 font-semibold">{t("title")}</DialogTitle>
+          <DialogDescription className="mt-1">{t("desc")}</DialogDescription>
         </div>
 
         {telegramUrl && (
-          <div className="space-y-3 border-t border-border pt-4">
+          <div className="space-y-3 border-t border-border pt-5">
             <p className="text-sm text-muted-foreground">{t("telegramDesc")}</p>
             <a href={telegramUrl} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", className: "w-full" })}>
-              <Send className="size-4" />
+              <Send className="size-4" aria-hidden="true" />
               {t("telegram")}
             </a>
           </div>
         )}
 
-        <div className="space-y-3 border-t border-border pt-4">
+        <div className="space-y-3 border-t border-border pt-5">
           {isAuthenticated === null ? (
-            <div className="flex justify-center"><Loader2 className="size-5 animate-spin text-muted-foreground" /></div>
+            <div className="flex h-11 items-center justify-center"><Loader2 className="size-5 animate-spin text-muted-foreground" aria-hidden="true" /></div>
           ) : isAuthenticated ? (
             <Link href="/cabinet" className={buttonVariants({ variant: "primary", className: "w-full" })}>
               {t("loginAccount")}
@@ -73,7 +75,7 @@ export function SuccessModal({ email, telegramUrl, onClose }: { email: string; t
             <>
               <div>
                 <h3 className="text-sm font-semibold">{t("createAccount")}</h3>
-                <p className="mt-1 text-xs text-muted-foreground">{t("createAccountDesc")}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{t("createAccountDesc")}</p>
               </div>
               <Link href={`/cabinet/register?${query}`} className={buttonVariants({ variant: "primary", className: "w-full" })}>
                 {t("create")}
@@ -83,12 +85,9 @@ export function SuccessModal({ email, telegramUrl, onClose }: { email: string; t
               </Link>
             </>
           )}
+          <Button variant="ghost" className="w-full text-muted-foreground" onClick={onClose}>{t("skip")}</Button>
         </div>
-
-        <button onClick={onClose} className="w-full text-center text-xs text-muted-foreground transition-colors hover:text-foreground">
-          {t("skip")}
-        </button>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

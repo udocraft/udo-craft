@@ -198,10 +198,16 @@ export function AppSidebar({ user }: AppSidebarProps) {
     const channel = supabase
       .channel("admin-sidebar-badges")
       .on("postgres_changes", { event: "*", schema: "public", table: "leads" }, fetchBadges)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "leads" }, () => {
-        if (localStorage.getItem("notif_enabled") !== "false") {
-          router.push("/orders");
-        }
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "leads" }, (payload: { new: { id?: string; status?: string; customer_data?: { name?: string } } }) => {
+        const order = payload.new;
+        if (order.status === "draft" || localStorage.getItem("notif_enabled") === "false") return;
+        // Staff stay on the page they are on, so unsaved edits are kept. One id: an import of
+        // many orders updates a single message.
+        toast.info("Нове замовлення", {
+          id: "new-order",
+          description: order.customer_data?.name,
+          action: { label: "Відкрити", onClick: () => router.push(order.id ? `/orders/${order.id}` : "/orders") },
+        });
       })
       .on(
         "postgres_changes",
@@ -212,9 +218,9 @@ export function AppSidebar({ user }: AppSidebarProps) {
           playNotificationTone();
           if (!window.location.pathname.startsWith("/messages")) setUnreadMessages((n) => n + 1);
           if (localStorage.getItem("notif_enabled") !== "false") {
-            toast.info(msg.sender_email || "Client", {
-              description: msg.body || "New message",
-              action: { label: "Open", onClick: () => router.push(`/messages?conversationId=${msg.conversation_id || ""}`) },
+            toast.info(msg.sender_email || "Клієнт", {
+              description: msg.body || "Нове повідомлення",
+              action: { label: "Відкрити", onClick: () => router.push(`/messages?conversationId=${msg.conversation_id || ""}`) },
             });
           }
         }

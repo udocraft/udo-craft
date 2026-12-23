@@ -2,17 +2,19 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ArrowRight, Building2, Calendar, ExternalLink, Loader2, Mail, MessageCircle, Package, Phone, Users } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { ArrowRight, Building2, Calendar, ExternalLink, Loader2, Mail, MessageCircle, Phone, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/link-button";
 import { AdminSection, AdminTablePanel } from "@/components/admin-layout";
 import { InfoRow, StatRow } from "@/components/detail-bits";
 import { DetailPage } from "@/components/page-templates";
 import { StatusBadge } from "@/components/status-badge";
 import { fmtDate, fmtMoney } from "@/lib/utils";
-import { clientHref, deleteClient, useClients } from "../_lib/clients";
+import { chatHref, newOrderHref, orderHref } from "@/lib/leads/links";
+import { clientHref, deleteClient, findClient, useClients } from "../_lib/clients";
 
 const TABS = [
   { key: "overview", label: "Профіль" },
@@ -21,14 +23,14 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
 
-export default function ClientPage({ params }: { params: { key: string } }) {
-  const { key: rawKey } = params;
+export default function ClientPage() {
+  const { key: rawKey } = useParams<{ key: string }>();
   const key = decodeURIComponent(rawKey);
   const router = useRouter();
   const { clients, loading } = useClients();
   const [tab, setTab] = useState<Tab>("overview");
   const [deleting, setDeleting] = useState(false);
-  const client = clients.find((c) => c.key === key);
+  const client = findClient(clients, key);
 
   if (loading || !client) {
     return (
@@ -75,9 +77,10 @@ export default function ClientPage({ params }: { params: { key: string } }) {
       actions={
         <>
           <Button variant="outline" size="sm" onClick={copyContact}>Копіювати контакт</Button>
-          {firstLead && <Button variant="outline" size="sm" nativeButton={false} render={<Link href={`/messages?leadId=${firstLead.id}`} />}><MessageCircle className="size-3.5" />Чат</Button>}
+          {firstLead && <LinkButton href={chatHref(firstLead.id)} variant="outline" size="sm"><MessageCircle className="size-3.5" />Чат</LinkButton>}
           <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={remove} disabled={deleting}>Видалити</Button>
-          <Button size="sm" nativeButton={false} render={<Link href={`${clientHref(client.key)}/edit`} />}>Редагувати</Button>
+          <LinkButton href={`${clientHref(client.key)}/edit`} variant="outline" size="sm">Редагувати</LinkButton>
+          <LinkButton href={firstLead ? newOrderHref(firstLead.id) : "/orders/new"} size="sm">Нове замовлення</LinkButton>
         </>
       }
     >
@@ -102,14 +105,14 @@ export default function ClientPage({ params }: { params: { key: string } }) {
       )}
 
       {tab === "orders" && (
-        <AdminSection title="Замовлення" actions={<Button variant="outline" size="sm" nativeButton={false} render={<Link href="/orders/new" />}>Нове замовлення</Button>}>
+        <AdminSection title="Замовлення">
           {client.leads.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">Замовлень немає</p>
           ) : (
             <div className="space-y-3">
               {client.leads.map((lead) => (
                 <AdminTablePanel key={lead.id}>
-                  <Link href={`/orders/${lead.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/30">
+                  <Link href={orderHref(lead.id)} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/30">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-bold">{fmtMoney(lead.total_amount_cents)}</span>
@@ -120,27 +123,6 @@ export default function ClientPage({ params }: { params: { key: string } }) {
                     <StatusBadge status={lead.status} />
                     <ArrowRight className="size-3.5 shrink-0 text-muted-foreground/40" />
                   </Link>
-                  {lead.order_items && lead.order_items.length > 0 && (
-                    <div className="space-y-2.5 border-t border-border/40 bg-muted/10 px-4 py-3">
-                      {lead.order_items.map((item) => (
-                        <div key={item.id} className="flex items-start gap-3">
-                          {item.mockup_url ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={item.mockup_url} alt="Макет" className="size-12 shrink-0 rounded-lg border border-border/60 object-cover" />
-                          ) : (
-                            <div className="flex size-12 shrink-0 items-center justify-center rounded-lg border border-border/40 bg-muted/40"><Package className="size-4 text-muted-foreground/40" /></div>
-                          )}
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-xs font-semibold">{item.color} / {item.size}</p>
-                            <p className="text-[10px] text-muted-foreground">× {item.quantity}</p>
-                            {item.custom_print_url && (
-                              <a href={item.custom_print_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-[10px] text-primary hover:underline"><ExternalLink className="size-2.5" /> Принт</a>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
                 </AdminTablePanel>
               ))}
             </div>
@@ -153,12 +135,12 @@ export default function ClientPage({ params }: { params: { key: string } }) {
           <div className="relative space-y-0 pl-4">
             <div className="absolute bottom-0 left-[7px] top-1 w-px bg-border/60" />
             {client.leads.slice(0, 12).map((lead) => (
-              <div key={lead.id} className="relative pb-4 last:pb-0">
+              <Link key={lead.id} href={orderHref(lead.id)} className="relative block rounded pb-4 last:pb-0 hover:text-primary">
                 <div className="absolute -left-[13px] top-1.5 size-2 rounded-full bg-primary ring-2 ring-background" />
                 <p className="text-xs font-semibold">{fmtMoney(lead.total_amount_cents)}</p>
                 <p className="mt-0.5 text-[10px] text-muted-foreground">{fmtDate(lead.created_at)}</p>
                 <div className="mt-1"><StatusBadge status={lead.status} className="h-4 px-1.5 text-[9px]" /></div>
-              </div>
+              </Link>
             ))}
           </div>
         </AdminSection>

@@ -1,18 +1,20 @@
 "use client";
 
-import { useMemo } from "react";
+import { useParams } from "next/navigation";
+import Link from "next/link";
 import { Loader2 } from "lucide-react";
+import { LinkButton } from "@/components/link-button";
+import { clientHref, clientKey, orderHref } from "@/lib/leads/links";
 import { Badge } from "@/components/ui/badge";
 import { AdminSection, AdminTablePanel } from "@/components/admin-layout";
 import { DetailPage } from "@/components/page-templates";
-import { docNumber, fmtDate, useDocs, useLookups, type ProductionOrder } from "../../_lib/documents";
+import { docNumber, fmtDate, PRODUCTION_STATUS_LABELS, useDocs, type ProductionOrder } from "../../_lib/documents";
 
-export default function ProductionDocPage({ params }: { params: { id: string } }) {
-  const { id } = params;
-  const { items, loading } = useDocs<ProductionOrder>("/api/erp/production-orders");
-  const { leads } = useLookups();
+export default function ProductionDocPage() {
+  const { id } = useParams<{ id: string }>();
+  const { items, loading } = useDocs<ProductionOrder>(`/api/erp/production-orders?id=${id}`);
   const o = items.find((x) => x.id === id);
-  const lead = useMemo(() => leads.find((l) => l.id === o?.lead_id), [leads, o]);
+  const lead = o?.lead;
 
   if (loading || !o) {
     return (
@@ -26,12 +28,18 @@ export default function ProductionDocPage({ params }: { params: { id: string } }
     <DetailPage
       title={`Виробництво ${docNumber(o.id)}`}
       subtitle={fmtDate(o.created_at)}
-      status={<Badge variant="secondary" className="text-[10px]">{o.status}</Badge>}
+      status={<Badge variant="secondary" className="text-[10px]">{PRODUCTION_STATUS_LABELS[o.status] ?? o.status}</Badge>}
       backHref="/erp/production"
       breadcrumbs={[{ label: "Виробництво", href: "/erp/production" }, { label: docNumber(o.id) }]}
+      actions={
+        <>
+          {lead && <LinkButton href={orderHref(lead.id)} variant="outline" size="sm">Замовлення</LinkButton>}
+          {o.status !== "done" && <LinkButton href={`/erp/acts/new?productionId=${o.id}`} size="sm">Скласти акт</LinkButton>}
+        </>
+      }
       aside={
         <AdminTablePanel className="divide-y divide-border text-sm">
-          {([["Клієнт", lead?.customer_data?.name ?? "Не прив'язано"], ["Кількість", String(o.quantity)], ["Нотатки", o.notes || "—"]] as const).map(([k, v]) => (
+          {([["Клієнт", lead ? <Link key="client" href={clientHref(clientKey(lead))} className="text-primary hover:underline">{lead.customer_data?.name ?? "Клієнт"}</Link> : "Не прив'язано"], ["Кількість", String(o.quantity)], ["Нотатки", o.notes || "—"]] as const).map(([k, v]) => (
             <div key={k} className="flex items-center justify-between gap-4 px-4 py-3"><span className="text-muted-foreground">{k}</span><span className="text-right font-medium">{v}</span></div>
           ))}
         </AdminTablePanel>

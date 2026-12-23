@@ -133,7 +133,7 @@
     "prevPage": "Previous",
     "nextPage": "Next",
     "page": "Page {n}",
-    "fromPrice": "from ₴{price}",
+    "fromPrice": "from {price} ₴",
     "priceOnRequest": "Price on request",
     "expand": "Expand",
     "collapse": "Collapse",
@@ -656,7 +656,9 @@
     },
     "orders": {
       "title": "My orders",
-      "subtitle": "Track status, files and chat for each order"
+      "subtitle": "Track status, files and chat for each order",
+      "loadError": "Couldn't load your orders. Check your connection and try again.",
+      "number": "Order {id}"
     },
     "tracking": {
       "title": "Order progress",
@@ -691,7 +693,8 @@
         "uploaded": "Under review",
         "approved": "Approved",
         "rejected": "Rejected"
-      }
+      },
+      "cancel": "Cancel"
     },
     "logout": "Log out",
     "noOrders": "No orders yet",
@@ -733,12 +736,14 @@
       "attachLabel": "Attach file",
       "loading": "Loading messages...",
       "empty": "No messages yet",
-      "fileTooLarge": "\"{name}\" exceeds 10 MB",
-      "sendError": "Couldn't send the message. Please try again."
+      "sendError": "Couldn't send the message. Please try again.",
+      "loadError": "Couldn't load the messages."
     },
     "files": {
       "empty": "No files yet",
-      "openFile": "Open file"
+      "openFile": "Open file",
+      "notUploaded": "{name} wasn't uploaded, so nothing was sent. Try again or remove the file.",
+      "tooMany": "You can attach up to {n} files"
     },
     "errorPage": {
       "title": "Account error",
@@ -779,7 +784,17 @@
       "confirm": "Confirm new password",
       "confirmPlaceholder": "Repeat the new password",
       "changing": "Changing...",
-      "change": "Change password"
+      "change": "Change password",
+      "show": "Show password",
+      "hide": "Hide password"
+    },
+    "notify": {
+      "manager": "U:DO manager",
+      "message": "New message",
+      "open": "Open",
+      "order": "New order",
+      "orderText": "A new order appeared in your account.",
+      "status": "Order status: {status}"
     }
   },
   "popup": {
@@ -1216,8 +1231,8 @@
       "color": "Colour",
       "delete": "Delete",
       "expand": "Show more",
-      "fromPrice": "from ₴{price}",
-      "fromPricePer": "from ₴{price} / pc",
+      "fromPrice": "from {price} ₴",
+      "fromPricePer": "from {price} ₴ / pc",
       "generate": "Generate",
       "generating": "Generating…",
       "home": "Home page",
@@ -1285,7 +1300,8 @@
     "state": {
       "restored": "Your previous editing session was restored",
       "chooseGarmentSize": "Choose a size.",
-      "choosePrintSizes": "Choose a size for each print."
+      "choosePrintSizes": "Choose a size for each print.",
+      "uploadFailed": "The print file could not be saved. Check your connection and try again."
     },
     "qty": {
       "fromQty": "from {n}",
@@ -1299,13 +1315,17 @@
       "chooseSize": "Choose a size",
       "savings": "You save",
       "total": "Total",
-      "totalLine": "{qty} pcs × ₴{price}",
+      "totalLine": "{qty} pcs × {price} ₴",
       "noteLabel": "Note:",
       "noteText": "Prices are estimates. The final price may change after a manager confirms the order.",
       "itemNote": "Note for this item",
       "notePlaceholder": "Special requests...",
       "decrease": "Decrease quantity",
-      "increase": "Increase quantity"
+      "increase": "Increase quantity",
+      "toNext": "{n} more for −{pct}%",
+      "units": "{n} pcs",
+      "details": "Price details",
+      "tiers": "Volume discounts"
     },
     "layout": {
       "removeBgTitle": "Removing the background with AI",
@@ -1541,13 +1561,20 @@
     },
     "buy": {
       "chooseSize": "Choose a size",
-      "choosePrintSize": "Choose a print size"
+      "choosePrintSize": "Choose a print size",
+      "enterQuantity": "Enter quantities"
     },
     "leave": {
       "title": "Leave the editor?",
       "text": "Unsaved changes will be lost.",
       "stay": "Stay",
       "go": "Leave"
+    },
+    "multi": {
+      "on": "Several sizes and colours",
+      "off": "One size and colour",
+      "chosen": "Selected: {n}",
+      "textHidden": "The text can’t be seen on this colour. Change the text colour."
     }
   },
   "sizeChart": {

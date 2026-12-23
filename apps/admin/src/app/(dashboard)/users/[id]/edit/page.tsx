@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,8 +10,8 @@ import { RolePicker } from "../../_components/RolePicker";
 import { useUsers } from "../../_components/useUsers";
 import { type Role, errMsg, toEditable, usersApi } from "../../_components/user-utils";
 
-export default function EditUserPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default function EditUserPage() {
+  const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { users, loading } = useUsers();
   const [draft, setDraft] = useState<{ full_name: string; role: Role } | null>(null);

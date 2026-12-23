@@ -96,6 +96,13 @@ function luminance(hex: string): number | null {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/** Too close in brightness for the ink to be seen on the garment. */
+export function inkDisappears(ink: string, garment?: string | null): boolean {
+  const a = luminance(ink);
+  const b = garment ? luminance(garment) : null;
+  return a !== null && b !== null && (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) < 1.5;
+}
+
 /** Starting colour for new text: the wanted ink, or white or black where it would not show on the garment. */
 export function readableInk(ink: string, garment?: string | null): string {
   const a = luminance(ink);

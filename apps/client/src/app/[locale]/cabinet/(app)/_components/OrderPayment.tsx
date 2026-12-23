@@ -24,7 +24,7 @@ export function OrderPayment({ leadId }: { leadId: string }) {
   if (!payment) return null;
   const amount = new Intl.NumberFormat(locale, { style: "currency", currency: "UAH" }).format(payment.amount_cents / 100);
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-primary/40 bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+    <section className="flex flex-col gap-3 rounded-card border border-primary/40 bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h2 className="text-sm font-semibold">{t("waiting")}</h2>
         <p className="text-sm text-muted-foreground">{t(`purpose.${payment.purpose}`)}</p>
