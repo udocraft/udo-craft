@@ -69,7 +69,8 @@ export async function POST(request: NextRequest) {
       const productIds = [...new Set(orderItemsInput.map((item) => item.product_id))];
       const [{ data: products, error: productsError }, { data: printPricing, error: pricingError }] = await Promise.all([
         supabase.from("products").select("id, base_price_cents, discount_grid").in("id", productIds),
-        supabase.from("print_type_pricing").select("print_type, size_label, qty_tiers").eq("is_active", true),
+        // Hidden sizes too: a cart made before a size was hidden must not get its print for free.
+        supabase.from("print_type_pricing").select("print_type, size_label, qty_tiers"),
       ]);
       if (productsError || pricingError) {
         console.error("Price lookup error:", productsError ?? pricingError);

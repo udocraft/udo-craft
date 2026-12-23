@@ -1,16 +1,15 @@
 "use client";
 
-import { formatMoney } from "@/lib/money";
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { AlignCenter, AlignLeft, AlignRight, Bold, Copy, Eraser, Focus, Italic, Loader2, Minus, Pencil, Plus, Trash2 } from "lucide-react";
 import { TEXT_FONTS, type PrintLayer, type PrintTypeId } from "@udo/shared";
 import { cn } from "@/lib/utils";
-import { usePrintTypes } from "@/lib/use-print-types";
 import { INK_BLACK } from "@/lib/canvas-colors";
 import type { PrintTypePricingRow } from "@/components/LayersPanel";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { PrintPicker } from "./PrintPicker";
 
 export type LayerSettingsGroup = "text" | "look" | "print";
 
@@ -28,24 +27,6 @@ function canRemoveBackground(layer: PrintLayer): boolean {
   if (mime) return ["image/jpeg", "image/png", "image/webp"].includes(mime);
   const ext = (layer.url ?? "").split("?")[0].split(".").pop()?.toLowerCase() ?? "";
   return ["jpg", "jpeg", "png", "webp"].includes(ext);
-}
-
-function unitPrice(row: PrintTypePricingRow, quantity: number): number | null {
-  const tiers = [...row.qty_tiers].sort((a, b) => b.min_qty - a.min_qty);
-  return (tiers.find((tier) => quantity >= tier.min_qty) ?? tiers[tiers.length - 1])?.price_cents ?? null;
-}
-
-const chip = "min-h-11 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const chipOn = "border-foreground bg-foreground text-background";
-const chipOff = "border-border bg-card text-foreground hover:border-foreground/40";
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div role="group" aria-label={label} className="space-y-2">
-      <p className="text-sm font-medium text-muted-foreground" aria-hidden="true">{label}</p>
-      {children}
-    </div>
-  );
 }
 
 function IconToggle({ label, active, onClick, children }: { label: string; active: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -72,6 +53,9 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
 export interface LayerSettingsProps {
   layer: PrintLayer;
   pricing: PrintTypePricingRow[];
+  /** The price list did not load. */
+  pricingFailed: boolean;
+  onRetryPricing: () => void;
   quantity: number;
   onPatch: (patch: Partial<PrintLayer>) => void;
   onTypeChange: (type: PrintTypeId) => void;
@@ -86,21 +70,16 @@ export interface LayerSettingsProps {
 
 /** Everything that can be changed on the selected layer. */
 export function LayerSettings({
-  layer, pricing, quantity, onPatch, onTypeChange, onSizeChange,
+  layer, pricing, pricingFailed, onRetryPricing, quantity, onPatch, onTypeChange, onSizeChange,
   onRemoveBackground, removingBackground, onEditDrawing, tabbed, initialGroup,
 }: LayerSettingsProps) {
   const t = useTranslations("editor");
-  const printTypes = usePrintTypes();
   const kind = layerKind(layer);
   const groups: LayerSettingsGroup[] = kind === "text" ? ["text", "look", "print"] : ["print", "look"];
   const [group, setGroup] = useState<LayerSettingsGroup>(initialGroup ?? groups[0]);
   const show = (id: LayerSettingsGroup) => groups.includes(id) && (!tabbed || group === id);
   const groupLabel = { text: t("tabs.text"), look: t("layers.style"), print: t("common.print") };
 
-  const sizes = pricing
-    .filter((row) => row.print_type === layer.type)
-    .sort((a, b) => a.size_min_cm + a.size_max_cm - (b.size_min_cm + b.size_max_cm))
-    .slice(0, 5);
   const fontSize = layer.textFontSize ?? 48;
   const align = layer.textAlign ?? "center";
   const opacity = Math.round((layer.opacity ?? 1) * 100);
@@ -194,34 +173,10 @@ export function LayerSettings({
 
       {show("print") && (
         <>
-          <Field label={t("layers.printType")}>
-            <div className="flex flex-wrap gap-2">
-              {printTypes.map((type) => (
-                <button key={type.id} type="button" aria-pressed={layer.type === type.id}
-                  onClick={() => { if (layer.type !== type.id) onTypeChange(type.id as PrintTypeId); }}
-                  className={cn(chip, layer.type === type.id ? chipOn : chipOff)}>
-                  {type.label}
-                </button>
-              ))}
-            </div>
-          </Field>
-          {sizes.length > 0 && (
-            <Field label={t("layers.printSize")}>
-              <div className="grid grid-cols-3 gap-2">
-                {sizes.map((row) => {
-                  const selected = layer.sizeLabel === row.size_label;
-                  const cents = unitPrice(row, quantity);
-                  return (
-                    <button key={row.id} type="button" aria-pressed={selected} onClick={() => onSizeChange(row.size_label)}
-                      className={cn("min-h-14 min-w-0 rounded-lg border px-1 py-1.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", selected ? chipOn : chipOff)}>
-                      <span className="block text-sm font-semibold">{row.size_label}</span>
-                      {cents ? <span className="block text-xs">{formatMoney(cents)}</span> : null}
-                    </button>
-                  );
-                })}
-              </div>
-            </Field>
-          )}
+          <PrintPicker
+            layer={layer} pricing={pricing} pricingFailed={pricingFailed} onRetryPricing={onRetryPricing} quantity={quantity}
+            onTypeChange={onTypeChange} onSizeChange={onSizeChange}
+          />
         </>
       )}
     </div>

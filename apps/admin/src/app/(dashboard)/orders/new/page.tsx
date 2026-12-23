@@ -247,7 +247,7 @@ function NewOrder() {
           unitPriceCents: item.unitPriceCents + item.printCostCents,
           listPriceCents: Math.round(item.productPrice * 100) + item.printCostCents,
         })),
-        contact: { name: contact.name, email: contact.email, phone: contact.phone, company: contact.company || undefined },
+        contact: { name: contact.name, email: contact.email, phone: contact.phone, company: contact.company || undefined, edrpou: contact.edrpou || undefined },
         createdAt: new Date(),
       });
     } catch { toast.error("Помилка генерації PDF"); }

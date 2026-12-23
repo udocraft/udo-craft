@@ -683,6 +683,8 @@
       "positions": "Positions ({n})",
       "attachments": "Pièces jointes ({n})",
       "invoice": "Télécharger la facture",
+      "offer": "Télécharger l'offre (PDF)",
+      "invoiceError": "Impossible de créer le PDF. Veuillez réessayer.",
       "print": "Impression"
     },
     "chat": {
@@ -1485,6 +1487,7 @@
       "setupText": "Choisissez le type et la taille d'impression. Le prix se met à jour automatiquement.",
       "printType": "Type d'impression",
       "printSize": "Taille d'impression",
+      "printSizeHint": "Plus grand côté du motif sur le vêtement",
       "image": "Image",
       "style": "Style"
     },

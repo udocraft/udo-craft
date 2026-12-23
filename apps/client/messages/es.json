@@ -683,6 +683,8 @@
       "positions": "Posiciones ({n})",
       "attachments": "Adjuntos ({n})",
       "invoice": "Descargar factura",
+      "offer": "Descargar oferta (PDF)",
+      "invoiceError": "No se pudo crear el PDF. Inténtelo de nuevo.",
       "print": "Impresión"
     },
     "chat": {
@@ -1485,6 +1487,7 @@
       "setupText": "Elige el tipo y el tamaño del estampado. El precio se actualiza solo.",
       "printType": "Tipo de estampado",
       "printSize": "Tamaño del estampado",
+      "printSizeHint": "Lado más largo del estampado en la prenda",
       "image": "Imagen",
       "style": "Estilo"
     },

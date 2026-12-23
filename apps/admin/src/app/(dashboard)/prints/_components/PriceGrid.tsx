@@ -27,6 +27,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { SampleImageField } from "@/components/sample-image-field";
 import {
   Table,
   TableBody,
@@ -50,6 +52,9 @@ interface PricingRow {
   qty_tiers: QtyTier[];
   sort_order: number;
   is_active: boolean;
+  description?: string;
+  description_en?: string;
+  image_url?: string | null;
 }
 
 type PricingDraft = Omit<PricingRow, "id"> & { id?: string };
@@ -160,6 +165,7 @@ export default function PriceGrid({
   const [draft, setDraft] = useState<PricingDraft | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<PricingRow | null>(null);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [savingToggleId, setSavingToggleId] = useState<string | null>(null);
 
   const openCreate = useCallback(() => {
@@ -390,7 +396,7 @@ export default function PriceGrid({
       )}
 
       <Dialog open={Boolean(draft)} onOpenChange={(open) => !open && closeDialog()}>
-        <DialogContent className="max-w-xl">
+        <DialogContent maxWidth="xl" className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{draft?.id ? "Редагувати ціну" : `Нова ціна · ${printTypeLabel}`}</DialogTitle>
           </DialogHeader>
@@ -431,6 +437,19 @@ export default function PriceGrid({
               </div>
 
               <div className="space-y-1.5">
+                <Label htmlFor="size-desc">Опис (необов&apos;язково)</Label>
+                <Textarea id="size-desc" rows={2} maxLength={200} value={draft.description ?? ""} onChange={(event) => setDraft({ ...draft, description: event.target.value })} placeholder="Напр. логотип на грудях" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="size-desc-en">Опис англійською</Label>
+                <Textarea id="size-desc-en" rows={2} maxLength={200} value={draft.description_en ?? ""} onChange={(event) => setDraft({ ...draft, description_en: event.target.value })} placeholder="E.g. a chest logo" />
+              </div>
+              <SampleImageField
+                label="Приклад (необов'язково)" value={draft.image_url ?? null}
+                onChange={(image_url) => setDraft((d) => (d ? { ...d, image_url } : d))} onBusy={setUploading}
+              />
+
+              <div className="space-y-1.5">
                 <Label>Ціна за кількість</Label>
                 <QtyTiersEditor
                   tiers={draft.qty_tiers}
@@ -444,7 +463,7 @@ export default function PriceGrid({
             <Button type="button" variant="outline" onClick={closeDialog} disabled={saving}>
               Скасувати
             </Button>
-            <Button type="button" onClick={handleSave} disabled={saving}>
+            <Button type="button" onClick={handleSave} disabled={saving || uploading}>
               {saving && <Loader2 className="size-4 animate-spin" />}
               Зберегти
             </Button>

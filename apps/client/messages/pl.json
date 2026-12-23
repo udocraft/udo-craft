@@ -683,6 +683,8 @@
       "positions": "Pozycje ({n})",
       "attachments": "Załączniki ({n})",
       "invoice": "Pobierz fakturę",
+      "offer": "Pobierz ofertę (PDF)",
+      "invoiceError": "Nie udało się utworzyć pliku PDF. Spróbuj ponownie.",
       "print": "Nadruk"
     },
     "chat": {
@@ -1485,6 +1487,7 @@
       "setupText": "Wybierz typ i rozmiar nadruku. Cena zaktualizuje się automatycznie.",
       "printType": "Typ nadruku",
       "printSize": "Rozmiar nadruku",
+      "printSizeHint": "Dłuższy bok nadruku na ubraniu",
       "image": "Obraz",
       "style": "Styl"
     },

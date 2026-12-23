@@ -19,10 +19,14 @@ export async function GET(request: NextRequest) {
   const supabase = createServiceClient();
   const printType = new URL(request.url).searchParams.get("print_type");
 
-  let query = supabase.from("print_type_pricing").select("id,print_type,size_label,size_min_cm,size_max_cm,qty_tiers,sort_order").eq("is_active", true);
+  let query = supabase.from("print_type_pricing").select("*").eq("is_active", true);
   if (printType) query = query.eq("print_type", printType);
 
   const { data, error } = await query.order("print_type").order("sort_order");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return catalogueJson(data ?? []);
+  // The text and photo columns are missing until their migration has run.
+  return catalogueJson((data ?? []).map((r) => ({
+    id: r.id, print_type: r.print_type, size_label: r.size_label, size_min_cm: r.size_min_cm, size_max_cm: r.size_max_cm,
+    qty_tiers: r.qty_tiers, sort_order: r.sort_order, description: r.description, description_en: r.description_en, image_url: r.image_url,
+  })));
 }

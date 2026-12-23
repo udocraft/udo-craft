@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
+import { sizeInfo } from "./_shared";
 
 function svc() {
   return createServiceClient(
@@ -36,9 +37,12 @@ export async function POST(request: NextRequest) {
   const { print_type, size_label, size_min_cm, size_max_cm, qty_tiers, sort_order } = body;
   if (!print_type || !size_label) return NextResponse.json({ error: "print_type and size_label required" }, { status: 400 });
 
+  const info = sizeInfo(body);
+  if ("error" in info) return NextResponse.json({ error: info.error }, { status: 400 });
+
   const { data, error: dbErr } = await svc()
     .from("print_type_pricing")
-    .insert({ print_type, size_label, size_min_cm, size_max_cm, qty_tiers: qty_tiers ?? [], sort_order: sort_order ?? 0 })
+    .insert({ ...info.data, print_type, size_label, size_min_cm, size_max_cm, qty_tiers: qty_tiers ?? [], sort_order: sort_order ?? 0 })
     .select()
     .single();
 

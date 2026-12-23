@@ -7,11 +7,21 @@ export const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 export type PrintTypeInput = {
   id?: string;
   label?: string;
+  label_en?: string;
   description?: string;
+  description_en?: string;
+  image_url?: string | null;
   color?: string;
   is_active?: boolean;
   sort_order?: number;
 };
+
+/** An https address, null to remove the picture, or undefined when it is not one. */
+export function parseImageUrl(value: unknown): string | null | undefined {
+  const url = String(value ?? "").trim();
+  if (!url) return null;
+  return url.length <= 1000 && /^https:\/\/[^\s"'<>]+$/.test(url) ? url : undefined;
+}
 
 /** Returns a clean patch or an error message. `requireAll` for create. */
 export function validatePrintType(body: unknown, requireAll: boolean): { data: PrintTypeInput } | { error: string } {
@@ -29,7 +39,14 @@ export function validatePrintType(body: unknown, requireAll: boolean): { data: P
     if (!label || label.length > 60) return { error: "Назва обов'язкова (до 60 символів)" };
     out.label = label;
   }
+  if (b.label_en !== undefined) out.label_en = String(b.label_en).trim().slice(0, 60);
   if (b.description !== undefined) out.description = String(b.description).trim().slice(0, 200);
+  if (b.description_en !== undefined) out.description_en = String(b.description_en).trim().slice(0, 200);
+  if (b.image_url !== undefined) {
+    const url = parseImageUrl(b.image_url);
+    if (url === undefined) return { error: "Некоректне посилання на фото" };
+    out.image_url = url;
+  }
   if (b.color !== undefined) {
     const color = String(b.color).trim();
     if (!COLOR_RE.test(color)) return { error: "Колір у форматі #RRGGBB" };

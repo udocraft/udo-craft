@@ -6,11 +6,16 @@ import { PRINT_TYPES, type PrintTypeDef } from "@udo/shared";
 export interface PrintTypeRow {
   id: string;
   label: string;
+  label_en?: string;
   description: string;
+  description_en?: string;
+  image_url?: string | null;
   color: string;
   is_active: boolean;
   sort_order: number;
   price_count: number;
+  /** Sizes customers can buy. A type without any is not offered on the site. */
+  active_price_count: number;
 }
 
 /** Loads all print types from /api/print-types (admin). */

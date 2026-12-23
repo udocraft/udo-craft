@@ -3,6 +3,7 @@
 import type { PrintLayer } from "@udo/shared";
 import type { PrintTypePricingRow } from "@/components/LayersPanel";
 import type { TextLayerPatch } from "./editor/TextPanel";
+import { withPrintSize, withPrintType } from "../_lib/printSize";
 
 interface UseLayerHandlersParams {
   activeLayerId: string | null;
@@ -89,20 +90,13 @@ export function useLayerHandlers({
   };
 
   const handleTypeChange = (id: string, type: string) => {
-    setLayersWithRef((prev) => prev.map((l) => {
-      if (l.id !== id) return l;
-      return { ...l, type: type as PrintLayer["type"], sizeLabel: undefined, sizeMinCm: undefined, sizeMaxCm: undefined, priceCents: undefined };
-    }));
+    setLayersWithRef((prev) => prev.map((l) => (l.id === id ? withPrintType(l, type, printPricing, quantity) : l)));
   };
 
   const handleSizeLabelChange = (id: string, sizeLabel: string) => {
     setLayersWithRef((prev) => prev.map((l) => {
-      if (l.id !== id) return l;
-      const rows = printPricing.filter((r) => r.print_type === l.type);
-      const row = rows.find((r) => r.size_label === sizeLabel) ?? rows[0];
-      const sorted = row ? [...row.qty_tiers].sort((a, b) => b.min_qty - a.min_qty) : [];
-      const tier = sorted.find((t) => quantity >= t.min_qty) ?? sorted[sorted.length - 1];
-      return { ...l, sizeLabel, sizeMinCm: row?.size_min_cm, sizeMaxCm: row?.size_max_cm, priceCents: tier?.price_cents };
+      const row = l.id === id ? printPricing.find((r) => r.print_type === l.type && r.size_label === sizeLabel) : undefined;
+      return row ? withPrintSize(l, row, quantity) : l;
     }));
   };
 

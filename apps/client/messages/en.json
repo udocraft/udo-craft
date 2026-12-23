@@ -728,6 +728,8 @@
       "positions": "Positions ({n})",
       "attachments": "Attachments ({n})",
       "invoice": "Download invoice",
+      "offer": "Download offer (PDF)",
+      "invoiceError": "Could not create the PDF. Please try again.",
       "print": "Print"
     },
     "chat": {
@@ -1485,6 +1487,7 @@
       "setupText": "Choose the print type and size. The price updates automatically.",
       "printType": "Print type",
       "printSize": "Print size",
+      "printSizeHint": "Longest side of the print on the garment",
       "image": "Image",
       "style": "Style"
     },

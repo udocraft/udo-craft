@@ -209,10 +209,10 @@ export function CartSummary({ cart, contact, setContact, setStep, onEditCartItem
             sizeMaxCm: l.sizeMaxCm, priceCents: l.priceCents, kind: l.kind, textContent: l.textContent,
           })),
         })),
-        contact: { name: contact.name, email: contact.email, phone: contact.phone, company: contact.company || undefined },
+        contact: { name: contact.name, email: contact.email, phone: contact.phone, company: contact.company || undefined, edrpou: contact.edrpou || undefined },
         createdAt: new Date(),
       });
-    } catch { toast.error(t("submitError")); }
+    } catch { toast.error(tCab("details.invoiceError")); }
     finally { setGeneratingPdf(false); }
   };
 
@@ -292,7 +292,7 @@ export function CartSummary({ cart, contact, setContact, setStep, onEditCartItem
         <Button size="lg" className="mt-4 hidden w-full lg:inline-flex" onClick={confirm} disabled={submitting}>{confirmLabel}</Button>
         <Button variant="link" className="mt-2 w-full" onClick={handleDownloadInvoice} disabled={generatingPdf}>
           {generatingPdf ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <FileDown className="size-4" aria-hidden="true" />}
-          {tCab("details.invoice")}
+          {tCab("details.offer")}
         </Button>
         <p className="mt-3 text-xs text-muted-foreground">
           {t.rich("agree", {
