@@ -4,6 +4,7 @@ import { formatMoney } from "@/lib/money";
 import { DEFAULT_DISCOUNT_GRID, discountPctForQty } from "@udo/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { ArrowRight, BadgePercent, Check, ChevronDown, Clock3, Minus, Plus, ShieldCheck, Tags, Truck } from "lucide-react";
 import { Button } from "@udo/ui";
 import { Link } from "@/i18n/navigation";
@@ -33,8 +34,8 @@ export interface PurchaseProps {
   colors: PurchaseColor[];
   /** Used when the product has no colour variants. */
   defaultImages: Record<string, string>;
-  /** Production lead time label, e.g. "7–14 дн."; null when the data has none. */
-  leadLabel: string | null;
+  /** Translated production time line, e.g. "Production: 7–14 days"; null when the data has none. */
+  leadTime: string | null;
   /** Server-rendered breadcrumb, title, rating and stock line, shown above the price. */
   children: React.ReactNode;
 }
@@ -47,6 +48,7 @@ export interface PurchaseProps {
  * is rendered by the server page around it.
  */
 export function ProductPurchase(p: PurchaseProps) {
+  const t = useTranslations("product");
   const router = useRouter();
   const [colorId, setColorId] = useState<string | null>(p.colors[0]?.id ?? null);
   const [size, setSize] = useState<string | null>(null);
@@ -68,7 +70,7 @@ export function ProductPurchase(p: PurchaseProps) {
   const topTier = tiers[tiers.length - 1];
   const topTierCents = topTier ? Math.round(p.basePriceCents * (1 - topTier.discount_pct / 100)) : 0;
   const sliderMax = Math.max(100, p.minOrderQty, quantity, tiers[tiers.length - 1]?.qty ?? 0);
-  const marks = Array.from(new Set([1, p.minOrderQty, ...tiers.map((t) => t.qty), sliderMax])).sort((a, b) => a - b);
+  const marks = Array.from(new Set([1, p.minOrderQty, ...tiers.map((tier) => tier.qty), sliderMax])).sort((a, b) => a - b);
   const chosenSize = size ?? p.sizes[Math.floor(p.sizes.length / 2)] ?? "";
 
   // Sticky mobile bar: shown once the main buttons have scrolled above the viewport.
@@ -98,6 +100,7 @@ export function ProductPurchase(p: PurchaseProps) {
       printCostCents: 0,
       quantity,
       size: chosenSize,
+      // Saved with the order for the team, same value as on the order page; not interface text.
       color: color?.name ?? "Стандарт",
       layers: [],
     };
@@ -138,7 +141,7 @@ export function ProductPurchase(p: PurchaseProps) {
               )}
             </div>
             <Button type="button" size="lg" onClick={customize} variant="primary" className="h-14 flex-1 rounded-full text-base">
-              Додати принт +
+              {t("addPrint")}
             </Button>
           </div>
           <button
@@ -147,27 +150,31 @@ export function ProductPurchase(p: PurchaseProps) {
             className="mx-auto flex min-h-11 items-center justify-center gap-1.5 text-sm text-muted-foreground underline-offset-4 transition-colors duration-fast hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {added && <Check className="size-4 text-success" aria-hidden="true" />}
-            {added ? "Додано до кошика" : "або додати без принту"}
+            {added ? t("added") : t("addWithoutPrint")}
           </button>
-          <span role="status" className="sr-only">{added ? "Додано до кошика" : ""}</span>
+          <span role="status" className="sr-only">{added ? t("added") : ""}</span>
           {quantity > 1 && (
             <p className="text-center text-sm text-muted-foreground">
-              Разом: <span className="font-semibold text-foreground">{formatMoney(unitCents * quantity)}</span> за {quantity} шт
+              {t.rich("total", {
+                price: formatMoney(unitCents * quantity),
+                qty: quantity,
+                b: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>,
+              })}
             </p>
           )}
         </div>
 
         <div className={`${rule} max-w-xl space-y-4 pt-6`}>
           {topTier ? (
-            <p className="text-sm font-medium">Від {topTier.qty} шт — {formatMoney(topTierCents)} за одиницю</p>
+            <p className="text-sm font-medium">{t("from", { qty: topTier.qty, price: formatMoney(topTierCents) })}</p>
           ) : p.minOrderQty > 1 ? (
-            <p className="text-sm font-medium">Від {p.minOrderQty} шт — {formatMoney(p.basePriceCents)} за одиницю</p>
+            <p className="text-sm font-medium">{t("from", { qty: p.minOrderQty, price: formatMoney(p.basePriceCents) })}</p>
           ) : null}
           <ul className="space-y-3 text-sm text-foreground/85">
-            <li className="flex items-center gap-3"><Truck className="size-5 shrink-0" strokeWidth={1.5} aria-hidden="true" /> Доставка по Україні</li>
-            <li className="flex items-center gap-3"><ShieldCheck className="size-5 shrink-0" strokeWidth={1.5} aria-hidden="true" /> Перевіряємо макет перед друком</li>
-            {p.leadLabel && (
-              <li className="flex items-center gap-3"><Clock3 className="size-5 shrink-0" strokeWidth={1.5} aria-hidden="true" /> Виробництво {p.leadLabel}</li>
+            <li className="flex items-center gap-3"><Truck className="size-5 shrink-0" strokeWidth={1.5} aria-hidden="true" /> {t("shippingArea")}</li>
+            <li className="flex items-center gap-3"><ShieldCheck className="size-5 shrink-0" strokeWidth={1.5} aria-hidden="true" /> {t("proofCheck")}</li>
+            {p.leadTime && (
+              <li className="flex items-center gap-3"><Clock3 className="size-5 shrink-0" strokeWidth={1.5} aria-hidden="true" /> {p.leadTime}</li>
             )}
           </ul>
         </div>
@@ -177,7 +184,7 @@ export function ProductPurchase(p: PurchaseProps) {
             {p.colors.length > 0 && (
               <div className="space-y-1">
                 <p className="text-sm font-semibold">
-                  Колір: <span className="font-normal text-muted-foreground">{color?.name ?? "—"}</span>
+                  {t("color")} <span className="font-normal text-muted-foreground">{color?.name ?? "—"}</span>
                 </p>
                 <div className="-ml-1 flex flex-wrap gap-0.5">
                   {p.colors.map((c) => (
@@ -203,7 +210,7 @@ export function ProductPurchase(p: PurchaseProps) {
             {p.sizes.length > 0 && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-semibold">Розмір</p>
+                  <p className="text-sm font-semibold">{t("size")}</p>
                   {p.sizeChartId && <SizeChartModal chartId={p.sizeChartId} />}
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -227,9 +234,9 @@ export function ProductPurchase(p: PurchaseProps) {
         )}
 
         <div className={`${rule} max-w-xl space-y-2 pt-6`}>
-          <label htmlFor="product-quantity" className="text-sm font-semibold">Кількість</label>
+          <label htmlFor="product-quantity" className="text-sm font-semibold">{t("quantity")}</label>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className={round} aria-label="Зменшити кількість" onClick={() => setQuantity((q) => Math.max(1, q - 1))}>
+            <button type="button" className={round} aria-label={t("decrease")} onClick={() => setQuantity((q) => Math.max(1, q - 1))}>
               <Minus className="size-4" aria-hidden="true" />
             </button>
             <input
@@ -241,12 +248,12 @@ export function ProductPurchase(p: PurchaseProps) {
               onChange={(e) => setQuantity(Math.max(1, Math.round(Number(e.target.value) || 1)))}
               className="h-11 w-20 rounded-lg border border-input bg-background text-center text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
-            <button type="button" className={round} aria-label="Збільшити кількість" onClick={() => setQuantity((q) => q + 1)}>
+            <button type="button" className={round} aria-label={t("increase")} onClick={() => setQuantity((q) => q + 1)}>
               <Plus className="size-4" aria-hidden="true" />
             </button>
             {quantity >= 10 && (
               <span className="rounded-full bg-success/10 px-2.5 py-1 text-xs font-semibold text-success">
-                Знижка {discountPct > 0 ? `-${discountPct}%` : "доступна"}
+                {discountPct > 0 ? t("discount", { pct: discountPct }) : t("discountAvailable")}
               </span>
             )}
           </div>
@@ -262,7 +269,7 @@ export function ProductPurchase(p: PurchaseProps) {
           >
             <span>
               <span className="flex items-center gap-2 text-sm font-semibold">
-                <BadgePercent className="size-4 text-primary" aria-hidden="true" /> Калькулятор оптової ціни
+                <BadgePercent className="size-4 text-primary" aria-hidden="true" /> {t("bulkTitle")}
               </span>
               <span className="mt-1 block text-xs text-muted-foreground">{p.promoNote}</span>
             </span>
@@ -279,9 +286,9 @@ export function ProductPurchase(p: PurchaseProps) {
                   value={Math.min(quantity, sliderMax)}
                   onChange={(e) => setQuantity(Number(e.target.value))}
                   className="h-2 flex-1 cursor-pointer accent-foreground"
-                  aria-label="Кількість товарів для оптової ціни"
+                  aria-label={t("bulkQuantity")}
                 />
-                <span className="w-28 text-right text-lg font-semibold tabular-nums">{quantity} товарів</span>
+                <span className="w-28 text-right text-lg font-semibold tabular-nums">{t("bulkCount", { count: quantity })}</span>
               </div>
               <div className="relative h-11">
                 {marks.map((mark) => (
@@ -298,23 +305,23 @@ export function ProductPurchase(p: PurchaseProps) {
               </div>
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs text-muted-foreground">Ціна зі знижкою</p>
+                  <p className="text-xs text-muted-foreground">{t("discountedPrice")}</p>
                   <p className="text-h3 font-semibold">{formatMoney(unitCents)}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs text-muted-foreground">Поточна знижка</p>
+                  <p className="text-xs text-muted-foreground">{t("currentDiscount")}</p>
                   <p className="text-h3 font-semibold">{discountPct}%</p>
                 </div>
               </div>
               {nextTier && (
                 <p className="flex items-start gap-2 text-sm text-muted-foreground">
                   <Tags className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                  Замовте ще {nextTier.qty - quantity} шт, щоб отримати знижку {nextTier.discount_pct}%.
+                  {t("nextTier", { qty: nextTier.qty - quantity, pct: nextTier.discount_pct })}
                 </p>
               )}
               <Button asChild variant="primary" className="w-full">
                 <Link href={p.guideUrl}>
-                  Отримати консультацію по тиражу <ArrowRight aria-hidden="true" />
+                  {t("bulkConsultation")} <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
             </div>
@@ -329,7 +336,7 @@ export function ProductPurchase(p: PurchaseProps) {
             <p className="text-sm font-semibold text-primary">{formatMoney(unitCents)}</p>
           </div>
           <Button type="button" onClick={customize} variant="primary" className="rounded-full">
-            Додати принт +
+            {t("addPrint")}
           </Button>
         </div>
       )}

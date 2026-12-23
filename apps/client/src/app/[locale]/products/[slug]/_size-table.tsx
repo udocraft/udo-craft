@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 export interface SizeChartData {
   name: string;
@@ -9,6 +10,7 @@ export interface SizeChartData {
 
 /** Inline size table with a cm/in switch when the chart is in centimetres (reference 8). */
 export function SizeTable({ chart }: { chart: SizeChartData }) {
+  const t = useTranslations("product");
   const [unit, setUnit] = useState<"cm" | "in">("cm");
   const columns = chart.rows[0] ? Object.keys(chart.rows[0]) : [];
   if (!columns.length) return null;
@@ -21,7 +23,7 @@ export function SizeTable({ chart }: { chart: SizeChartData }) {
 
   return (
     <div>
-      <div role="tablist" aria-label="Одиниці" className="mb-6 flex gap-6 border-b border-border">
+      <div role="tablist" aria-label={t("units")} className="mb-6 flex gap-6 border-b border-border">
         {(["cm", "in"] as const).map((u) => (
           <button
             key={u}
@@ -33,7 +35,7 @@ export function SizeTable({ chart }: { chart: SizeChartData }) {
               unit === u ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
-            {u === "cm" ? "Сантиметри" : "Дюйми"}
+            {t(u === "cm" ? "centimetres" : "inches")}
           </button>
         ))}
       </div>
