@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { clientHref, clientKey } from "@/lib/leads/links";
 import { CHANNELS, fileLabel, initials, mainOrder, nameOf, realEmail, type Conversation } from "../_lib/conversation";
+import { OrderProducts } from "./OrderProducts";
 
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -92,6 +93,12 @@ export function ConversationInfo({
             </Button>
           </div>
         </Section>
+
+        {order && (
+          <Section label={c.orders.length > 1 ? `Товари · № ${order.id.slice(0, 8).toUpperCase()}` : "Товари"}>
+            <OrderProducts key={order.id} orderId={order.id} />
+          </Section>
+        )}
 
         <Section label="Контакти">
           {order && (
