@@ -15,6 +15,8 @@ That's it. Vercel's GitHub integration handles everything automatically.
 
 Both `udo-craft-admin` and `udo-craft-client` are connected to the `andriihukco/udo-craft` GitHub repo on Vercel. Every push to `main` triggers a production build for both. Every push to `develop` triggers a preview build.
 
+GitHub Actions does not deploy: `.github/workflows/ci.yml` only runs checks and needs no `VERCEL_*` secrets. Vercel does not wait for those checks, so merge only when they are green.
+
 ### Vercel project settings (already configured — don't change)
 
 Both projects are configured identically:
