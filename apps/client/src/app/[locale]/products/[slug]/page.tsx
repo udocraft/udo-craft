@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/service";
 import { jsonLdHtml, localizedUrl, pageMetadata } from "@/lib/seo";
 import { cache } from "react";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowRight, BadgeCheck, Clock3, ShieldCheck, Star } from "lucide-react";
 import { Section } from "@udo/ui";
 import { buttonVariants } from "@udo/ui/components/ui/button-variants";
@@ -11,6 +11,7 @@ import { normalizeProductMarketingMeta, type Material, type Product, type Produc
 import { getAllImages, resolveProductImages } from "@udo/shared/product-images";
 import { Link } from "@/i18n/navigation";
 import { localizedField } from "@/lib/localized-field";
+import { standardCopyTranslator } from "@/lib/standard-copy";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductCardDetailed } from "@/components/ProductCardDetailed";
 import { FooterSection } from "@/app/_sections/FooterSection";
@@ -97,13 +98,20 @@ export default async function ProductDetailPage({ params }: PageProps) {
   const allVariants = (vars ?? []) as ProductColorVariant[];
   const materialsList = (mats ?? []) as Material[];
 
-  const [tFooter, tHome, tNav] = await Promise.all([
+  const [t, tFooter, tHome, tNav, messages, ukMessages] = await Promise.all([
+    getTranslations({ locale, namespace: "product" }),
     getTranslations({ locale, namespace: "footer" }),
     getTranslations({ locale, namespace: "home" }),
     getTranslations({ locale, namespace: "nav" }),
+    getMessages({ locale }),
+    getMessages({ locale: "uk" }),
   ]);
   const name = localizedField(prod.name, prod.name_en, locale);
   const meta = normalizeProductMarketingMeta(prod.marketing_meta);
+  const tStandard = standardCopyTranslator(
+    ukMessages.productStandard as Record<string, string>,
+    messages.productStandard as Record<string, string>,
+  );
 
   const productImgs = resolveProductImages(prod.product_images, prod.images as Record<string, string>);
   const colors: PurchaseColor[] = prodVariants.map((v) => {
@@ -112,7 +120,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
     return { id: v.id, name: mat?.name ?? "—", hex: mat?.hex_code ?? "transparent", images: getAllImages(own.length ? own : productImgs) };
   });
 
-  // Size chart rendered inline in "Розміри" (the buy column keeps the modal for quick lookup).
+  // Size chart rendered inline in the sizes section (the buy column keeps the modal for quick lookup).
   let sizeChart: SizeChartData | null = null;
   if (prod.size_chart_id) {
     const { data: chart } = await supabase.from("size_charts").select("name, rows").eq("id", prod.size_chart_id).maybeSingle();
@@ -123,7 +131,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
 
   const description =
     localizedField(prod.description ?? "", prod.description_en, locale) ||
-    `${name} для корпоративного мерчу, брендованих подій і командного одягу.`;
+    t("descriptionFallback", { name });
   const productUrl = localizedUrl(locale, `/products/${prod.slug || prod.id}`);
   const allImages = Object.values(getAllImages(productImgs));
   const jsonLd = [
@@ -162,7 +170,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
   // Lead time is only shown when the data has it (some products carry 0/0).
   const leadMin = meta.delivery_min_days;
   const leadMax = meta.delivery_max_days;
-  const leadLabel = leadMax > 0 ? (leadMin > 0 && leadMin < leadMax ? `${leadMin}–${leadMax} дн.` : `${leadMax} дн.`) : null;
+  const leadTime = leadMax > 0 ? t("leadTime", { days: leadMin > 0 && leadMin < leadMax ? `${leadMin}–${leadMax}` : `${leadMax}`, max: leadMax }) : null;
   // The normalized defaults (4.8 / 128) are placeholders: only the raw values count as a rating.
   const rawMeta = prod.marketing_meta;
   const hasRating = (rawMeta?.rating_avg ?? 0) > 0 && (rawMeta?.rating_count ?? 0) > 0;
@@ -171,25 +179,26 @@ export default async function ProductDetailPage({ params }: PageProps) {
   const isMaterial = (title: string) => /матеріал|material|тканин/i.test(title);
   const materialGroup = groups.find((g) => isMaterial(g.title));
   const specGroups = groups.filter((g) => g !== materialGroup).slice(0, 3);
-  const materialProps = (materialGroup?.items ?? []).slice(0, 5).map((i) => ({ icon: iconFor(i.title), label: i.title }));
+  const materialProps = (materialGroup?.items ?? []).slice(0, 5).map((i) => ({ icon: iconFor(i.title), label: tStandard(i.title) }));
   const materialBody = (materialGroup?.items ?? [])
     .map((i) => i.description?.trim())
     .filter((d): d is string => !!d)
+    .map(tStandard)
     .map((d) => (/[.!?]$/.test(d) ? d : `${d}.`))
     .join(" ");
   const materialImage = Object.values(colors.find((c) => Object.keys(c.images).length > 1)?.images ?? {})[1] ?? Object.values(getAllImages(productImgs))[1] ?? colors[0]?.images.front;
   const hasMaterial = !!materialGroup && (materialProps.length > 0 || !!materialBody);
   const hasSpecs = !!description.trim() || specGroups.length > 0;
   const hasFiles = !!meta.file_guidelines?.trim();
-  const hasDelivery = !!meta.delivery_note?.trim() || !!leadLabel;
+  const hasDelivery = !!meta.delivery_note?.trim() || !!leadTime;
 
   const navItems = [
-    hasSpecs && { id: "specs", label: "Характеристики" },
-    hasMaterial && { id: "material", label: "Матеріал" },
-    !!sizeChart && { id: "sizes", label: "Розміри" },
-    hasDelivery && { id: "delivery", label: "Доставка" },
-    hasFiles && { id: "files", label: "Файли" },
-    similar.length > 0 && { id: "similar", label: "Схожі товари" },
+    hasSpecs && { id: "specs", label: t("specs") },
+    hasMaterial && { id: "material", label: t("material") },
+    !!sizeChart && { id: "sizes", label: t("sizes") },
+    hasDelivery && { id: "delivery", label: t("delivery") },
+    hasFiles && { id: "files", label: t("files") },
+    similar.length > 0 && { id: "similar", label: t("similar") },
   ].filter((i): i is { id: string; label: string } => !!i);
 
   return (
@@ -207,16 +216,16 @@ export default async function ProductDetailPage({ params }: PageProps) {
           sizeChartId={prod.size_chart_id ?? null}
           discountGrid={prod.discount_grid ?? []}
           minOrderQty={meta.min_order_qty}
-          promoNote={meta.promo_note}
+          promoNote={tStandard(meta.promo_note)}
           guideUrl={meta.guide_url || "/biz#contact"}
           colors={colors}
           defaultImages={getAllImages(productImgs)}
-          leadLabel={leadLabel}
+          leadTime={leadTime}
         >
           <nav className="mb-6 hidden items-center gap-1.5 text-sm text-muted-foreground lg:flex" aria-label="Breadcrumb">
-            <Link href="/" className="inline-flex min-h-6 items-center hover:text-foreground">Головна</Link>
+            <Link href="/" className="inline-flex min-h-6 items-center hover:text-foreground">{t("home")}</Link>
             <span aria-hidden="true">/</span>
-            <Link href="/#catalog" className="inline-flex min-h-6 items-center hover:text-foreground">Каталог</Link>
+            <Link href="/#catalog" className="inline-flex min-h-6 items-center hover:text-foreground">{t("catalog")}</Link>
             <span aria-hidden="true">/</span>
             <span className="truncate font-medium text-foreground" aria-current="page">{name}</span>
           </nav>
@@ -225,17 +234,17 @@ export default async function ProductDetailPage({ params }: PageProps) {
             <p className="mt-3 flex items-center gap-1.5 text-sm">
               <Star className="size-4 fill-current" aria-hidden="true" />
               <span className="font-semibold">{rawMeta?.rating_avg}</span>
-              <span className="text-muted-foreground">· {rawMeta?.rating_count} відгуків</span>
+              <span className="text-muted-foreground">· {t("reviews", { count: rawMeta?.rating_count ?? 0 })}</span>
             </p>
           )}
           <p className="mt-3 flex items-center gap-2 text-sm text-foreground/85">
-            <span aria-hidden="true" className="size-2 rounded-full bg-success" /> Доступно під замовлення
+            <span aria-hidden="true" className="size-2 rounded-full bg-success" /> {t("available")}
           </p>
           {(meta.badges ?? []).length > 0 && (
             <ul className="mt-4 flex flex-wrap items-center gap-2">
               {(meta.badges ?? []).slice(0, 2).map((badge) => (
                 <li key={badge.label} className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                  <BadgeCheck className="size-3" strokeWidth={1.8} aria-hidden="true" /> {badge.label}
+                  <BadgeCheck className="size-3" strokeWidth={1.8} aria-hidden="true" /> {tStandard(badge.label)}
                 </li>
               ))}
             </ul>
@@ -246,13 +255,13 @@ export default async function ProductDetailPage({ params }: PageProps) {
           <SectionNav items={navItems} />
 
           {hasSpecs && (
-            <DetailRow id="specs" title="Характеристики">
+            <DetailRow id="specs" title={t("specs")}>
               <div className="space-y-12">
                 {description.trim() && <RichText text={description} />}
                 {specGroups.map((group) => (
                   <div key={group.title}>
-                    <h3 className="mb-6 text-eyebrow text-muted-foreground">{group.title}</h3>
-                    <FeatureGrid items={group.items.map((i) => ({ icon: iconFor(i.title), title: i.title, description: i.description }))} />
+                    <h3 className="mb-6 text-eyebrow text-muted-foreground">{tStandard(group.title)}</h3>
+                    <FeatureGrid items={group.items.map((i) => ({ icon: iconFor(i.title), title: tStandard(i.title), description: i.description && tStandard(i.description) }))} />
                   </div>
                 ))}
               </div>
@@ -260,33 +269,33 @@ export default async function ProductDetailPage({ params }: PageProps) {
           )}
 
           {hasMaterial && (
-            <MaterialSection id="material" eyebrow={name} title="Тканина, що тримає форму і принт" body={materialBody} imageUrl={materialImage} properties={materialProps} />
+            <MaterialSection id="material" eyebrow={name} title={t("materialTitle")} body={materialBody} imageUrl={materialImage} properties={materialProps} />
           )}
 
           {sizeChart && (
-            <DetailRow id="sizes" title="Розміри">
+            <DetailRow id="sizes" title={t("sizes")}>
               <SizeTable chart={sizeChart} />
             </DetailRow>
           )}
 
           {hasDelivery && (
-            <DetailRow id="delivery" title="Доставка">
+            <DetailRow id="delivery" title={t("delivery")}>
               <div className="space-y-8">
-                {meta.delivery_note?.trim() && <RichText text={meta.delivery_note} />}
+                {meta.delivery_note?.trim() && <RichText text={tStandard(meta.delivery_note)} />}
                 <ul className="flex flex-wrap gap-x-10 gap-y-4 text-base font-medium">
-                  {leadLabel && (
-                    <li className="flex items-center gap-3"><Clock3 className="size-6" strokeWidth={1.4} aria-hidden="true" /> Виробництво {leadLabel}</li>
+                  {leadTime && (
+                    <li className="flex items-center gap-3"><Clock3 className="size-6" strokeWidth={1.4} aria-hidden="true" /> {leadTime}</li>
                   )}
-                  <li className="flex items-center gap-3"><ShieldCheck className="size-6" strokeWidth={1.4} aria-hidden="true" /> Контроль якості</li>
+                  <li className="flex items-center gap-3"><ShieldCheck className="size-6" strokeWidth={1.4} aria-hidden="true" /> {t("qualityControl")}</li>
                 </ul>
               </div>
             </DetailRow>
           )}
 
           {hasFiles && (
-            <DetailRow id="files" title="Файли для друку">
-              <RichText text={meta.file_guidelines} />
-              <GuideLink href={meta.guide_url || "/biz#contact"}>Перейти до консультації</GuideLink>
+            <DetailRow id="files" title={t("filesTitle")}>
+              <RichText text={tStandard(meta.file_guidelines)} />
+              <GuideLink href={meta.guide_url || "/biz#contact"}>{t("consultation")}</GuideLink>
             </DetailRow>
           )}
         </div>
@@ -307,11 +316,11 @@ export default async function ProductDetailPage({ params }: PageProps) {
           <Section id="similar" aria-labelledby="similar-heading" className="scroll-mt-40">
             <div className="mb-8 flex items-end justify-between gap-4">
               <div>
-                <h2 id="similar-heading" className="text-h2 font-semibold">Схожі товари</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Вам також може сподобатись</p>
+                <h2 id="similar-heading" className="text-h2 font-semibold">{t("similar")}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{t("similarText")}</p>
               </div>
               <Link href="/#catalog" className="hidden min-h-11 items-center gap-1.5 text-sm font-semibold text-primary hover:underline sm:inline-flex">
-                Весь каталог <ArrowRight className="size-3.5" aria-hidden="true" />
+                {t("fullCatalog")} <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
             </div>
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">

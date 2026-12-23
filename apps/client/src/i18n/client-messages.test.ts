@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BASE_CLIENT_NAMESPACES, CABINET_NAMESPACES, ORDER_NAMESPACES, ORDER_ONLY_FILES, PAY_NAMESPACES, pickMessages } from "./client-messages";
+import { BASE_CLIENT_NAMESPACES, CABINET_NAMESPACES, ORDER_NAMESPACES, ORDER_ONLY_FILES, PAY_NAMESPACES, PRODUCT_NAMESPACES, pickMessages } from "./client-messages";
 
 const SRC = join(__dirname, "..");
 
@@ -34,6 +34,7 @@ describe("client message namespaces", () => {
     const missing = usages.filter(({ file, namespace }) => {
       if ((BASE_CLIENT_NAMESPACES as readonly string[]).includes(namespace)) return false;
       if ((PAY_NAMESPACES as readonly string[]).includes(namespace) && file.startsWith("app/[locale]/pay/")) return false;
+      if ((PRODUCT_NAMESPACES as readonly string[]).includes(namespace) && file.startsWith("app/[locale]/products/")) return false;
       if ((CABINET_NAMESPACES as readonly string[]).includes(namespace)) {
         return !CABINET_ROUTES.some((r) => file.startsWith(r));
       }

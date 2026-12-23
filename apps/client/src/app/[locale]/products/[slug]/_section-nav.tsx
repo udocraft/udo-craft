@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 /** Sticky in-page navigation; highlights the section currently in view. */
 export function SectionNav({ items }: { items: { id: string; label: string }[] }) {
+  const t = useTranslations("product");
   const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
@@ -21,7 +23,7 @@ export function SectionNav({ items }: { items: { id: string; label: string }[] }
   }, [items]);
 
   return (
-    <nav aria-label="Розділи сторінки" className="sticky top-24 z-30 border-t border-border bg-background/95 backdrop-blur">
+    <nav aria-label={t("sections")} className="sticky top-24 z-30 border-t border-border bg-background/95 backdrop-blur">
       <ul className="mx-auto flex w-full max-w-[88rem] gap-1 overflow-x-auto px-gutter [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {items.map(({ id, label }) => (
           <li key={id} className="shrink-0">
