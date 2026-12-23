@@ -129,6 +129,7 @@
     "heading": "Katalog",
     "allProducts": "Všechny produkty",
     "all": "Vše",
+    "failed": "Katalog se nepodařilo načíst",
     "empty": "V této kategorii nejsou žádné produkty",
     "prevPage": "Předchozí",
     "nextPage": "Další",
@@ -1272,7 +1273,6 @@
       "linkFailed": "Odkaz se nepodařilo otevřít",
       "linkProductGone": "Produkt z odkazu už není dostupný",
       "catalogFailed": "Katalog se nepodařilo načíst",
-      "catalogFailedReload": "Katalog se nepodařilo načíst. Obnovte stránku.",
       "printSelected": "Potisk „{name}“ vybrán — vyberte produkt"
     },
     "grid": {

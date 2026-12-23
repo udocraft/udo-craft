@@ -1,0 +1,41 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const answers: Record<string, { data: unknown; error: { message: string } | null }> = {};
+let clientFails = false;
+
+vi.mock("@/lib/supabase/service", () => ({
+  createServiceClient: () => {
+    if (clientFails) throw new Error("no settings");
+    return {
+      from: (table: string) => {
+        const answer = answers[table] ?? { data: [], error: null };
+        const query = { select: () => query, eq: () => query, order: () => query, then: (ok: (v: unknown) => unknown) => Promise.resolve(answer).then(ok) };
+        return query;
+      },
+    };
+  },
+}));
+
+import { loadHomeData } from "./data";
+
+describe("loadHomeData", () => {
+  afterEach(() => {
+    for (const k of Object.keys(answers)) delete answers[k];
+    clientFails = false;
+    vi.restoreAllMocks();
+  });
+
+  it("tells an empty catalogue from one that could not be read", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await loadHomeData("en")).toMatchObject({ products: [], productsFailed: false });
+
+    answers.products = { data: null, error: { message: "down" } };
+    expect(await loadHomeData("en")).toMatchObject({ products: [], productsFailed: true });
+  });
+
+  it("reports a failure when the database cannot be reached at all", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    clientFails = true;
+    expect(await loadHomeData("en")).toMatchObject({ products: [], productsFailed: true });
+  });
+});
