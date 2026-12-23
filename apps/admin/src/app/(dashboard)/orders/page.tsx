@@ -602,7 +602,7 @@ function OrdersBoard() {
         open={bulkDeleteOpen}
         onOpenChange={setBulkDeleteOpen}
         title={`Видалити ${ordersNoun(selection.count)}?`}
-        description="Замовлення, їхні позиції та листування буде видалено назавжди. Скасувати це не можна."
+        description="Замовлення та їхні товари буде видалено назавжди. Повідомлення й записи про оплати залишаться. Скасувати не можна."
         onConfirm={bulkDelete}
       />
     </DashboardPage>

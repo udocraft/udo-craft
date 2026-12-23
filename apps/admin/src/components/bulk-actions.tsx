@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 /** Word the user types to confirm a bulk delete (case-insensitive, surrounding spaces ignored). */
-export const DELETE_CONFIRM_WORD = "delete";
+export const DELETE_CONFIRM_WORD = "видалити";
 
 /** Row selection for a table: ids of visible rows + toggle helpers. Drops ids that left the list. */
 export function useRowSelection(visibleIds: string[]) {

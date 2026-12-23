@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowRight, Building2, Calendar, ExternalLink, Loader2, Mail, MessageCircle, Phone, Users } from "lucide-react";
 import { toast } from "sonner";
+import { TypedDeleteDialog } from "@/components/bulk-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LinkButton } from "@/components/link-button";
@@ -29,7 +30,7 @@ export default function ClientPage() {
   const router = useRouter();
   const { clients, loading } = useClients();
   const [tab, setTab] = useState<Tab>("overview");
-  const [deleting, setDeleting] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const client = findClient(clients, key);
 
   if (loading || !client) {
@@ -41,15 +42,12 @@ export default function ClientPage() {
   }
 
   const remove = async () => {
-    if (!confirm(`Видалити клієнта "${client.name}" та всі його записи? Це незворотно.`)) return;
-    setDeleting(true);
     try {
       await deleteClient(client);
       toast.success("Клієнта видалено");
       router.push("/clients");
     } catch {
-      toast.error("Помилка видалення");
-      setDeleting(false);
+      toast.error("Не вдалося видалити всі замовлення клієнта. Оновіть сторінку й перевірте.");
     }
   };
 
@@ -78,7 +76,7 @@ export default function ClientPage() {
         <>
           <Button variant="outline" size="sm" onClick={copyContact}>Копіювати контакт</Button>
           {firstLead && <LinkButton href={chatHref(firstLead.id)} variant="outline" size="sm"><MessageCircle className="size-3.5" />Чат</LinkButton>}
-          <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={remove} disabled={deleting}>Видалити</Button>
+          <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={() => setDeleteOpen(true)}>Видалити</Button>
           <LinkButton href={`${clientHref(client.key)}/edit`} variant="outline" size="sm">Редагувати</LinkButton>
           <LinkButton href={firstLead ? newOrderHref(firstLead.id) : "/orders/new"} size="sm">Нове замовлення</LinkButton>
         </>
@@ -145,6 +143,13 @@ export default function ClientPage() {
           </div>
         </AdminSection>
       )}
+      <TypedDeleteDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title={`Видалити клієнта «${client.name}»?`}
+        description={`Разом із ним назавжди зникнуть усі його замовлення: ${client.leads.length}. Повідомлення й записи про оплати залишаться. Скасувати не можна.`}
+        onConfirm={remove}
+      />
     </DetailPage>
   );
 }

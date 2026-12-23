@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { Product, PrintZone, Material, ProductColorVariant, useCustomizer, discountPctForQty, DEFAULT_DISCOUNT_GRID, type SidebarTabId, resolveProductImages, getCustomizableImages } from "@udo/shared";
 import { ArrowLeft, X, Loader2, Layers, Pencil, Type, Upload, LayoutList, MirrorRound, PackageOpen } from "lucide-react";
 import { toast } from "sonner";
+import { confirmAction } from "@/components/confirm-action";
 import { Button } from "@/components/ui/button";
 import { type PrintLayer } from "@/components/print-types";
 import { QtyPricePanel } from "./QtyPricePanel";
@@ -468,7 +469,7 @@ export function Customizer({ product, printZones, sizeChart, materials, variants
         <div className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center justify-start lg:justify-center p-3 lg:p-6 bg-muted/40">
           {/* Mobile top bar */}
           <div className="lg:hidden w-full h-11 mb-3 flex items-center justify-between bg-card rounded-xl px-3 border border-border">
-            <button onClick={() => { if (!confirm("Повернутися? Незбережені зміни буде втрачено.")) return; onClose(); }}
+            <button onClick={async () => { if (await confirmAction({ title: "Вийти з редактора?", description: "Незбережені зміни буде втрачено.", action: "Вийти" })) onClose(); }}
               className="cursor-pointer flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:rounded">
               <ArrowLeft className="size-3.5" /> Назад
             </button>

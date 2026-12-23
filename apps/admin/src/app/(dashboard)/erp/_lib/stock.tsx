@@ -4,6 +4,7 @@ import type React from "react";
 import { useCallback, useEffect, useState } from "react";
 import { Edit3, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { confirmAction } from "@/components/confirm-action";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -188,7 +189,7 @@ export function TypesDialog({
   };
 
   const remove = async (type: ErpMaterialType) => {
-    if (!confirm(`Видалити тип "${type.name}"?`)) return;
+    if (!(await confirmAction({ title: `Видалити тип «${type.name}»?`, description: "Матеріали цього типу залишаться, але без типу.", action: "Видалити тип" }))) return;
     try {
       const res = await fetch(`/api/erp/types/${type.id}`, { method: "DELETE" });
       if (!res.ok) throw new Error();

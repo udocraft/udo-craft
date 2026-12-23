@@ -6,7 +6,7 @@ const MAX_IDS = 500;
 
 // POST /api/leads/bulk-delete { ids: string[] } — permanently deletes orders.
 // Access is checked in middleware (same permission as DELETE /api/leads/:id);
-// the UI asks the user to type "delete" first.
+// the UI asks the user to type a confirmation word first.
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   const ids: unknown = body?.ids;

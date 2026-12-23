@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { confirmAction } from "@/components/confirm-action";
 import { Button } from "@/components/ui/button";
 import { LinkButton } from "@/components/link-button";
 import { Badge } from "@/components/ui/badge";
@@ -40,7 +41,7 @@ export default function StockItemPage() {
   const qty = (n: number) => `${n.toLocaleString("uk-UA")} ${m.unit}`;
 
   const remove = async () => {
-    if (!confirm(`Видалити "${m.name}"?`)) return;
+    if (!(await confirmAction({ title: `Видалити «${m.name}»?`, description: "Скасувати не можна. Матеріал із рецептур або накладних видалити не вийде.", action: "Видалити матеріал" }))) return;
     setDeleting(true);
     try {
       const res = await fetch(`/api/erp/materials/${m.id}`, { method: "DELETE" });

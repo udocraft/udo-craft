@@ -205,7 +205,7 @@ export default function ClientsPage() {
         open={bulkDeleteOpen}
         onOpenChange={setBulkDeleteOpen}
         title={`Видалити ${clientsNoun(selection.count)}?`}
-        description={`Клієнт у системі — це його замовлення. Буде видалено назавжди ${selectedOrderIds.length} замовлень разом з позиціями та листуванням. Скасувати це не можна.`}
+        description={`Буде видалено назавжди всі їхні замовлення: ${selectedOrderIds.length}. Повідомлення й записи про оплати залишаться. Скасувати не можна.`}
         onConfirm={bulkDelete}
       />
     </ListPage>
