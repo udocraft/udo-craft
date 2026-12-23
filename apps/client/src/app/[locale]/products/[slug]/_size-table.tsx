@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 
 export interface SizeChartData {
   name: string;
   rows: Record<string, string>[];
 }
+
+const UNITS = ["cm", "in"] as const;
 
 /** Inline size table with a cm/in switch when the chart is in centimetres (reference 8). */
 export function SizeTable({ chart }: { chart: SizeChartData }) {
@@ -21,15 +23,26 @@ export function SizeTable({ chart }: { chart: SizeChartData }) {
     return Number.isFinite(n) && n > 0 && /^\s*[\d.,]+\s*$/.test(v) ? (n / 2.54).toFixed(1) : v;
   };
 
+  /** Tabs pattern: arrows move the choice and wrap around, Tab leaves the switch. */
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = (UNITS.indexOf(unit) + step + UNITS.length) % UNITS.length;
+    setUnit(UNITS[next]);
+    e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+  };
+
   return (
     <div>
-      <div role="tablist" aria-label={t("units")} className="mb-6 flex gap-6 border-b border-border">
-        {(["cm", "in"] as const).map((u) => (
+      <div role="tablist" aria-label={t("units")} onKeyDown={onKeyDown} className="mb-6 flex gap-6 border-b border-border">
+        {UNITS.map((u) => (
           <button
             key={u}
             type="button"
             role="tab"
             aria-selected={unit === u}
+            tabIndex={unit === u ? 0 : -1}
             onClick={() => setUnit(u)}
             className={`-mb-px min-h-11 border-b-2 px-1 text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               unit === u ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"

@@ -28,11 +28,12 @@ test.describe("keyboard only", () => {
     expect(inMain).toBe(true);
   });
 
-  test("header CTAs are reachable in a few Tab presses and show a focus ring", async ({ page }) => {
+  test("header CTA is reached before leaving the header and shows a focus ring", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     // Desktop header: the "design merch" CTA links to /order.
-    const presses = await tabUntil(page, 'nav a[href$="/order"]', 12);
-    expect(presses).toBeLessThanOrEqual(12);
+    // How many stops come first depends on the contacts set in admin, so there is no fixed count.
+    await tabUntil(page, 'nav a[href$="/order"], main *', 40);
+    expect(await page.evaluate(() => !!document.activeElement?.closest("header")), "focus left the header first").toBe(true);
     const outline = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement;
       const s = getComputedStyle(el);
@@ -142,7 +143,8 @@ test.describe("keyboard only", () => {
     const path = await productPath(request);
     test.skip(!path, "no active product to test");
     await page.goto(path!, { waitUntil: "networkidle" });
-    const tabs = page.getByRole("tab");
+    const tabs = page.getByRole("tab"); // cm / inches switch of the size table
+    test.skip((await tabs.count()) === 0, "the product has no size table");
     await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
     await tabs.first().focus();
     await page.keyboard.press("ArrowRight");

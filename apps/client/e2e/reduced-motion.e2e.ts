@@ -28,8 +28,12 @@ async function assertStill(page: import("@playwright/test").Page) {
 test("home is still and readable", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   await assertStill(page);
-  // The decorative background video must not play.
-  expect(await page.evaluate(() => [...document.querySelectorAll("video")].filter((v) => !v.paused).length)).toBe(0);
+  // The muted hero backdrop plays with reduced motion too (product decision, see HeroMedia).
+  // Nothing else may, and it must stay silent and hidden from screen readers.
+  const playing = await page.evaluate(() =>
+    [...document.querySelectorAll("video")].filter((v) => !v.paused).map((v) => ({ src: v.getAttribute("src"), muted: v.muted, hidden: v.getAttribute("aria-hidden") })),
+  );
+  expect(playing.filter((v) => !(v.src === "/hero-bg.mp4" && v.muted && v.hidden === "true"))).toEqual([]);
 });
 
 test("product page is still and readable", async ({ page, request }) => {
