@@ -17,6 +17,7 @@ import { formatMoney } from "@/lib/money";
 import { orderLines, orderNumber } from "../../_lib/order-lines";
 import { CabinetListSkeleton, CabinetNotice, CabinetPage } from "../../_components/CabinetPage";
 import { OrderChat } from "../../_components/OrderChat";
+import { TelegramLink } from "../../_components/TelegramLink";
 import { PROGRESS_STEPS, useCabinet, useStatusConfig, type Message } from "../../_lib/cabinet";
 
 /** Name of a stored file without the folder and the random prefix. */
@@ -157,6 +158,7 @@ export default function OrderPage() {
                   );
                 })}
               </ol>
+              <TelegramLink leadId={lead.id} />
             </section>
 
             <section className="space-y-3 rounded-card border border-border bg-card p-4">

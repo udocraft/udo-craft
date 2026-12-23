@@ -212,7 +212,7 @@ export function AppSidebar({ user }: AppSidebarProps) {
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "messages" },
-        (payload: { new: { sender?: string; sender_email?: string; body?: string; lead_id?: string } }) => {
+        (payload: { new: { sender?: string; sender_email?: string; body?: string; conversation_id?: string } }) => {
           const msg = payload.new;
           if (msg.sender !== "client") return;
           playNotificationTone();
@@ -220,7 +220,7 @@ export function AppSidebar({ user }: AppSidebarProps) {
           if (localStorage.getItem("notif_enabled") !== "false") {
             toast.info(msg.sender_email || "Клієнт", {
               description: msg.body || "Нове повідомлення",
-              action: { label: "Відкрити", onClick: () => router.push(`/messages?leadId=${msg.lead_id || ""}`) },
+              action: { label: "Відкрити", onClick: () => router.push(`/messages?conversationId=${msg.conversation_id || ""}`) },
             });
           }
         }

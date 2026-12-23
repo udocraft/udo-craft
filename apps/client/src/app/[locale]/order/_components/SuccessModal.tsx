@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { CheckCircle, Loader2 } from "lucide-react";
+import { CheckCircle, Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { buttonVariants } from "@udo/ui/components/ui/button-variants";
@@ -16,7 +16,7 @@ import { CONFETTI_COLORS } from "@/lib/canvas-colors";
  * address: orders and chats are matched to accounts by email, so an account must never
  * be created for an address its owner has not confirmed.
  */
-export function SuccessModal({ email, onClose }: { email: string; onClose: () => void }) {
+export function SuccessModal({ email, telegramUrl, onClose }: { email: string; telegramUrl?: string | null; onClose: () => void }) {
   const t = useTranslations("checkout.success");
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
 
@@ -53,6 +53,16 @@ export function SuccessModal({ email, onClose }: { email: string; onClose: () =>
           <DialogTitle className="text-h4 font-semibold">{t("title")}</DialogTitle>
           <DialogDescription className="mt-1">{t("desc")}</DialogDescription>
         </div>
+
+        {telegramUrl && (
+          <div className="space-y-3 border-t border-border pt-5">
+            <p className="text-sm text-muted-foreground">{t("telegramDesc")}</p>
+            <a href={telegramUrl} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", className: "w-full" })}>
+              <Send className="size-4" aria-hidden="true" />
+              {t("telegram")}
+            </a>
+          </div>
+        )}
 
         <div className="space-y-3 border-t border-border pt-5">
           {isAuthenticated === null ? (

@@ -611,7 +611,9 @@
         "desc": "Odeslali jsme potvrzovací e-mail na {email}.",
         "loginBtn": "Přihlásit se k účtu",
         "homeLink": "Zpět na úvod"
-      }
+      },
+      "telegram": "Sledovat v Telegramu",
+      "telegramDesc": "Dostávej změny stavu a piš správci zakázky v Telegramu."
     },
     "back": "Zpět",
     "header": "U:DO",
@@ -710,7 +712,10 @@
       "number": "Objednávka {id}"
     },
     "tracking": {
-      "title": "Průběh objednávky"
+      "title": "Průběh objednávky",
+      "telegram": "Sledovat v Telegramu",
+      "telegramDesc": "Dostávej změny stavu a piš správci zakázky v Telegramu.",
+      "telegramError": "Telegram se nepodařilo otevřít. Zkus to znovu."
     },
     "messages": {
       "title": "Zprávy",

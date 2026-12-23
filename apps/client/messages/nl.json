@@ -611,7 +611,9 @@
         "desc": "We hebben een bevestigingsmail gestuurd naar {email}.",
         "loginBtn": "Inloggen op account",
         "homeLink": "Terug naar home"
-      }
+      },
+      "telegram": "Volgen in Telegram",
+      "telegramDesc": "Ontvang statuswijzigingen en stuur je accountmanager een bericht in Telegram."
     },
     "back": "Terug",
     "header": "U:DO",
@@ -710,7 +712,10 @@
       "number": "Bestelling {id}"
     },
     "tracking": {
-      "title": "Voortgang van de bestelling"
+      "title": "Voortgang van de bestelling",
+      "telegram": "Volgen in Telegram",
+      "telegramDesc": "Ontvang statuswijzigingen en stuur je accountmanager een bericht in Telegram.",
+      "telegramError": "Telegram kon niet worden geopend. Probeer het opnieuw."
     },
     "messages": {
       "title": "Berichten",

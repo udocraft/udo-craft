@@ -611,7 +611,9 @@
         "desc": "Enviamos un correo de confirmación a {email}.",
         "loginBtn": "Acceder a la cuenta",
         "homeLink": "Volver al inicio"
-      }
+      },
+      "telegram": "Seguir en Telegram",
+      "telegramDesc": "Recibe los cambios de estado y escribe a tu gestor en Telegram."
     },
     "back": "Atrás",
     "header": "U:DO",
@@ -710,7 +712,10 @@
       "number": "Pedido {id}"
     },
     "tracking": {
-      "title": "Progreso del pedido"
+      "title": "Progreso del pedido",
+      "telegram": "Seguir en Telegram",
+      "telegramDesc": "Recibe los cambios de estado y escribe a tu gestor en Telegram.",
+      "telegramError": "No se pudo abrir Telegram. Inténtalo de nuevo."
     },
     "messages": {
       "title": "Mensajes",

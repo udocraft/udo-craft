@@ -1,4 +1,5 @@
 import { canTransitionLead, leadStatusLabel, type LeadStatusValue } from "@udo/shared";
+import { notifyOrderStatus } from "@/lib/inbox/order-status";
 import type { createServiceClient } from "@/lib/supabase/service";
 
 import { storedProductName, type OrderLine } from "./order-items";
@@ -22,6 +23,7 @@ export async function syncLeadFromWorkflow(
     if (error || !lead) return;
 
     let body = opts.note;
+    let changedTo: LeadStatusValue | null = null;
     if (opts.to && lead.status !== opts.to && canTransitionLead(lead.status, opts.to)) {
       const { data: moved } = await service
         .from("leads")
@@ -30,7 +32,10 @@ export async function syncLeadFromWorkflow(
         .eq("status", lead.status)
         .select("id")
         .maybeSingle();
-      if (moved) body = `${opts.note}. Статус змінено: ${leadStatusLabel(lead.status)} → ${leadStatusLabel(opts.to)}`;
+      if (moved) {
+        body = `${opts.note}. Статус змінено: ${leadStatusLabel(lead.status)} → ${leadStatusLabel(opts.to)}`;
+        changedTo = opts.to;
+      }
     }
 
     await service.from("messages").insert({
@@ -41,6 +46,7 @@ export async function syncLeadFromWorkflow(
       attachments: [],
       channel: "web",
     });
+    if (changedTo) await notifyOrderStatus(service, leadId, changedTo);
   } catch (err) {
     console.error("[leads] workflow sync failed", err);
   }

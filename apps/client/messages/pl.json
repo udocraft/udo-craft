@@ -611,7 +611,9 @@
         "desc": "Wysłaliśmy e-mail potwierdzający na adres {email}.",
         "loginBtn": "Zaloguj się do konta",
         "homeLink": "Wróć na stronę główną"
-      }
+      },
+      "telegram": "Śledź w Telegramie",
+      "telegramDesc": "Otrzymuj zmiany statusu i pisz do opiekuna w Telegramie."
     },
     "back": "Wstecz",
     "header": "U:DO",
@@ -710,7 +712,10 @@
       "number": "Zamówienie {id}"
     },
     "tracking": {
-      "title": "Postęp zamówienia"
+      "title": "Postęp zamówienia",
+      "telegram": "Śledź w Telegramie",
+      "telegramDesc": "Otrzymuj zmiany statusu i pisz do opiekuna w Telegramie.",
+      "telegramError": "Nie udało się otworzyć Telegrama. Spróbuj ponownie."
     },
     "messages": {
       "title": "Wiadomości",

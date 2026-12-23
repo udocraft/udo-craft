@@ -611,7 +611,9 @@
         "desc": "Wir haben eine Bestätigungs-E-Mail an {email} gesendet. E-Mail bestätigen, um sich anzumelden.",
         "loginBtn": "Im Konto anmelden",
         "homeLink": "Zur Startseite"
-      }
+      },
+      "telegram": "In Telegram verfolgen",
+      "telegramDesc": "Erhalte Statusänderungen und schreib deinem Ansprechpartner in Telegram."
     },
     "back": "Zurück",
     "header": "U:DO",
@@ -710,7 +712,10 @@
       "number": "Bestellung {id}"
     },
     "tracking": {
-      "title": "Bestellfortschritt"
+      "title": "Bestellfortschritt",
+      "telegram": "In Telegram verfolgen",
+      "telegramDesc": "Erhalte Statusänderungen und schreib deinem Ansprechpartner in Telegram.",
+      "telegramError": "Telegram konnte nicht geöffnet werden. Bitte versuche es erneut."
     },
     "messages": {
       "title": "Nachrichten",

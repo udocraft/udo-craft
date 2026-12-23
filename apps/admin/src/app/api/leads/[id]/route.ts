@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
+import { notifyOrderStatus } from "@/lib/inbox/order-status";
 import { withCurrentFieldNames } from "@/lib/leads/customer-data";
 import { withProductNames } from "@/lib/leads/server";
 import { AdminLeadUpdateSchema, canTransitionLead, leadStatusLabel } from "@udo/shared";
@@ -97,7 +98,7 @@ export async function PATCH(
     }
 
     // Audit trail: every status change leaves a note in the order chat, whichever
-    // screen it came from. Not forwarded to the customer.
+    // screen it came from. The customer gets a separate Telegram update, if they linked it.
     if (update.status && previousStatus && previousStatus !== update.status) {
       const { error: logError } = await service.from("messages").insert({
         lead_id: params.id,
@@ -108,6 +109,7 @@ export async function PATCH(
         channel: "web",
       });
       if (logError) console.error("Status audit message failed:", logError);
+      await notifyOrderStatus(service, params.id, update.status);
     }
 
     return NextResponse.json(data);

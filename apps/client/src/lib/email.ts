@@ -68,10 +68,12 @@ export async function sendOrderConfirmation({
   to,
   name,
   leadId,
+  telegramUrl,
 }: {
   to: string;
   name: string;
   leadId: string;
+  telegramUrl?: string | null;
 }) {
   const cabinetUrl = `${APP_URL}/cabinet`;
 
@@ -99,6 +101,10 @@ export async function sendOrderConfirmation({
        style="display:inline-block;background:#1B18AC;color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-size:14px;font-weight:700;font-family:${FONT};">
       Відкрити кабінет →
     </a>
+    ${telegramUrl ? `
+    <p style="margin:20px 0 0;font-size:14px;color:#555;line-height:1.7;font-family:${FONT};">
+      Зручніше в месенджері? <a href="${telegramUrl}" style="color:#1B18AC;">Стежте за замовленням у Telegram</a>
+    </p>` : ""}
   `;
 
   return getResend().emails.send({

@@ -10,7 +10,10 @@ export function permissionForAdminApi(request: NextRequest): AdminPermission | n
 
   if (pathname.startsWith("/api/auth/")) return null;
   if (pathname === "/api/email/inbound") return null;
-  if (pathname === "/api/telegram/webhook") return null;
+  // These check their own secret or signature.
+  if (pathname === "/api/telegram/webhook" || pathname === "/api/telegram/team/webhook") return null;
+  if (pathname === "/api/instagram/webhook" || pathname === "/api/instagram/refresh-token") return null;
+  if (pathname === "/api/inbox/dispatch") return null;
 
   if (pathname.startsWith("/api/users")) return "users.manage";
   if (pathname === "/api/admin/hard-reset") return "system.hard_reset";
@@ -18,7 +21,7 @@ export function permissionForAdminApi(request: NextRequest): AdminPermission | n
   if (pathname.startsWith("/api/analytics")) return "analytics.read";
   if (pathname.startsWith("/api/dashboard")) return "analytics.read";
   if (pathname.startsWith("/api/search")) return "admin.access";
-  if (pathname.startsWith("/api/messages")) return isMutation ? "messages.manage" : "messages.read";
+  if (pathname.startsWith("/api/messages") || pathname.startsWith("/api/conversations")) return isMutation ? "messages.manage" : "messages.read";
   if (pathname.startsWith("/api/upload")) return "uploads.manage";
   if (pathname.startsWith("/api/proxy-image")) return "uploads.manage";
   if (pathname.startsWith("/api/cms")) return isMutation ? "cms.manage" : "cms.read";

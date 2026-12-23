@@ -611,7 +611,9 @@
         "desc": "Nous avons envoyé un e-mail de confirmation à {email}.",
         "loginBtn": "Se connecter au compte",
         "homeLink": "Retour à l'accueil"
-      }
+      },
+      "telegram": "Suivre dans Telegram",
+      "telegramDesc": "Recevez les changements de statut et écrivez à votre chargé de compte dans Telegram."
     },
     "back": "Retour",
     "header": "U:DO",
@@ -710,7 +712,10 @@
       "number": "Commande {id}"
     },
     "tracking": {
-      "title": "Avancement de la commande"
+      "title": "Avancement de la commande",
+      "telegram": "Suivre dans Telegram",
+      "telegramDesc": "Recevez les changements de statut et écrivez à votre chargé de compte dans Telegram.",
+      "telegramError": "Impossible d'ouvrir Telegram. Veuillez réessayer."
     },
     "messages": {
       "title": "Messages",

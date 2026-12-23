@@ -22,6 +22,7 @@ import { Statement } from "./Statement";
 import { FeaturedPair } from "./FeaturedPair";
 import { Testimonials } from "./Testimonials";
 import { PrintsCatalog } from "./PrintsCatalog";
+import { DEFAULT_CONTACTS } from "@/lib/contacts";
 
 /** Sections on the shopper home. The CMS `home_layout` still orders and hides them. */
 const B2C_SECTIONS: readonly HomeSectionId[] = ["hero", "collections", "demo", "process", "faq"];
@@ -39,7 +40,7 @@ function renderB2c(id: HomeSectionId, ctx: HomeCtx, faqItems: FaqItems): ReactNo
     case "process": return <Steps locale={ctx.locale} />;
     // Customer stories sit right before the FAQ; they render nothing until real entries exist.
     case "faq":
-      return <><Testimonials ctx={ctx} /><HomeFaq locale={ctx.locale} items={faqItems} telegram={cmsValue(ctx, "home_contact", "telegram", "https://t.me/udostore")} /></>;
+      return <><Testimonials ctx={ctx} /><HomeFaq locale={ctx.locale} items={faqItems} telegram={cmsValue(ctx, "home_contact", "telegram", DEFAULT_CONTACTS.telegram)} /></>;
     default: return null;
   }
 }
@@ -69,7 +70,7 @@ async function Shell({ ctx, children }: { ctx: HomeCtx; children: ReactNode }) {
         tagline={cmsText(ctx, "footer", "tagline", tFooter("tagline"))}
         copyright={cmsText(ctx, "footer", "copyright", tFooter("copyright"))}
         instagram={cmsValue(ctx, "home_contact", "instagram", "https://www.instagram.com/u.do.craft/")}
-        telegram={cmsValue(ctx, "home_contact", "telegram", "https://t.me/udostore")}
+        telegram={cmsValue(ctx, "home_contact", "telegram", DEFAULT_CONTACTS.telegram)}
       />
     </div>
   );

@@ -101,6 +101,7 @@ export function OrderPageInner({
   const [contact, setContact] = useState<ContactData>({ name: "", email: "", phone: "", company: "", edrpou: "", socialNetwork: "telegram", socialHandle: "", delivery: "nova_poshta", novaPoshtaDetails: "", payment: "card", source: "", sourceDetails: "", deadline: "", comment: "" });
   const [extraFiles, setExtraFiles] = useState<File[]>([]);
   const [successEmail, setSuccessEmail] = useState<string | null>(null);
+  const [telegramUrl, setTelegramUrl] = useState<string | null>(null);
   const processedAddQueryRef = useRef(false);
   const processedPrintRef = useRef(false);
   const didRestoreRef = useRef(false);
@@ -318,7 +319,7 @@ export function OrderPageInner({
       )}
 
       {successEmail !== null && (
-        <SuccessModal email={successEmail} onClose={() => router.push("/")} />
+        <SuccessModal email={successEmail} telegramUrl={telegramUrl} onClose={() => router.push("/")} />
       )}
 
       <div className="flex flex-col flex-1 min-h-0">
@@ -364,7 +365,7 @@ export function OrderPageInner({
                   setContact={setContact}
                   setStep={setStep}
                   onEditCartItem={(i) => { const prod = products.find((p) => p.id === cart[i]?.productId); if (!prod) return; setCustomizerInitialSize(null); setCustomizerInitialColor(null); setEditingCartIndex(i); setCustomizing(prod); }}
-                  onSubmitSuccess={(email) => setSuccessEmail(email)}
+                  onSubmitSuccess={(email, url) => { setTelegramUrl(url ?? null); setSuccessEmail(email); }}
                   extraFiles={extraFiles}
                   setExtraFiles={setExtraFiles}
                 />

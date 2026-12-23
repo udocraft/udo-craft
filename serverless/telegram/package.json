@@ -1,0 +1,12 @@
+{
+  "name": "udo-telegram-relay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "client": "node run.mjs client",
+    "team": "node run.mjs team"
+  },
+  "devDependencies": {
+    "@tgcloud/cli": "0.3.0"
+  }
+}

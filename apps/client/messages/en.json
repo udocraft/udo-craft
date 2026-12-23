@@ -611,7 +611,9 @@
         "desc": "We sent a confirmation email to {email}. Confirm your email to log in.",
         "loginBtn": "Log in to account",
         "homeLink": "Return to home"
-      }
+      },
+      "telegram": "Track in Telegram",
+      "telegramDesc": "Get status updates and message your manager in Telegram."
     },
     "back": "Back",
     "header": "U:DO",
@@ -659,7 +661,10 @@
       "number": "Order {id}"
     },
     "tracking": {
-      "title": "Order progress"
+      "title": "Order progress",
+      "telegram": "Track in Telegram",
+      "telegramDesc": "Get status updates and message your manager in Telegram.",
+      "telegramError": "Could not open Telegram. Please try again."
     },
     "messages": {
       "title": "Messages",
