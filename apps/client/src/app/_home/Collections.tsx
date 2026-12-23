@@ -21,7 +21,7 @@ export async function Collections({ ctx }: { ctx: HomeCtx }) {
       />
       <CollectionsGrid
         products={ctx.products}
-        failed={ctx.productsFailed}
+        failed={ctx.catalogueFailed}
         categories={ctx.categories}
         materials={ctx.materials}
         colorVariants={ctx.colorVariants}

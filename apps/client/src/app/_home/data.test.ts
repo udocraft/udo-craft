@@ -27,15 +27,28 @@ describe("loadHomeData", () => {
 
   it("tells an empty catalogue from one that could not be read", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(await loadHomeData("en")).toMatchObject({ products: [], productsFailed: false });
+    expect(await loadHomeData("en")).toMatchObject({ products: [], catalogueFailed: false });
 
     answers.products = { data: null, error: { message: "down" } };
-    expect(await loadHomeData("en")).toMatchObject({ products: [], productsFailed: true });
+    expect(await loadHomeData("en")).toMatchObject({ products: [], catalogueFailed: true });
+  });
+
+  it.each(["product_color_variants", "materials"])("does not offer products when %s could not be read", async (table) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    answers.products = { data: [{ id: "p1", name: "Tee", is_active: true }], error: null };
+    answers[table] = { data: null, error: { message: "down" } };
+    expect(await loadHomeData("en")).toMatchObject({ catalogueFailed: true });
+  });
+
+  it.each(["categories", "cms_published"])("still offers products without %s", async (table) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    answers[table] = { data: null, error: { message: "down" } };
+    expect(await loadHomeData("en")).toMatchObject({ catalogueFailed: false });
   });
 
   it("reports a failure when the database cannot be reached at all", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     clientFails = true;
-    expect(await loadHomeData("en")).toMatchObject({ products: [], productsFailed: true });
+    expect(await loadHomeData("en")).toMatchObject({ products: [], catalogueFailed: true });
   });
 });
