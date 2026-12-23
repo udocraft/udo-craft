@@ -25,7 +25,8 @@ export const BASE_CLIENT_NAMESPACES = [
 ] as const;
 
 /** Extra namespaces a route subtree adds on top of the base set. */
-export const CABINET_NAMESPACES = ["cabinet"] as const;
+export const CABINET_NAMESPACES = ["cabinet", "pay"] as const;
+export const PAY_NAMESPACES = ["pay"] as const;
 /** Order page only: the customizer's editor UI, drawing studio and share dialog. */
 export const ORDER_NAMESPACES = ["drawing", "share", "editor"] as const;
 /** Shared components rendered only inside the order page, so they may read ORDER_NAMESPACES. */

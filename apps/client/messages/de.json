@@ -1586,5 +1586,44 @@
     "types": "Druck",
     "from": "ab {price} ₴",
     "add": "Auf Artikel setzen"
+  },
+  "pay": {
+    "title": "Zahlung",
+    "order": "Bestellung",
+    "for": "Zahlung für",
+    "amount": "Zu zahlen",
+    "payButton": "{amount} bezahlen",
+    "secure": "Ihre Kartendaten geben Sie auf der sicheren Seite der Bank ein. Wir sehen sie nicht.",
+    "startError": "Die Zahlungsseite konnte nicht geöffnet werden. Bitte versuchen Sie es in einer Minute erneut.",
+    "notPaid": "Die Zahlung wurde nicht abgeschlossen. Es wurde nichts abgebucht. Sie können es erneut versuchen.",
+    "waiting": "Zahlung ausstehend",
+    "purpose": {
+      "full": "Gesamte Bestellung",
+      "deposit": "50 % Anzahlung",
+      "balance": "Restbetrag",
+      "custom": "Teil der Bestellung"
+    },
+    "status": {
+      "processing": {
+        "title": "Zahlung wird geprüft",
+        "text": "Die Bank bestätigt sie gerade. Diese Seite aktualisiert sich von selbst."
+      },
+      "paid": {
+        "title": "Zahlung erhalten",
+        "text": "Vielen Dank! Ihr Manager sieht sie bereits."
+      },
+      "partially_refunded": {
+        "title": "Teilweise erstattet",
+        "text": "Ein Teil des Geldes wurde auf Ihre Karte erstattet. Das kann einige Tage dauern."
+      },
+      "refunded": {
+        "title": "Erstattet",
+        "text": "Das Geld wurde auf Ihre Karte erstattet. Das kann einige Tage dauern."
+      },
+      "cancelled": {
+        "title": "Link nicht mehr aktiv",
+        "text": "Bitten Sie Ihren Manager um einen neuen Zahlungslink."
+      }
+    }
   }
 }

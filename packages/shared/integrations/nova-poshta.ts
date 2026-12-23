@@ -1,4 +1,4 @@
-/** Nova Poshta address lookup (public API v2.0). Server-only callers: /api/nova-poshta. */
+/** Nova Poshta address lookup (public API v2.0), for the checkout and for waybills. */
 export interface NpOption {
   /** City: DeliveryCity ref (what getWarehouses expects). Branch: warehouse ref. */
   ref: string;

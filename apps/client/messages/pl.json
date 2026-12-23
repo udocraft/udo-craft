@@ -1586,5 +1586,44 @@
     "types": "Druk",
     "from": "od {price} ₴",
     "add": "Dodaj na produkt"
+  },
+  "pay": {
+    "title": "Płatność",
+    "order": "Zamówienie",
+    "for": "Płatność za",
+    "amount": "Do zapłaty",
+    "payButton": "Zapłać {amount}",
+    "secure": "Dane karty podajesz na bezpiecznej stronie banku. My ich nie widzimy.",
+    "startError": "Nie udało się otworzyć strony płatności. Spróbuj ponownie za minutę.",
+    "notPaid": "Płatność nie została ukończona. Nic nie pobrano. Możesz spróbować ponownie.",
+    "waiting": "Oczekuje na płatność",
+    "purpose": {
+      "full": "Całe zamówienie",
+      "deposit": "Zaliczka 50%",
+      "balance": "Pozostała kwota",
+      "custom": "Część zamówienia"
+    },
+    "status": {
+      "processing": {
+        "title": "Sprawdzamy płatność",
+        "text": "Bank ją potwierdza. Strona odświeży się sama."
+      },
+      "paid": {
+        "title": "Płatność otrzymana",
+        "text": "Dziękujemy! Twój opiekun już ją widzi."
+      },
+      "partially_refunded": {
+        "title": "Częściowo zwrócono",
+        "text": "Część pieniędzy wróciła na kartę. Może to potrwać kilka dni."
+      },
+      "refunded": {
+        "title": "Zwrócono",
+        "text": "Pieniądze wróciły na kartę. Może to potrwać kilka dni."
+      },
+      "cancelled": {
+        "title": "Link jest nieaktywny",
+        "text": "Poproś opiekuna o nowy link do płatności."
+      }
+    }
   }
 }

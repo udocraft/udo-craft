@@ -1,4 +1,6 @@
-import { createHash, createHmac } from "node:crypto";
+import { createHmac } from "node:crypto";
+import { saveIntegration } from "@udo/shared/integrations";
+import { live } from "@/lib/integrations/live";
 import { secretsMatch } from "@/lib/security/webhook-auth";
 import { createServiceClient } from "@/lib/supabase/service";
 
@@ -6,7 +8,6 @@ import { createServiceClient } from "@/lib/supabase/service";
 // https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/messaging-api
 const HOST = "https://graph.instagram.com";
 const API = `${HOST}/v27.0`;
-const PROVIDER = "instagram";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type GraphResult<T> = { ok: true; data: T } | { ok: false; error: string; code?: number };
@@ -27,46 +28,29 @@ export function validInstagramSignature(rawBody: string, header: string | null, 
   return secretsMatch(header, `sha256=${createHmac("sha256", appSecret).update(rawBody, "utf8").digest("hex")}`);
 }
 
-const seedHash = (token: string) => createHash("sha256").update(token).digest("hex");
-
-/**
- * The token from the environment starts the chain; renewed tokens live in the database.
- * Putting a different token in the environment replaces the stored one.
- */
-export async function instagramToken(): Promise<string | null> {
-  const seed = process.env.INSTAGRAM_ACCESS_TOKEN?.trim();
-  if (!seed) return null;
-  const { data } = await createServiceClient()
-    .from("integration_tokens")
-    .select("access_token, seed_hash")
-    .eq("provider", PROVIDER)
-    .maybeSingle();
-  return data?.seed_hash === seedHash(seed) ? data.access_token : seed;
-}
-
-/** Tokens last 60 days and can be renewed once they are a day old. */
-export async function renewInstagramToken(): Promise<GraphResult<{ expires_at: string }>> {
-  const seed = process.env.INSTAGRAM_ACCESS_TOKEN?.trim();
-  const token = await instagramToken();
-  if (!seed || !token) return { ok: false, error: "INSTAGRAM_ACCESS_TOKEN is not configured" };
+/** Tokens last 60 days and can be renewed once they are a day old. The new one replaces the stored one. */
+export async function renewInstagramToken(): Promise<GraphResult<{ expires_at: string }> | null> {
+  const integration = await live("instagram");
+  if (!integration) return null;
   const renewed = await graph<{ access_token: string; expires_in: number }>(
-    `${HOST}/refresh_access_token?${new URLSearchParams({ grant_type: "ig_refresh_token", access_token: token })}`,
+    `${HOST}/refresh_access_token?${new URLSearchParams({ grant_type: "ig_refresh_token", access_token: integration.secrets.access_token })}`,
   );
   if (!renewed.ok) return renewed;
   const expires_at = new Date(Date.now() + renewed.data.expires_in * 1000).toISOString();
-  const { error } = await createServiceClient().from("integration_tokens").upsert({
-    provider: PROVIDER,
-    access_token: renewed.data.access_token,
-    seed_hash: seedHash(seed),
-    expires_at,
-    updated_at: new Date().toISOString(),
+  await saveIntegration(createServiceClient(), {
+    provider: "instagram",
+    enabled: true,
+    secrets: { ...integration.secrets, access_token: renewed.data.access_token },
+    config: { ...integration.config, token_expires_at: expires_at },
+    testOk: true,
+    testMessage: "Токен поновлено автоматично",
   });
-  if (error) return { ok: false, error: error.message };
   return { ok: true, data: { expires_at } };
 }
 
-async function authorized<T>(path: string, init: { method?: string; body?: object } = {}): Promise<GraphResult<T>> {
-  const token = await instagramToken();
+/** `token`: for keys that are being checked and are not live yet. */
+async function authorized<T>(path: string, init: { method?: string; body?: object; token?: string } = {}): Promise<GraphResult<T>> {
+  const token = init.token ?? (await live("instagram"))?.secrets.access_token;
   if (!token) return { ok: false, error: "Instagram не підключено" };
   return graph<T>(`${API}${path}`, {
     method: init.method ?? "GET",
@@ -80,8 +64,10 @@ export async function instagramProfile(userId: string): Promise<{ name?: string;
   return res.ok ? res.data : {};
 }
 
-export function subscribeInstagram() {
-  return authorized<{ success: boolean }>("/me/subscribed_apps?subscribed_fields=messages,messaging_postbacks", { method: "POST" });
+export const instagramAccount = (token: string) => authorized<{ username?: string }>("/me?fields=user_id,username", { token });
+
+export function subscribeInstagram(token: string) {
+  return authorized<{ success: boolean }>("/me/subscribed_apps?subscribed_fields=messages,messaging_postbacks", { method: "POST", token });
 }
 
 /**

@@ -1,3 +1,4 @@
+import { live } from "@/lib/integrations/live";
 import { createServiceClient } from "@/lib/supabase/service";
 import { identitiesOf, type StoredMessage } from "./conversations";
 import { loadOwnFile } from "./media";
@@ -7,10 +8,10 @@ import { fileNameFromUrl, splitText, TELEGRAM_TEXT_LIMIT } from "./text";
 const CLAIM_MS = 30_000;
 const CHANNEL_LABEL: Record<string, string> = { telegram: "Telegram", instagram: "Instagram", web: "Сайт", email: "Email" };
 
-export function teamConfig(): { token: string; chatId: string } | null {
-  const token = process.env.TELEGRAM_TEAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_TEAM_CHAT_ID;
-  return token && chatId ? { token, chatId } : null;
+async function teamConfig(): Promise<{ token: string; chatId: string } | null> {
+  const bot = await live("telegram_team");
+  const chatId = String(bot?.config.chat_id ?? "");
+  return bot && chatId ? { token: bot.secrets.bot_token, chatId } : null;
 }
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -22,7 +23,7 @@ async function readTopic(conversationId: string): Promise<number | null> {
 
 /** The client's topic in the team group. Two messages at once must not open two topics. */
 async function ensureTopic(conversationId: string): Promise<number | null> {
-  const config = teamConfig();
+  const config = await teamConfig();
   if (!config) return null;
   const db = createServiceClient();
   const existing = await readTopic(conversationId);
@@ -80,9 +81,10 @@ const topicIsGone = (description?: string) => /thread not found|topic_deleted|to
 
 /** Shows a message in the client's topic. Never throws: the message itself is already stored. */
 export async function mirrorToTeam(message: StoredMessage): Promise<void> {
-  const config = teamConfig();
-  if (!config || message.team_message_id || !message.conversation_id) return;
+  if (message.team_message_id || !message.conversation_id) return;
   try {
+    const config = await teamConfig();
+    if (!config) return;
     const label = CHANNEL_LABEL[message.channel ?? "web"] ?? message.channel;
     const heading = message.sender === "client" ? `👤 ${label}` : `💬 ${message.sender_email ?? "Менеджер"} → ${label}`;
     const failed = message.delivery_status === "failed" ? `\n⚠️ Не доставлено: ${message.delivery_error}` : "";

@@ -1586,5 +1586,44 @@
     "types": "Tryck",
     "from": "från {price} ₴",
     "add": "Lägg på plagg"
+  },
+  "pay": {
+    "title": "Betalning",
+    "order": "Beställning",
+    "for": "Betalning för",
+    "amount": "Att betala",
+    "payButton": "Betala {amount}",
+    "secure": "Du anger kortuppgifterna på bankens säkra sida. Vi ser dem aldrig.",
+    "startError": "Betalsidan kunde inte öppnas. Försök igen om en minut.",
+    "notPaid": "Betalningen slutfördes inte. Inga pengar har dragits. Du kan försöka igen.",
+    "waiting": "Väntar på betalning",
+    "purpose": {
+      "full": "Hela beställningen",
+      "deposit": "50 % handpenning",
+      "balance": "Återstående belopp",
+      "custom": "Del av beställningen"
+    },
+    "status": {
+      "processing": {
+        "title": "Betalningen kontrolleras",
+        "text": "Banken bekräftar den. Sidan uppdateras av sig själv."
+      },
+      "paid": {
+        "title": "Betalning mottagen",
+        "text": "Tack! Din kontaktperson ser den redan."
+      },
+      "partially_refunded": {
+        "title": "Delvis återbetald",
+        "text": "En del av pengarna har betalats tillbaka till ditt kort. Det kan ta några dagar."
+      },
+      "refunded": {
+        "title": "Återbetald",
+        "text": "Pengarna har betalats tillbaka till ditt kort. Det kan ta några dagar."
+      },
+      "cancelled": {
+        "title": "Länken är inte längre aktiv",
+        "text": "Be din kontaktperson om en ny betalningslänk."
+      }
+    }
   }
 }

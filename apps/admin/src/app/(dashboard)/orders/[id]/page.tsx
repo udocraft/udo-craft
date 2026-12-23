@@ -22,6 +22,8 @@ import {
 import { toast } from "sonner";
 import { fmtTime } from "@/lib/utils";
 import { PREDEFINED_TAGS } from "@udo/shared";
+import { PaymentsCard } from "./_components/PaymentsCard";
+import { Waybill } from "./_components/Waybill";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -190,21 +192,14 @@ export default function OrderDetailPage() {
     }
   };
 
-  const saveErpOrderData = async (patch?: Partial<Lead>) => {
-    const current = patch ? { ...lead, ...patch } : lead;
-    if (!current) return;
+  /** Sends only what changed: the page may be older than a card payment that arrived meanwhile. */
+  const saveErpOrderData = async (patch: Partial<Lead>) => {
     setErpSaving(true);
     try {
       const r = await fetch(`/api/erp/orders/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          payment_status: current.payment_status ?? "unpaid",
-          payment_amount_cents: current.payment_amount_cents ?? 0,
-          buyer_requisites: current.buyer_requisites ?? {},
-          nova_poshta_data: current.nova_poshta_data ?? {},
-          fiscal_data: current.fiscal_data ?? {},
-        }),
+        body: JSON.stringify(patch),
       });
       if (!r.ok) throw new Error((await r.json()).error || "Помилка збереження ERP даних");
       const updated: Lead = await r.json();
@@ -217,13 +212,20 @@ export default function OrderDetailPage() {
     }
   };
 
-  const runOrderAction = async (action: "nova-poshta-waybill" | "fiscal-check") => {
+  /** Quiet refresh after a payment or a waybill. Text that is being typed stays. */
+  const refreshLead = async () => {
+    const r = await fetch(`/api/leads/${id}`).catch(() => null);
+    if (r?.ok) setLead(await r.json());
+    fetchMessages();
+  };
+
+  const runOrderAction = async (action: "fiscal-check") => {
     setErpSaving(true);
     try {
       const r = await fetch(`/api/erp/orders/${id}/${action}`, { method: "POST" });
       if (!r.ok) throw new Error((await r.json()).error || "Дія недоступна");
       await fetchLead();
-      toast.success(action === "fiscal-check" ? "Дані фіскального чека підготовлено" : "Дані ТТН підготовлено");
+      toast.success("Дані фіскального чека підготовлено");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Дія недоступна");
     } finally {
@@ -553,16 +555,10 @@ export default function OrderDetailPage() {
                 <div className="pt-2 space-y-2">
                   <Label className="text-xs text-muted-foreground uppercase tracking-wider">ERP Дії</Label>
                   <div className="space-y-2">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      className="w-full justify-start h-9"
-                      disabled={erpSaving}
-                      onClick={() => runOrderAction("nova-poshta-waybill")}
-                    >
-                      <Package className="size-4 mr-2" />
-                      Створити ТТН
-                    </Button>
+                    <Waybill
+                      leadId={id} waybill={lead.nova_poshta_data?.waybill as React.ComponentProps<typeof Waybill>["waybill"]}
+                      customer={lead.customer_data} totalCents={lead.total_amount_cents} onChange={refreshLead}
+                    />
                     <Button
                       variant="secondary"
                       size="sm"
@@ -577,6 +573,10 @@ export default function OrderDetailPage() {
                 </div>
               </CardContent>
             </Card>
+
+            <PaymentsCard
+              leadId={id} totalCents={lead.total_amount_cents} paidCents={lead.payment_amount_cents ?? 0} onMoneyChange={refreshLead}
+            />
 
             {/* Tags */}
             <Card className="shadow-none border-border/60">
@@ -668,6 +668,7 @@ export default function OrderDetailPage() {
                   <div className="space-y-1.5">
                     <Label className="text-[10px] uppercase text-muted-foreground">Сума оплати (грн)</Label>
                     <Input
+                      key={lead.payment_amount_cents}
                       type="number"
                       className="h-8 text-xs"
                       defaultValue={(lead.payment_amount_cents || 0) / 100}

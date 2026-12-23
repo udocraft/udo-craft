@@ -57,6 +57,7 @@ supabase migration list
 | `20260527002000_order_items_price_fields.sql` | Order items price fields |
 | `20260527003000_leads_visitor_tracking.sql` | Lead visitor tracking (visitor_id, session_id) |
 | `20261223000000_multichannel_inbox.sql` | Conversations for website, Telegram and Instagram messages |
+| `20261224000000_integrations_and_payments.sql` | Encrypted integration keys, card payments, closes `app_settings` to customers |
 
 ## RLS Policy Summary
 

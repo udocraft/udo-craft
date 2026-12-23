@@ -137,8 +137,6 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 NEXT_PUBLIC_APP_URL=http://localhost:3001
-TELEGRAM_BOT_TOKEN=
-TELEGRAM_WEBHOOK_SECRET=
 ```
 
 ---
@@ -162,7 +160,8 @@ TELEGRAM_WEBHOOK_SECRET=
 | GET | `/api/dashboard/badges` | KPI badge counts |
 | GET | `/api/messages` | Chat messages |
 | POST | `/api/telegram/webhook` | Telegram webhook receiver |
-| GET | `/api/telegram/setup` | Register Telegram webhook (run once after deploy) |
+| GET, PUT, POST, PATCH, DELETE | `/api/integrations`, `/api/integrations/:provider` | Integration keys: save, check, switch on or off |
+| GET, POST | `/api/payments`, `/api/payments/:id` | Card payment links, refunds |
 
 ---
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapNpResponse, npRequestBody, parseNpQuery } from "./nova-poshta";
+import { mapNpResponse, npRequestBody, parseNpQuery } from "@udo/shared/integrations/nova-poshta";
 
 const CITY = "db5c88f5-391c-11dd-90d9-001a92567626";
 

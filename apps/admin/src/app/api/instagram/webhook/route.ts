@@ -1,14 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { secretsMatch } from "@/lib/security/webhook-auth";
+import { live, saved } from "@/lib/integrations/live";
 import { validInstagramSignature } from "@/lib/inbox/instagram-api";
 import { handleInstagramEvent, type InstagramEvent } from "@/lib/inbox/instagram-inbox";
 
 export const maxDuration = 60;
 
 // GET /api/instagram/webhook — Meta checks the address once, when the webhook is saved.
-export function GET(request: NextRequest) {
+// That can happen before Instagram is switched on here.
+export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
-  const expected = process.env.INSTAGRAM_VERIFY_TOKEN;
+  const expected = (await saved("instagram"))?.secrets.verify_token;
   if (!expected || params.get("hub.mode") !== "subscribe" || !secretsMatch(params.get("hub.verify_token"), expected)) {
     return new NextResponse("Forbidden", { status: 403 });
   }
@@ -17,7 +19,7 @@ export function GET(request: NextRequest) {
 
 // POST /api/instagram/webhook — messages of the Instagram account. Always needs a valid signature.
 export async function POST(request: NextRequest) {
-  const secret = process.env.INSTAGRAM_APP_SECRET;
+  const secret = (await live("instagram"))?.secrets.app_secret;
   if (!secret) return NextResponse.json({ error: "Not configured" }, { status: 503 });
   const raw = await request.text();
   if (!validInstagramSignature(raw, request.headers.get("x-hub-signature-256"), secret)) {

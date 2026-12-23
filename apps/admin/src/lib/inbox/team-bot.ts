@@ -1,3 +1,4 @@
+import { live } from "@/lib/integrations/live";
 import { createServiceClient } from "@/lib/supabase/service";
 import { staffHasPermission } from "@/lib/authz/guard";
 import { InboxError, sendManagerMessage } from "./deliver";
@@ -7,8 +8,14 @@ import { filesOf, telegram, textOf, type TelegramMessage } from "./telegram-api"
 
 const NOTE_PREFIX = "//";
 
-const say = (message: TelegramMessage, text: string) =>
-  telegram(process.env.TELEGRAM_TEAM_BOT_TOKEN!, "sendMessage", {
+async function botToken(): Promise<string> {
+  const bot = await live("telegram_team");
+  if (!bot) throw new Error("Team bot is not connected");
+  return bot.secrets.bot_token;
+}
+
+const say = async (message: TelegramMessage, text: string) =>
+  telegram(await botToken(), "sendMessage", {
     chat_id: message.chat.id,
     ...(message.message_thread_id ? { message_thread_id: message.message_thread_id } : {}),
     reply_parameters: { message_id: message.message_id, allow_sending_without_reply: true },
@@ -67,7 +74,7 @@ async function replyToClient(message: TelegramMessage) {
 
   const attachments: string[] = [];
   for (const file of files) {
-    const url = await storeTelegramFile(process.env.TELEGRAM_TEAM_BOT_TOKEN!, file);
+    const url = await storeTelegramFile(await botToken(), file);
     if (!url) {
       await say(message, `⚠️ Не надіслано клієнту: файл ${file.name} не вдалося завантажити (ліміт 20 МБ).`);
       return;
@@ -94,7 +101,7 @@ async function replyToClient(message: TelegramMessage) {
     await say(message, `⚠️ Не доставлено: ${result.delivery_error}\nПовторити можна в адмінці.`);
     return;
   }
-  await telegram(process.env.TELEGRAM_TEAM_BOT_TOKEN!, "setMessageReaction", {
+  await telegram(await botToken(), "setMessageReaction", {
     chat_id: message.chat.id,
     message_id: message.message_id,
     reaction: [{ type: "emoji", emoji: "👍" }],
@@ -104,10 +111,10 @@ async function replyToClient(message: TelegramMessage) {
 export async function handleTeamMessage(message: TelegramMessage): Promise<void> {
   if (message.from?.is_bot) return;
   if (message.chat.type === "private") return void (await linkStaff(message));
-  const teamChat = process.env.TELEGRAM_TEAM_CHAT_ID;
+  const teamChat = String((await live("telegram_team"))?.config.chat_id ?? "");
   if (!teamChat) {
     // First-time setup: the group's id has to go into the settings.
-    if (message.text?.startsWith("/id")) await say(message, `TELEGRAM_TEAM_CHAT_ID=${message.chat.id}`);
+    if (message.text?.startsWith("/id")) await say(message, `ID групи: ${message.chat.id}\nВставте його в адмінці: Налаштування → Інтеграції → Telegram-бот команди.`);
     return;
   }
   if (String(message.chat.id) === teamChat) await replyToClient(message);

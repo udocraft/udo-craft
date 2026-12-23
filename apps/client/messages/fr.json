@@ -1586,5 +1586,44 @@
     "types": "Impression",
     "from": "dès {price} ₴",
     "add": "Ajouter à un article"
+  },
+  "pay": {
+    "title": "Paiement",
+    "order": "Commande",
+    "for": "Paiement pour",
+    "amount": "Montant à payer",
+    "payButton": "Payer {amount}",
+    "secure": "Vous saisissez les données de votre carte sur la page sécurisée de la banque. Nous ne les voyons jamais.",
+    "startError": "Impossible d'ouvrir la page de paiement. Réessayez dans une minute.",
+    "notPaid": "Le paiement n'a pas abouti. Rien n'a été débité. Vous pouvez réessayer.",
+    "waiting": "Paiement en attente",
+    "purpose": {
+      "full": "Commande complète",
+      "deposit": "Acompte de 50 %",
+      "balance": "Solde restant",
+      "custom": "Partie de la commande"
+    },
+    "status": {
+      "processing": {
+        "title": "Vérification du paiement",
+        "text": "La banque le confirme. Cette page se met à jour toute seule."
+      },
+      "paid": {
+        "title": "Paiement reçu",
+        "text": "Merci ! Votre responsable le voit déjà."
+      },
+      "partially_refunded": {
+        "title": "Partiellement remboursé",
+        "text": "Une partie de la somme a été remboursée sur votre carte. Cela peut prendre quelques jours."
+      },
+      "refunded": {
+        "title": "Remboursé",
+        "text": "La somme a été remboursée sur votre carte. Cela peut prendre quelques jours."
+      },
+      "cancelled": {
+        "title": "Lien inactif",
+        "text": "Demandez un nouveau lien de paiement à votre responsable."
+      }
+    }
   }
 }

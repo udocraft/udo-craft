@@ -1586,5 +1586,44 @@
     "types": "Stampa",
     "from": "da {price} ₴",
     "add": "Aggiungi al capo"
+  },
+  "pay": {
+    "title": "Pagamento",
+    "order": "Ordine",
+    "for": "Pagamento per",
+    "amount": "Importo da pagare",
+    "payButton": "Paga {amount}",
+    "secure": "Inserisci i dati della carta sulla pagina sicura della banca. Noi non li vediamo.",
+    "startError": "Impossibile aprire la pagina di pagamento. Riprova tra un minuto.",
+    "notPaid": "Il pagamento non è stato completato. Non è stato addebitato nulla. Puoi riprovare.",
+    "waiting": "Pagamento in attesa",
+    "purpose": {
+      "full": "Ordine completo",
+      "deposit": "Acconto del 50%",
+      "balance": "Importo restante",
+      "custom": "Parte dell'ordine"
+    },
+    "status": {
+      "processing": {
+        "title": "Verifica del pagamento",
+        "text": "La banca lo sta confermando. Questa pagina si aggiorna da sola."
+      },
+      "paid": {
+        "title": "Pagamento ricevuto",
+        "text": "Grazie! Il tuo manager lo vede già."
+      },
+      "partially_refunded": {
+        "title": "Rimborsato in parte",
+        "text": "Parte dell'importo è stata riaccreditata sulla carta. Possono servire alcuni giorni."
+      },
+      "refunded": {
+        "title": "Rimborsato",
+        "text": "L'importo è stato riaccreditato sulla carta. Possono servire alcuni giorni."
+      },
+      "cancelled": {
+        "title": "Link non più attivo",
+        "text": "Chiedi al tuo manager un nuovo link di pagamento."
+      }
+    }
   }
 }

@@ -10,8 +10,8 @@ export async function GET(request: NextRequest) {
   if (!secret || !secretsMatch(request.headers.get("authorization"), `Bearer ${secret}`)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
-  if (!process.env.INSTAGRAM_ACCESS_TOKEN) return NextResponse.json({ ok: true, skipped: "Instagram is not configured" });
   const result = await renewInstagramToken();
+  if (!result) return NextResponse.json({ ok: true, skipped: "Instagram is not connected" });
   if (!result.ok) {
     console.error("[instagram] token not renewed:", result.error);
     return NextResponse.json({ error: result.error }, { status: 502 });

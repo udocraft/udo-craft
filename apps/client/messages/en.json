@@ -1586,5 +1586,44 @@
     "types": "Print",
     "from": "from {price} ₴",
     "add": "Add to item"
+  },
+  "pay": {
+    "title": "Payment",
+    "order": "Order",
+    "for": "Payment for",
+    "amount": "Amount due",
+    "payButton": "Pay {amount}",
+    "secure": "You enter card details on the bank's secure page. We never see them.",
+    "startError": "We could not open the payment page. Please try again in a minute.",
+    "notPaid": "The payment was not completed. No money was taken. You can try again.",
+    "waiting": "Payment is waiting",
+    "purpose": {
+      "full": "Full order",
+      "deposit": "50% deposit",
+      "balance": "Remaining amount",
+      "custom": "Part of the order"
+    },
+    "status": {
+      "processing": {
+        "title": "Checking the payment",
+        "text": "The bank is confirming it. This page updates by itself."
+      },
+      "paid": {
+        "title": "Payment received",
+        "text": "Thank you! Your manager already sees it."
+      },
+      "partially_refunded": {
+        "title": "Partly refunded",
+        "text": "Part of the money was returned to your card. The bank may take a few days."
+      },
+      "refunded": {
+        "title": "Refunded",
+        "text": "The money was returned to your card. The bank may take a few days."
+      },
+      "cancelled": {
+        "title": "Link is no longer active",
+        "text": "Please ask your manager for a new payment link."
+      }
+    }
   }
 }
