@@ -1,13 +1,13 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { FormPage } from "@/components/page-templates";
 import { ClientFormFields, type ClientForm, clientHref, useClients } from "../../_lib/clients";
 
-export default function EditClientPage({ params }: { params: Promise<{ key: string }> }) {
-  const { key: rawKey } = use(params);
+export default function EditClientPage({ params }: { params: { key: string } }) {
+  const { key: rawKey } = params;
   const key = decodeURIComponent(rawKey);
   const router = useRouter();
   const { clients, loading } = useClients();

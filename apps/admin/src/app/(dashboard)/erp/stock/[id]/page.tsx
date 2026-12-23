@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -11,8 +11,8 @@ import { DetailPage } from "@/components/page-templates";
 import { AdminSection, AdminTablePanel } from "@/components/admin-layout";
 import { kindLabel, money, useStockData } from "../../_lib/stock";
 
-export default function StockItemPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function StockItemPage({ params }: { params: { id: string } }) {
+  const { id } = params;
   const router = useRouter();
   const { materials, loading } = useStockData();
   const [deleting, setDeleting] = useState(false);

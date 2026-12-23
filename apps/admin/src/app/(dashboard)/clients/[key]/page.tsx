@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Building2, Calendar, ExternalLink, Loader2, Mail, MessageCircle, Package, Phone, Users } from "lucide-react";
@@ -21,8 +21,8 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
 
-export default function ClientPage({ params }: { params: Promise<{ key: string }> }) {
-  const { key: rawKey } = use(params);
+export default function ClientPage({ params }: { params: { key: string } }) {
+  const { key: rawKey } = params;
   const key = decodeURIComponent(rawKey);
   const router = useRouter();
   const { clients, loading } = useClients();
