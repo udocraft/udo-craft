@@ -139,7 +139,8 @@ export function useClients() {
 }
 
 export async function deleteClient(client: ClientRecord) {
-  await Promise.all(client.leads.map((l) => fetch(`/api/leads/${l.id}`, { method: "DELETE" })));
+  const done = await Promise.all(client.leads.map((l) => fetch(`/api/leads/${l.id}`, { method: "DELETE" })));
+  if (done.some((res) => !res.ok)) throw new Error("Not every order was deleted");
 }
 
 export function ClientFormFields({ form, onChange }: { form: ClientForm; onChange: (f: ClientForm) => void }) {

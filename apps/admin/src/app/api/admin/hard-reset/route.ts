@@ -2,132 +2,89 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { requireAdminPermission } from "@/lib/authz/guard";
 import { logAdminAuditEvent } from "@/lib/authz/audit";
+import { RESET_GROUPS, isResetPhrase, resolveResetGroups } from "@/lib/data-reset";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
 
-const CONFIRMATION_PHRASE = "hard reset";
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 
-const RESET_TABLES = [
-  "customizer_share_comments",
-  "customizer_shares",
-  "messages",
-  "order_items",
-  "leads",
-  "site_events",
-  "erp_stock_movements",
-  "erp_stock_transfer_lines",
-  "erp_stock_transfers",
-  "erp_finished_goods",
-  "erp_processing_acts",
-  "erp_production_order_lines",
-  "erp_production_orders",
-  "product_variant_recipe_lines",
-  "product_variant_skus",
-  "product_recipe_lines",
-  "erp_goods_receipt_lines",
-  "erp_goods_receipts",
-  "erp_materials",
-  "erp_material_types",
-  "erp_suppliers",
-  "erp_warehouses",
-  "product_color_variants",
-  "print_zones",
-  "print_type_pricing",
-  "print_areas",
-  "size_charts",
-  "products",
-  "categories",
-  "materials",
-  "print_presets",
-  "cms_content",
-  "user_ai_quota",
-] as const;
+const isEnabled = () => process.env.NODE_ENV !== "production" || process.env.HARD_RESET_ENABLED === "true";
 
-function isMissingTableError(message: string) {
-  return message.includes("does not exist") || message.includes("Could not find the table");
+/** A table this database does not have. A missing column is a real error and must not look like success. */
+const isMissingTable = (error: { code?: string; message: string }) =>
+  error.code === "42P01" || error.code === "PGRST205" || error.message.includes("Could not find the table");
+
+/** PostgREST deletes only with a filter, so every row is matched by its key. */
+const keyColumn = (table: string) => (table === "user_ai_quota" ? "user_id" : "id");
+
+// GET /api/admin/hard-reset — whether erasing is switched on, and how many records each group holds.
+// A count of null means it could not be read.
+export async function GET() {
+  const authz = await requireAdminPermission("system.hard_reset");
+  if (!authz.ok) return authz.response;
+
+  const service = createServiceClient();
+  const groups = await Promise.all(RESET_GROUPS.map(async (group) => {
+    const counts = await Promise.all(group.tables.map(async (table) => {
+      const { count, error } = await service.from(table).select("*", { count: "exact", head: true });
+      if (!error) return count ?? 0;
+      return isMissingTable(error) ? 0 : null;
+    }));
+    return { key: group.key, count: counts.some((c) => c === null) ? null : counts.reduce<number>((sum, c) => sum + (c ?? 0), 0) };
+  }));
+  return NextResponse.json({ enabled: isEnabled(), groups });
 }
 
 export async function POST(request: NextRequest) {
   const authz = await requireAdminPermission("system.hard_reset");
   if (!authz.ok) return authz.response;
 
-  if (process.env.NODE_ENV === "production" && process.env.HARD_RESET_ENABLED !== "true") {
-    return NextResponse.json({ error: "Повне очищення даних вимкнено" }, { status: 403 });
-  }
+  if (!isEnabled()) return NextResponse.json({ error: "Видалення даних вимкнено на сервері" }, { status: 403 });
 
-  const body = await request.json().catch(() => ({}));
-  if (typeof body?.confirmation !== "string" || body.confirmation.trim() !== CONFIRMATION_PHRASE) {
-    return NextResponse.json({ error: "Невірна фраза підтвердження" }, { status: 400 });
-  }
-
+  const body = await request.json().catch(() => null);
+  const groups = resolveResetGroups(body?.groups);
+  if (!groups) return NextResponse.json({ error: "Виберіть, що видалити" }, { status: 400 });
+  if (!isResetPhrase(body?.confirmation)) return NextResponse.json({ error: "Невірна фраза підтвердження" }, { status: 400 });
   if (!authz.user.email || typeof body?.password !== "string" || body.password.length === 0) {
-    return NextResponse.json({ error: "Введіть пароль адмін-акаунта" }, { status: 400 });
+    return NextResponse.json({ error: "Введіть свій пароль" }, { status: 400 });
   }
 
   const { url, anonKey } = getSupabasePublicEnv();
   const verifier = createClient(url, anonKey, {
-    auth: {
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
-      persistSession: false,
-    },
+    auth: { autoRefreshToken: false, detectSessionInUrl: false, persistSession: false },
   });
-  const { error: passwordError } = await verifier.auth.signInWithPassword({
-    email: authz.user.email,
-    password: body.password,
+  const { error: passwordError } = await verifier.auth.signInWithPassword({ email: authz.user.email, password: body.password });
+  if (passwordError) return NextResponse.json({ error: "Невірний пароль" }, { status: 401 });
+
+  const audit = (action: string, metadata: Record<string, unknown>) => logAdminAuditEvent({
+    actorUserId: authz.user.id, action, resourceType: "database", metadata: { groups: groups.map((g) => g.key), ...metadata },
   });
-  if (passwordError) {
-    return NextResponse.json({ error: "Невірний пароль адмін-акаунта" }, { status: 401 });
-  }
-
-  const allowedSet = new Set<string>(RESET_TABLES);
-  let tablesToReset: readonly string[] = RESET_TABLES;
-
-  if (Array.isArray(body.tables) && body.tables.length > 0) {
-    const invalid = body.tables.filter((t: unknown) => typeof t !== "string" || !allowedSet.has(t));
-    if (invalid.length > 0) {
-      return NextResponse.json(
-        { error: `Невідомі таблиці: ${invalid.join(", ")}` },
-        { status: 400 },
-      );
-    }
-    tablesToReset = body.tables as string[];
-  }
+  // Written before anything is deleted, so an interrupted run leaves a trace too.
+  await audit("system.hard_reset.started", {});
 
   const service = createServiceClient();
   const results: Array<{ table: string; deleted: number | null; skipped?: boolean }> = [];
+  const total = () => results.reduce((sum, row) => sum + (row.deleted ?? 0), 0);
 
-  for (const table of tablesToReset) {
-    const { count, error } = await service
-      .from(table)
-      .delete({ count: "exact" })
-      .not("id", "is", null);
-
-    if (error) {
-      if (isMissingTableError(error.message)) {
+  for (const group of groups) {
+    for (const table of group.tables) {
+      const { count, error } = await service.from(table).delete({ count: "exact" }).not(keyColumn(table), "is", null);
+      if (!error) {
+        results.push({ table, deleted: count ?? null });
+      } else if (isMissingTable(error)) {
         results.push({ table, deleted: 0, skipped: true });
-        continue;
+      } else {
+        console.error("[hard-reset] stopped", { table, message: error.message });
+        await audit("system.hard_reset.failed", { table, error: error.message, results });
+        return NextResponse.json({
+          error: `Видалення зупинилося на розділі «${group.label}». Уже видалено записів: ${total()}. Решта даних на місці.`,
+          deleted: total(),
+        }, { status: 500 });
       }
-
-      return NextResponse.json(
-        { error: `Не вдалося очистити таблицю ${table}: ${error.message}`, results },
-        { status: 500 },
-      );
     }
-
-    results.push({ table, deleted: count ?? null });
   }
 
-  await logAdminAuditEvent({
-    actorUserId: authz.user.id,
-    action: "system.hard_reset",
-    resourceType: "database",
-    metadata: { tables: tablesToReset, results },
-  });
-
-  return NextResponse.json({
-    ok: true,
-    reset_by: authz.user.email ?? authz.user.id,
-    results,
-  });
+  await audit("system.hard_reset", { results });
+  return NextResponse.json({ ok: true, deleted: total() });
 }

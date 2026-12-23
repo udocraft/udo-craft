@@ -21,6 +21,7 @@
   --z-popover: 60;
   --z-toast: 70;
   --z-drag: 80;
+  --z-alert: 10010; /* above the full-screen order editor, which starts at 9999 */
 }
 
 @layer base {

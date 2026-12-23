@@ -6,6 +6,7 @@ import { Copy, CreditCard, Loader2, RefreshCw, Send, Undo2, X } from "lucide-rea
 import { toast } from "sonner";
 import type { Payment, PaymentAttempt } from "@udo/shared/integrations/payments";
 import { INTEGRATIONS, type PaymentProvider } from "@udo/shared/integrations/catalog";
+import { confirmAction } from "@/components/confirm-action";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -71,7 +72,7 @@ export function PaymentsCard({ leadId, totalCents, paidCents, onMoneyChange }: {
   };
 
   const act = async (row: Row, action: "refresh" | "cancel" | "refund" | "send") => {
-    if (action === "refund" && !window.confirm(`Повернути ${uah(row.paid_cents - row.refunded_cents)} на картку клієнта? Скасувати повернення не можна.`)) return;
+    if (action === "refund" && !(await confirmAction({ title: `Повернути ${uah(row.paid_cents - row.refunded_cents)}?`, description: "Гроші повернуться на картку клієнта. Скасувати повернення не можна.", action: "Повернути гроші" }))) return;
     const result = await post(`${action}-${row.id}`, `/api/payments/${row.id}`, { action });
     if (!result) return;
     if (action === "send") { if (!result.warning) toast.success("Посилання надіслано клієнту"); return; }

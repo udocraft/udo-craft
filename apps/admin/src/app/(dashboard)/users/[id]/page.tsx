@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Calendar, Clock, Loader2, Mail, Shield, ShoppingBag, User } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@udo/ui";
+import { TypedDeleteDialog } from "@/components/bulk-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LinkButton } from "@/components/link-button";
@@ -19,7 +20,7 @@ export default function UserPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { users, loading } = useUsers();
-  const [deleting, setDeleting] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const user = users.find((u) => u.id === id);
 
   if (loading || !user) {
@@ -31,15 +32,12 @@ export default function UserPage() {
   }
 
   const remove = async () => {
-    if (!confirm(`Видалити ${user.email} назавжди?`)) return;
-    setDeleting(true);
     try {
       await usersApi(`/api/users/${user.id}`, { method: "DELETE" });
       toast.success("Видалено");
       router.push("/users");
     } catch (e) {
       toast.error(errMsg(e));
-      setDeleting(false);
     }
   };
 
@@ -54,7 +52,7 @@ export default function UserPage() {
       breadcrumbs={[{ label: "Користувачі", href: "/users" }, { label: user.full_name || user.email }]}
       actions={
         <>
-          <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={remove} disabled={deleting}>Видалити</Button>
+          <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={() => setDeleteOpen(true)}>Видалити</Button>
           {user.order_count > 0 && <LinkButton href={clientHref(user.email)} variant="outline" size="sm">Замовлення клієнта</LinkButton>}
           <LinkButton href={`/users/${user.id}/edit`} size="sm">Редагувати</LinkButton>
         </>
@@ -81,6 +79,13 @@ export default function UserPage() {
           <InfoRow icon={user.lifecycle_stage === "internal_staff" ? Shield : User} value={STAGE_LABELS[user.lifecycle_stage]} label="Сегмент" />
         </AdminTablePanel>
       </AdminSection>
+      <TypedDeleteDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title="Видалити обліковий запис?"
+        description={`${user.email} більше не зможе увійти. Скасувати не можна.`}
+        onConfirm={remove}
+      />
     </DetailPage>
   );
 }

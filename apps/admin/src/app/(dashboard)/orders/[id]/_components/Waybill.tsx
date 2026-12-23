@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Loader2, Package, Printer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { NpOption } from "@udo/shared/integrations/nova-poshta";
+import { confirmAction } from "@/components/confirm-action";
 import { NovaPoshtaPicker } from "@/components/nova-poshta-picker";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -84,7 +85,7 @@ export function Waybill({ leadId, waybill, customer, totalCents, onChange }: {
           <Button size="sm" variant="outline" onClick={() => window.open(url, "_blank", "noopener")}><Printer className="size-3.5" />Наклейка</Button>
           <Button
             size="sm" variant="ghost" className="text-destructive" disabled={busy}
-            onClick={async () => { if (window.confirm(`Видалити ТТН ${waybill.number} у Новій пошті?`) && await send("DELETE")) toast.success("ТТН видалено"); }}
+            onClick={async () => { if (await confirmAction({ title: `Видалити ТТН ${waybill.number}?`, description: "Накладну буде видалено в Новій пошті. За потреби створіть нову.", action: "Видалити ТТН" }) && await send("DELETE")) toast.success("ТТН видалено"); }}
           >
             {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}Видалити
           </Button>

@@ -4,6 +4,7 @@ import type React from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronUp, Copy, Link2, Link2Off, Loader2, Plus, Save, Shirt, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { confirmAction } from "@/components/confirm-action";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -349,7 +350,7 @@ export function ProductVariantSkus({
   // ── Delete SKU ─────────────────────────────────────────────────────────
 
   const removeSku = async (sku: VariantSku) => {
-    if (!confirm(`Видалити SKU ${sku.sku}?`)) return;
+    if (!(await confirmAction({ title: `Видалити SKU ${sku.sku}?`, description: "Разом із ним зникнуть його рецептура й залишок готової продукції. Скасувати не можна.", action: "Видалити SKU" }))) return;
     const res = await fetch(`/api/erp/variant-skus/${sku.id}`, { method: "DELETE" });
     if (res.ok) { toast.success("SKU видалено"); fetchData(); onChange?.(); }
     else toast.error("Не вдалося видалити SKU");

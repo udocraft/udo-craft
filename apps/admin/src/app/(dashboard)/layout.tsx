@@ -1,5 +1,6 @@
 import * as React from "react";
 import { AppSidebar } from "@/components/app-sidebar";
+import { ConfirmHost } from "@/components/confirm-action";
 import { createClient } from "@/lib/supabase/server";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
@@ -30,6 +31,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           {children}
         </div>
       </SidebarInset>
+      <ConfirmHost />
     </SidebarProvider>
   );
 }

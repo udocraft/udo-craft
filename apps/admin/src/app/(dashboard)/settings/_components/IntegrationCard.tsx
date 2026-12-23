@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown, Copy, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { INTEGRATIONS, type IntegrationView } from "@udo/shared/integrations/catalog";
+import { confirmAction } from "@/components/confirm-action";
 import { AdminFormRow } from "@/components/admin-layout";
 import { SettingsCard } from "@/components/settings-card";
 import { Button } from "@/components/ui/button";
@@ -125,7 +126,7 @@ export function IntegrationCard({ view, icon: Icon, onChange, note, children }: 
               {view.source === "db" && !view.enabled && (
                 <Button
                   type="button" variant="ghost" size="sm" disabled={busy !== null}
-                  onClick={async () => { if (window.confirm(`Видалити ключі «${definition.title}»?`) && await request("delete", "DELETE")) setValues({}); }}
+                  onClick={async () => { if (await confirmAction({ title: `Видалити ключі «${definition.title}»?`, description: "Інтеграція не працюватиме, доки ви не введете ключі знову.", action: "Видалити ключі" }) && await request("delete", "DELETE")) setValues({}); }}
                 >
                   <Trash2 className="size-3.5" />Видалити ключі
                 </Button>
