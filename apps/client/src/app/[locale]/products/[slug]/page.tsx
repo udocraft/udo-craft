@@ -2,12 +2,11 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/service";
 import { jsonLdHtml, localizedUrl, pageMetadata } from "@/lib/seo";
-import { cache } from "react";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowRight, BadgeCheck, Clock3, ShieldCheck, Star } from "lucide-react";
 import { Section } from "@udo/ui";
 import { buttonVariants } from "@udo/ui/components/ui/button-variants";
-import { normalizeProductMarketingMeta, type Material, type Product, type ProductColorVariant } from "@udo/shared";
+import { normalizeProductMarketingMeta, type Product } from "@udo/shared";
 import { getAllImages, resolveProductImages } from "@udo/shared/product-images";
 import { Link } from "@/i18n/navigation";
 import { localizedField } from "@/lib/localized-field";
@@ -15,7 +14,7 @@ import { standardCopyTranslator } from "@/lib/standard-copy";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductCardDetailed } from "@/components/ProductCardDetailed";
 import { FooterSection } from "@/app/_sections/FooterSection";
-import type { ProductWithMeta } from "./_types";
+import { getActiveMaterials, getActiveProducts, getActiveVariants } from "./_data";
 import { ProductPurchase, type PurchaseColor } from "./_components/ProductPurchase";
 import { DetailRow, FeatureGrid, GuideLink, RichText, iconFor } from "./_details";
 import { MaterialSection } from "./_material";
@@ -37,15 +36,6 @@ export function generateStaticParams() {
 interface PageProps {
   params: Promise<{ locale: string; slug: string }>;
 }
-
-// One query per render, shared by generateMetadata and the page.
-const getActiveProducts = cache(async () => {
-  const { data } = await createServiceClient()
-    .from("products")
-    .select("*, discount_grid, category_id, size_chart_id, marketing_meta")
-    .eq("is_active", true);
-  return (data ?? []) as ProductWithMeta[];
-});
 
 /** One-line plain-text summary for meta description: markup stripped, trimmed to ~160 chars. */
 function summarize(text: string, max = 160): string {
@@ -80,13 +70,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ProductDetailPage({ params }: PageProps) {
   const { slug, locale } = await params;
   setRequestLocale(locale);
-  const supabase = createServiceClient();
 
-  const [prodList, { data: vars }, { data: mats }] = await Promise.all([
-    getActiveProducts(),
-    supabase.from("product_color_variants").select("*").eq("is_active", true).order("sort_order"),
-    supabase.from("materials").select("*").eq("is_active", true),
-  ]);
+  const [prodList, allVariants, materialsList] = await Promise.all([getActiveProducts(), getActiveVariants(), getActiveMaterials()]);
 
   const prod = prodList.find((p) => p.slug === slug || p.id === slug);
 
@@ -94,9 +79,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  const prodVariants = ((vars ?? []) as ProductColorVariant[]).filter((v) => v.product_id === prod.id);
-  const allVariants = (vars ?? []) as ProductColorVariant[];
-  const materialsList = (mats ?? []) as Material[];
+  const prodVariants = allVariants.filter((v) => v.product_id === prod.id);
 
   const [t, tFooter, tHome, tNav, messages, ukMessages] = await Promise.all([
     getTranslations({ locale, namespace: "product" }),
@@ -121,9 +104,10 @@ export default async function ProductDetailPage({ params }: PageProps) {
   });
 
   // Size chart rendered inline in the sizes section (the buy column keeps the modal for quick lookup).
+  // A failed read only hides that section: the product can still be shown and ordered.
   let sizeChart: SizeChartData | null = null;
   if (prod.size_chart_id) {
-    const { data: chart } = await supabase.from("size_charts").select("name, rows").eq("id", prod.size_chart_id).maybeSingle();
+    const { data: chart } = await createServiceClient().from("size_charts").select("name, rows").eq("id", prod.size_chart_id).maybeSingle();
     if (chart && Array.isArray(chart.rows) && chart.rows.length > 0) sizeChart = { name: chart.name, rows: chart.rows as Record<string, string>[] };
   }
 
