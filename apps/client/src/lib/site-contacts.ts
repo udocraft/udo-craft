@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { COMPANY_SLUG, companyFromSaved, DEFAULT_COMPANY, publicCompany, type CompanyProfile } from "@udo/shared/company";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -21,8 +22,11 @@ const unsaved = (): CompanyProfile => (TELEGRAM_BOT
   ? { ...DEFAULT_COMPANY, socials: DEFAULT_COMPANY.socials.map((s) => (s.network === "telegram" ? { ...s, url: `https://t.me/${TELEGRAM_BOT}` } : s)) }
   : DEFAULT_COMPANY);
 
-/** Cached for a minute, like the ISR pages that render the header. Never throws. */
-export async function getCompany(): Promise<CompanyProfile> {
+/**
+ * Cached for a minute, like the ISR pages that render the header. Never throws.
+ * One read per page: the header, footer and legal block share it, also when it fails.
+ */
+export const getCompany = cache(async (): Promise<CompanyProfile> => {
   try {
     const body = await read();
     return publicCompany(body ? companyFromSaved(body) : unsaved());
@@ -30,7 +34,7 @@ export async function getCompany(): Promise<CompanyProfile> {
     console.error("company details: read failed:", err instanceof Error ? err.message : err);
     return publicCompany(unsaved());
   }
-}
+});
 
 export async function getSiteContacts(locale: string): Promise<SiteContacts> {
   return siteContacts(await getCompany(), locale);

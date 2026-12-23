@@ -31,6 +31,8 @@ vi.mock("@/lib/supabase/service", () => ({
     },
   }),
 }));
+// Only the React that Next.js runs on the server has cache().
+vi.mock("react", async (original) => ({ ...(await original<typeof import("react")>()), cache: (fn: unknown) => fn }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key, setRequestLocale: () => {} }));
 vi.mock("@/app/_components/ContentPageShell", () => ({ ContentPageShell: () => null }));
