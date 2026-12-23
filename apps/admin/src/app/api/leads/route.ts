@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { AdminCreateLeadSchema } from "@udo/shared";
+import { withCurrentFieldNames } from "@/lib/leads/customer-data";
+import { withProductNames } from "@/lib/leads/server";
 
 function getServiceClient() {
   return createServiceClient(
@@ -48,9 +50,9 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    const rows = data ?? [];
+    const rows = ((data ?? []) as unknown as { customer_data?: unknown; order_items?: unknown }[]).map((lead) => withCurrentFieldNames(lead));
     const hasMore = rows.length > limit;
-    return NextResponse.json(hasMore ? rows.slice(0, limit) : rows, {
+    return NextResponse.json(await withProductNames(getServiceClient(), hasMore ? rows.slice(0, limit) : rows), {
       headers: { "X-Has-More": hasMore ? "1" : "0" },
     });
   } catch (err) {

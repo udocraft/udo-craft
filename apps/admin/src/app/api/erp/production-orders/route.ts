@@ -19,6 +19,19 @@ const ProductionPayload = z.object({
   lines: z.array(ProductionLine).min(1),
 });
 
+const WITH_LINES = "*, lines:erp_production_order_lines(*, variant_sku:product_variant_skus(*), product:products(id,name,slug))";
+
+type Linked = { lead_id?: string | null };
+
+/** The order of each document. Looked up here because the pages only know the newest orders. */
+async function withLeads<T extends Linked>(service: any, docs: T[]) {
+  const ids = [...new Set(docs.map((d) => d.lead_id).filter(Boolean))];
+  if (ids.length === 0) return docs;
+  const { data } = await service.from("leads").select("id, status, customer_data").in("id", ids);
+  const leads = new Map((data ?? []).map((l: { id: string }) => [l.id, l]));
+  return docs.map((d) => ({ ...d, lead: leads.get(d.lead_id ?? "") ?? null }));
+}
+
 async function buildRequirements(service: any, line: z.infer<typeof ProductionLine>) {
   if (line.variant_sku_id) {
     const { data } = await service
@@ -49,16 +62,20 @@ async function buildRequirements(service: any, line: z.infer<typeof ProductionLi
   return [];
 }
 
-export async function GET() {
+/** Newest documents; `lead_id` gives those of one order, `id` a single one. */
+export async function GET(req: NextRequest) {
   const { service, error } = await requireErpUser();
   if (error) return error;
-  const { data, error: dbError } = await service!
-    .from("erp_production_orders")
-    .select("*, lines:erp_production_order_lines(*, variant_sku:product_variant_skus(*), product:products(id,name,slug))")
-    .order("created_at", { ascending: false })
-    .limit(80);
+  let query = service!.from("erp_production_orders").select(WITH_LINES).order("created_at", { ascending: false }).limit(80);
+  for (const param of ["lead_id", "id"] as const) {
+    const value = req.nextUrl.searchParams.get(param);
+    if (value === null) continue;
+    if (!z.string().uuid().safeParse(value).success) return NextResponse.json({ error: `Invalid ${param}` }, { status: 400 });
+    query = query.eq(param, value);
+  }
+  const { data, error: dbError } = await query;
   if (dbError) return apiError(dbError);
-  return NextResponse.json(data ?? []);
+  return NextResponse.json(await withLeads(service!, data ?? []));
 }
 
 export async function POST(req: NextRequest) {
@@ -96,7 +113,7 @@ export async function POST(req: NextRequest) {
 
     const { data, error: reloadError } = await service!
       .from("erp_production_orders")
-      .select("*, lines:erp_production_order_lines(*, variant_sku:product_variant_skus(*), product:products(id,name,slug))")
+      .select(WITH_LINES)
       .eq("id", order.id)
       .single();
     if (reloadError) return apiError(reloadError);

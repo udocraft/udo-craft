@@ -1,18 +1,18 @@
 "use client";
 
-import { use, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/link-button";
 import { Badge } from "@/components/ui/badge";
 import { DetailPage } from "@/components/page-templates";
 import { AdminSection, AdminTablePanel } from "@/components/admin-layout";
 import { kindLabel, money, useStockData } from "../../_lib/stock";
 
-export default function StockItemPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function StockItemPage() {
+  const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { materials, loading } = useStockData();
   const [deleting, setDeleting] = useState(false);
@@ -75,9 +75,9 @@ export default function StockItemPage({ params }: { params: Promise<{ id: string
           <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={remove} disabled={deleting}>
             Видалити
           </Button>
-          <Button size="sm" nativeButton={false} render={<Link href={`/erp/stock/${m.id}/edit`} />}>
+          <LinkButton href={`/erp/stock/${m.id}/edit`} size="sm">
             Редагувати
-          </Button>
+          </LinkButton>
         </>
       }
       aside={

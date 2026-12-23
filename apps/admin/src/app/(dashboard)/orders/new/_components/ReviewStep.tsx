@@ -124,7 +124,7 @@ export function ReviewStep({ cart, totalCents, contact, orderTags, extraFiles, g
                     { label: "Ім'я", value: contact.name, mono: true },
                     { label: "Телефон", value: contact.phone },
                     { label: "Email", value: contact.email },
-                    { label: "Компанія / ЄДРПОУ", value: contact.company ? `${contact.company} (${contact.edrpou})` : null },
+                    { label: "Компанія / ЄДРПОУ", value: [contact.company, contact.edrpou && `(${contact.edrpou})`].filter(Boolean).join(" ") || null },
                     { label: "Соцмережа", value: contact.socialHandle ? `${contact.socialNetwork}: ${contact.socialHandle}` : null },
                   ].map(({ label, value, mono }) => value && (
                     <div key={label} className="space-y-1.5">

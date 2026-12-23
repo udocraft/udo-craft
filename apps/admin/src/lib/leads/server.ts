@@ -1,6 +1,8 @@
 import { canTransitionLead, leadStatusLabel, type LeadStatusValue } from "@udo/shared";
 import type { createServiceClient } from "@/lib/supabase/service";
 
+import { storedProductName, type OrderLine } from "./order-items";
+
 type Service = ReturnType<typeof createServiceClient>;
 
 /**
@@ -42,4 +44,19 @@ export async function syncLeadFromWorkflow(
   } catch (err) {
     console.error("[leads] workflow sync failed", err);
   }
+}
+
+/** Adds product names to order lines that did not store one, so no page has to show an id. */
+export async function withProductNames<T extends { order_items?: unknown }>(service: Pick<Service, "from">, leads: T[]): Promise<T[]> {
+  const lines = leads.flatMap((lead) => (Array.isArray(lead.order_items) ? (lead.order_items as OrderLine[]) : []));
+  const ids = [...new Set(lines.filter((l) => l.product_id && !storedProductName(l)).map((l) => l.product_id as string))];
+  if (ids.length === 0) return leads;
+  const { data, error } = await service.from("products").select("id, name").in("id", ids);
+  if (error) console.error("[leads] product names failed", error.message);
+  const names = new Map((data ?? []).map((p: { id: string; name: string }) => [p.id, p.name]));
+  return leads.map((lead) =>
+    Array.isArray(lead.order_items)
+      ? { ...lead, order_items: (lead.order_items as OrderLine[]).map((l) => ({ ...l, product_name: names.get(l.product_id ?? "") })) }
+      : lead,
+  );
 }

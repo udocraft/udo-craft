@@ -1,6 +1,6 @@
 "use client";
 
-import { use } from "react";
+import { useParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { AdminSection, AdminTablePanel } from "@/components/admin-layout";
@@ -8,8 +8,8 @@ import { DetailPage } from "@/components/page-templates";
 import { money } from "../../_lib/stock";
 import { docNumber, fmtDate, useDocs, type Receipt } from "../../_lib/documents";
 
-export default function ReceiptPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function ReceiptPage() {
+  const { id } = useParams<{ id: string }>();
   const { items, loading } = useDocs<Receipt>("/api/erp/receipts");
   const r = items.find((x) => x.id === id);
 

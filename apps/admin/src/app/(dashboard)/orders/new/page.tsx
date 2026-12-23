@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import React, { Suspense, useState, useEffect, useCallback } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { generateInvoicePDF } from "@/lib/generate-invoice";
 import { Product, PrintZone, Material, ProductColorVariant, resolveProductImages, getCustomizableImages, discountPctForQty } from "@udo/shared";
@@ -13,6 +14,9 @@ import { MobileAdminCart } from "./_components/MobileAdminCart";
 import { ReviewStep } from "./_components/ReviewStep";
 import { ProductCardInline } from "./_components/ProductCardInline";
 import { CheckoutForm, isContactComplete, type ContactData } from "./_components/CheckoutForm";
+import { contactFromCustomer } from "@/lib/leads/contact";
+import { clientHref, clientKey, orderHref } from "@/lib/leads/links";
+import { SOCIAL_NETWORKS } from "./_lib/constants";
 import { StepHeader } from "./_components/StepHeader";
 import { ProductQuickSearch } from "./_components/ProductQuickSearch";
 
@@ -26,7 +30,16 @@ interface ProductWithConfig extends Product {
 interface SizeChart { id: string; name: string; rows: Record<string, string>[]; }
 
 export default function NewOrderPage() {
+  return (
+    <Suspense>
+      <NewOrder />
+    </Suspense>
+  );
+}
+
+function NewOrder() {
   const router = useRouter();
+  const fromLeadId = useSearchParams().get("leadId");
 
   // Data
   const [products, setProducts] = useState<ProductWithConfig[]>([]);
@@ -151,6 +164,22 @@ export default function NewOrderPage() {
     delivery: "nova_poshta", novaPoshtaDetails: "", deadline: "", comment: "",
   });
 
+  // Opened from a client or an order: their contacts are filled in.
+  const [client, setClient] = useState<{ name: string; href: string } | null>(null);
+  useEffect(() => {
+    if (!fromLeadId) return;
+    let alive = true;
+    fetch(`/api/leads/${fromLeadId}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((lead) => {
+        if (!alive) return;
+        setContact((prev) => ({ ...prev, ...contactFromCustomer(lead.customer_data, SOCIAL_NETWORKS) }));
+        setClient({ name: lead.customer_data?.name || "Клієнт", href: clientHref(clientKey(lead)) });
+      })
+      .catch(() => { if (alive) toast.error("Не вдалося заповнити контакти клієнта"); });
+    return () => { alive = false; };
+  }, [fromLeadId]);
+
   const handleSubmitOrder = async () => {
     if (!contact.name.trim()) { toast.error("Введіть ім'я клієнта"); return; }
     if (!contact.phone.trim() && !contact.email.trim() && !contact.socialHandle.trim()) {
@@ -166,10 +195,9 @@ export default function NewOrderPage() {
         const ext = file.name.split(".").pop() ?? "bin";
         const path = `order-files/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
         const { error } = await supabase.storage.from("uploads").upload(path, file);
-        if (!error) {
-          const { data: urlData } = supabase.storage.from("uploads").getPublicUrl(path);
-          if (urlData?.publicUrl) uploadedExtraUrls.push(urlData.publicUrl);
-        }
+        // An order without a file nobody knows is missing is worse than one more try.
+        if (error) throw new Error(`Не вдалося завантажити файл «${file.name}». Спробуйте ще раз або приберіть його.`);
+        uploadedExtraUrls.push(supabase.storage.from("uploads").getPublicUrl(path).data.publicUrl);
       }
       const res = await fetch("/api/leads", {
         method: "POST",
@@ -180,9 +208,9 @@ export default function NewOrderPage() {
             name: contact.name, phone: contact.phone || undefined, email: contact.email || undefined,
             social_channel: contact.socialHandle ? `${contact.socialNetwork}: ${contact.socialHandle}` : undefined,
             company: contact.company || undefined, edrpou: contact.edrpou || undefined,
-            delivery: contact.delivery, nova_poshta_details: contact.novaPoshtaDetails || undefined,
+            delivery: contact.delivery, delivery_details: contact.novaPoshtaDetails || undefined,
             deadline: contact.deadline || undefined, comment: contact.comment || undefined,
-            extra_files: uploadedExtraUrls.length > 0 ? uploadedExtraUrls : undefined,
+            attachments: uploadedExtraUrls.length > 0 ? uploadedExtraUrls : undefined,
           },
           total_amount_cents: totalCents,
           order_items: cart.map((item) => ({
@@ -192,6 +220,7 @@ export default function NewOrderPage() {
             unit_price_cents: item.unitPriceCents,
             print_cost_cents: item.printCostCents,
             technical_metadata: {
+              product_name: item.productName,
               offset_top_mm: item.offsetTopMm ?? 0, layers: item.layers ?? [],
               mockups_map: item.mockupsMap ?? {}, item_note: item.itemNote ?? "",
               unit_price_cents: item.unitPriceCents, print_cost_cents: item.printCostCents,
@@ -200,9 +229,10 @@ export default function NewOrderPage() {
           tags: orderTags,
         }),
       });
-      if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err?.error ?? "Помилка збереження"); }
+      const saved = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(typeof saved?.error === "string" ? saved.error : "Помилка збереження");
       toast.success("Замовлення створено!");
-      router.push("/orders");
+      router.push(saved.id ? orderHref(saved.id) : "/orders");
     } catch (err) { toast.error(err instanceof Error ? err.message : "Помилка"); }
     finally { setSubmitting(false); }
   };
@@ -254,6 +284,13 @@ export default function NewOrderPage() {
 
       {/* Sticky step header */}
       <StepHeader step={step} cartLength={cart.length} contactComplete={isContactComplete(contact)} onNavigate={setStep} />
+
+      {client && (
+        <p className="flex flex-wrap items-center gap-x-2 border-b border-border/60 bg-background px-4 py-2 text-sm md:px-6">
+          <span className="text-muted-foreground">Замовлення для клієнта</span>
+          <Link href={client.href} className="font-medium text-primary hover:underline">{client.name}</Link>
+        </p>
+      )}
 
       {/* Body */}
       <div className="flex-1 min-h-0 flex overflow-hidden">

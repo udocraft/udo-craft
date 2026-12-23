@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Textarea } from "@/components/ui/textarea";
 import { AdminSection } from "@/components/admin-layout";
@@ -8,9 +9,18 @@ import { FormPage } from "@/components/page-templates";
 import { Field, PickSelect, docNumber, useCreateDoc, useLookups, warehouseOptions } from "../../_lib/documents";
 
 export default function NewActPage() {
-  const { orders, warehouses, leads } = useLookups();
+  return (
+    <Suspense>
+      <NewAct />
+    </Suspense>
+  );
+}
+
+function NewAct() {
+  const fromProductionId = useSearchParams().get("productionId") ?? "";
+  const { orders, warehouses } = useLookups();
   const { submit, saving } = useCreateDoc("/erp/acts", "/api/erp/processing-acts", "Акт пошиття проведено");
-  const [f, setF] = useState({ production_order_id: "", warehouse_id: "", comment: "" });
+  const [f, setF] = useState({ production_order_id: fromProductionId, warehouse_id: "", comment: "" });
 
   const open = orders.filter((o) => o.status !== "done");
   const orderId = f.production_order_id || open[0]?.id || "";
@@ -36,7 +46,7 @@ export default function NewActPage() {
               value={orderId}
               onChange={(v) => setF({ ...f, production_order_id: v })}
               placeholder="Документ"
-              options={open.map((o) => ({ value: o.id, label: `${docNumber(o.id)} · ${o.quantity} шт. · ${leads.find((l) => l.id === o.lead_id)?.customer_data?.name ?? "без клієнта"}` }))}
+              options={open.map((o) => ({ value: o.id, label: `${docNumber(o.id)} · ${o.quantity} шт. · ${o.lead?.customer_data?.name ?? "без клієнта"}` }))}
             />
           </Field>
           <Field label="Склад готової продукції">

@@ -2,8 +2,13 @@
 
 import { LEAD_STATUS_LABELS } from "@udo/shared";
 import { updateLeadStatus } from "@/lib/leads/status";
+import { clientHref, clientKey, orderHref } from "@/lib/leads/links";
+import type { OrderLine } from "@/lib/leads/order-items";
+import { useLinkedLead } from "@/lib/leads/use-linked-lead";
+import { OrderLines } from "../orders/_components/OrderLines";
+import Link from "next/link";
 import { useEffect, useState, useCallback, useRef } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { playNotificationTone } from "@/lib/notifications";
 import { Button } from "@/components/ui/button";
@@ -14,8 +19,8 @@ import { FileViewer, isImage, isVideo } from "@/components/file-viewer";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   MessageCircle, Search, Send, Loader2, Info, X, Phone, Mail,
-  Building2, FileText, Package, Calendar, ExternalLink, Paperclip,
-  ChevronsUpDown, ArrowLeft, Trash2, ImageIcon, Globe,
+  Building2, FileText, Package, Calendar, Paperclip,
+  ChevronsUpDown, ArrowLeft, Globe, User,
 } from "lucide-react";
 import { toast } from "sonner";
 import { fmtTime, cn } from "@/lib/utils";
@@ -39,15 +44,7 @@ interface Message {
   channel?: string;
 }
 
-interface OrderItem {
-  id: string;
-  product_id: string;
-  quantity: number;
-  size: string;
-  color: string;
-  custom_print_url?: string;
-  mockup_url?: string;
-}
+type OrderItem = OrderLine & { mockup_url?: string };
 
 interface Lead {
   id: string;
@@ -86,7 +83,6 @@ function initials(name: string) {
 }
 
 export default function MessagesPage() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const supabase = createClient();
 
@@ -101,6 +97,7 @@ export default function MessagesPage() {
   const [uploading, setUploading] = useState(false);
   const [sending, setSending] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
+  const [items, setItems] = useState<OrderItem[]>([]);
   const [unreadIds, setUnreadIds] = useState<Set<string>>(new Set());
   const [lastMessages, setLastMessages] = useState<Record<string, Message>>({});
   const [viewerUrl, setViewerUrl] = useState<string | null>(null);
@@ -159,12 +156,23 @@ export default function MessagesPage() {
     return () => { alive = false; };
   }, [leads]);
 
+  useLinkedLead(searchParams.get("leadId"), leads, loading, (lead, listed) => {
+    if (!listed) setLeads((prev) => [lead, ...prev]);
+    setSelectedLead(lead);
+  });
+
+  // The list comes without products; they are loaded for the open chat's side panel.
+  const selectedId = selectedLead?.id;
   useEffect(() => {
-    const leadId = searchParams.get("leadId");
-    if (!leadId || !leads.length) return;
-    const found = leads.find((l) => l.id === leadId);
-    if (found) setSelectedLead(found);
-  }, [leads, searchParams]);
+    setItems([]);
+    if (!selectedId || !showInfo) return;
+    let alive = true;
+    fetch(`/api/leads/${selectedId}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((lead: Lead | null) => { if (alive) setItems(lead?.order_items ?? []); })
+      .catch(() => { /* the panel still shows the contacts */ });
+    return () => { alive = false; };
+  }, [selectedId, showInfo]);
 
   useEffect(() => {
     if (selectedLead) {
@@ -268,17 +276,6 @@ export default function MessagesPage() {
       setLeads(ls => ls.map(l => l.id === leadId ? { ...l, status: prev } : l));
       toast.error(err instanceof Error ? err.message : "Помилка зміни статусу");
     }
-  };
-
-  const handleDeleteLead = async (lead: Lead) => {
-    if (!confirm(`Видалити чат з "${lead.customer_data?.name}"?`)) return;
-    try {
-      const r = await fetch(`/api/leads/${lead.id}`, { method: "DELETE" });
-      if (!r.ok) throw new Error();
-      setLeads((ls) => ls.filter((l) => l.id !== lead.id));
-      if (selectedLead?.id === lead.id) { setSelectedLead(null); setShowInfo(false); }
-      toast.success("Чат видалено");
-    } catch { toast.error("Помилка видалення"); }
   };
 
   const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -429,11 +426,6 @@ export default function MessagesPage() {
                       </div>
                     </div>
                   </div>
-                  <button
-                    onClick={(e) => { e.stopPropagation(); handleDeleteLead(lead); }}
-                    className="absolute right-2 top-2 opacity-0 group-hover:opacity-100 size-6 flex items-center justify-center rounded-md hover:bg-destructive/10 hover:text-destructive text-muted-foreground transition-all">
-                    <Trash2 className="size-3" />
-                  </button>
                 </button>
               );
             })}
@@ -617,9 +609,6 @@ export default function MessagesPage() {
                 <div className="flex items-center justify-between px-4 py-3 border-b border-border/60 shrink-0">
                   <span className="text-sm font-semibold">Деталі</span>
                   <div className="flex items-center gap-1">
-                    <Button aria-label="Видалити чат" variant="ghost" size="icon-sm" className="text-destructive/60 hover:text-destructive hover:bg-destructive/10" onClick={() => handleDeleteLead(selectedLead)}>
-                      <Trash2 className="size-3.5" />
-                    </Button>
                     <Button aria-label="Закрити деталі" variant="ghost" size="icon-sm" className="text-muted-foreground" onClick={() => setShowInfo(false)}>
                       <X className="size-4" />
                     </Button>
@@ -651,14 +640,13 @@ export default function MessagesPage() {
                   </div>
 
                   {/* Замовлення button */}
-                  <div className="px-4 py-3 border-b border-border/40">
-                    <button
-                      onClick={() => router.push(`/orders?leadId=${selectedLead.id}`)}
-                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border border-border/60 bg-white hover:bg-muted/40 transition-colors text-sm font-medium text-foreground"
-                    >
-                      <Package className="size-4 text-muted-foreground/60 shrink-0" />
-                      Переглянути замовлення
-                    </button>
+                  <div className="space-y-2 px-4 py-3 border-b border-border/40">
+                    {([[orderHref(selectedLead.id), Package, "Відкрити замовлення"], [clientHref(clientKey(selectedLead)), User, "Картка клієнта"]] as const).map(([href, Icon, label]) => (
+                      <Link key={href} href={href} className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-border/60 bg-white px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                        <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                        {label}
+                      </Link>
+                    ))}
                   </div>
 
                   {/* Contact info */}
@@ -688,38 +676,8 @@ export default function MessagesPage() {
                   )}
 
                   {/* Order items with full print details */}
-                  {selectedLead.order_items && selectedLead.order_items.length > 0 && (
-                    <InfoSection label={`ТОВАРИ (${selectedLead.order_items.length})`}>
-                      <div className="space-y-3">
-                        {selectedLead.order_items.map((item) => (
-                          <div key={item.id} className="rounded-xl border border-border/60 bg-background overflow-hidden">
-                            {item.mockup_url && (
-                              <button onClick={() => setViewerUrl(item.mockup_url!)} className="block w-full aspect-video bg-muted/30">
-                                <img src={item.mockup_url} alt="Макет" className="w-full h-full object-cover hover:opacity-90 transition-opacity" />
-                              </button>
-                            )}
-                            <div className="px-3 py-2.5">
-                              <div className="flex items-center justify-between gap-2">
-                                <p className="text-xs font-semibold text-foreground">{item.color} / {item.size}</p>
-                                <span className="text-[10px] font-medium text-muted-foreground">×{item.quantity}</span>
-                              </div>
-                              {item.custom_print_url && (
-                                <a href={item.custom_print_url} target="_blank" rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-[10px] text-primary hover:underline mt-1.5">
-                                  <ExternalLink className="size-2.5" /> Переглянути принт
-                                </a>
-                              )}
-                              {!item.mockup_url && !item.custom_print_url && (
-                                <div className="flex items-center gap-2 mt-1">
-                                  <ImageIcon className="size-3 text-muted-foreground/40" />
-                                  <span className="text-[10px] text-muted-foreground">Без макету</span>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </InfoSection>
+                  {items.length > 0 && (
+                    <InfoSection label={`ТОВАРИ (${items.length})`}><OrderLines lines={items} /></InfoSection>
                   )}
 
                   {/* Attachments */}

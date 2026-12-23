@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
+import { withCurrentFieldNames } from "@/lib/leads/customer-data";
+import { withProductNames } from "@/lib/leads/server";
 import { AdminLeadUpdateSchema, canTransitionLead, leadStatusLabel } from "@udo/shared";
 
 function getServiceClient() {
@@ -31,7 +33,8 @@ export async function GET(
       return NextResponse.json({ error: error.message }, { status: 404 });
     }
 
-    return NextResponse.json(data);
+    const [lead] = await withProductNames(getServiceClient(), [withCurrentFieldNames(data)]);
+    return NextResponse.json(lead);
   } catch (err) {
     console.error("API error:", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

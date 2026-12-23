@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { clientKey } from "@/lib/leads/links";
 import type { LeadStatus } from "@/components/status-badge";
 
 export interface OrderItem {
@@ -63,14 +64,13 @@ export interface ClientForm {
 
 export const EMPTY_CLIENT: ClientForm = { name: "", email: "", phone: "", company: "", social_channel: "" };
 
-export const clientHref = (key: string) => `/clients/${encodeURIComponent(key)}`;
+export { clientHref, findClient } from "@/lib/leads/links";
 
 export function groupClients(leads: Lead[]): ClientRecord[] {
   const map = new Map<string, ClientRecord>();
   for (const lead of leads) {
     const email = lead.customer_data?.email?.trim() || "";
-    const keycrmClientId = lead.customer_data?.keycrm_client_id;
-    const key = keycrmClientId ? `keycrm:${keycrmClientId}` : email || `__noemail__${lead.id}`;
+    const key = clientKey(lead);
     if (!map.has(key)) {
       map.set(key, {
         key,
@@ -92,7 +92,8 @@ export function groupClients(leads: Lead[]): ClientRecord[] {
     rec.leads.push(lead);
     rec.totalSpent += lead.total_amount_cents;
     rec.paidTotal += lead.customer_data?.keycrm_payments_total_cents ?? 0;
-    rec.ordersCount += 1;
+    // A client added by hand is kept as an empty draft, which is not an order.
+    if (lead.status !== "draft" || lead.total_amount_cents > 0) rec.ordersCount += 1;
     if (lead.customer_data?.keycrm_id) rec.keycrmOrders += 1;
     if (lead.customer_data?.keycrm_manager_name) rec.lastManager = lead.customer_data.keycrm_manager_name;
     if (lead.created_at > rec.lastOrderAt) rec.lastOrderAt = lead.created_at;
@@ -151,7 +152,7 @@ export function ClientFormFields({ form, onChange }: { form: ClientForm; onChang
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="sm:col-span-2">{field("name", "Ім'я та прізвище *", { placeholder: "Іван Петренко" })}</div>
-      <div className="sm:col-span-2">{field("email", "Email *", { type: "email", placeholder: "hr@company.com" })}</div>
+      <div className="sm:col-span-2">{field("email", "Email", { type: "email", placeholder: "hr@company.com" })}</div>
       {field("phone", "Телефон", { type: "tel", placeholder: "+380..." })}
       {field("company", "Компанія", { placeholder: "ТОВ Назва" })}
       <div className="sm:col-span-2">{field("social_channel", "Telegram / Instagram", { placeholder: "@username" })}</div>

@@ -1,9 +1,9 @@
 "use client";
 
-import { use } from "react";
+import { useParams } from "next/navigation";
 import { StockForm } from "../../_components/StockForm";
 
-export default function EditStockItemPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function EditStockItemPage() {
+  const { id } = useParams<{ id: string }>();
   return <StockForm id={id} />;
 }

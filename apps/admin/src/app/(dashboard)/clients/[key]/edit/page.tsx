@@ -1,20 +1,22 @@
 "use client";
 
-import { use, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { hasContact } from "@/lib/leads/customer-data";
+import { clientKey } from "@/lib/leads/links";
 import { FormPage } from "@/components/page-templates";
-import { ClientFormFields, type ClientForm, clientHref, useClients } from "../../_lib/clients";
+import { ClientFormFields, type ClientForm, clientHref, findClient, useClients } from "../../_lib/clients";
 
-export default function EditClientPage({ params }: { params: Promise<{ key: string }> }) {
-  const { key: rawKey } = use(params);
+export default function EditClientPage() {
+  const { key: rawKey } = useParams<{ key: string }>();
   const key = decodeURIComponent(rawKey);
   const router = useRouter();
   const { clients, loading } = useClients();
   const [draft, setDraft] = useState<ClientForm | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const client = clients.find((c) => c.key === key);
+  const client = findClient(clients, key);
   const form = draft ?? (client ? { name: client.name, email: client.email, phone: client.phone ?? "", company: client.company ?? "", social_channel: client.social_channel ?? "" } : null);
   const backHref = clientHref(key);
 
@@ -35,7 +37,8 @@ export default function EditClientPage({ params }: { params: Promise<{ key: stri
       submitting={saving}
       onSubmit={async (e) => {
         e.preventDefault();
-        if (!form.name.trim() || !form.email.trim()) return toast.error("Ім'я та email обов'язкові");
+        if (!form.name.trim()) return toast.error("Вкажіть ім'я");
+        if (!hasContact(form)) return toast.error("Вкажіть хоча б один контакт: телефон, email або соцмережу");
         setSaving(true);
         try {
           await Promise.all(client.leads.map((lead) =>
@@ -46,7 +49,7 @@ export default function EditClientPage({ params }: { params: Promise<{ key: stri
                 customer_data: {
                   ...lead.customer_data,
                   name: form.name.trim(),
-                  email: form.email.trim(),
+                  email: form.email.trim() || undefined,
                   phone: form.phone.trim() || undefined,
                   company: form.company.trim() || undefined,
                   social_channel: form.social_channel.trim() || undefined,
@@ -58,7 +61,7 @@ export default function EditClientPage({ params }: { params: Promise<{ key: stri
           ));
           toast.success("Клієнта оновлено");
           // The grouping key can change with the email, so go via the list.
-          router.push(client.key.startsWith("keycrm:") ? backHref : clientHref(form.email.trim()));
+          router.push(clientHref(clientKey({ id: client.leads[0].id, customer_data: { ...client.leads[0].customer_data, email: form.email } })));
         } catch (err) {
           toast.error(err instanceof Error ? err.message : "Помилка збереження");
           setSaving(false);

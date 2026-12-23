@@ -1,17 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
 import { Factory } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { leadStatusLabel } from "@udo/shared";
-import { docNumber, PRODUCTION_STATUS_LABELS, useDocs, useLookups, type ProductionOrder } from "../_lib/documents";
+import { docNumber, PRODUCTION_STATUS_LABELS, useDocs, type ProductionOrder } from "../_lib/documents";
 import { ListPage } from "@/components/page-templates";
 import { DocList } from "../_lib/doc-list";
 
 export default function ProductionPage() {
   const { items, loading, error, refetch } = useDocs<ProductionOrder>("/api/erp/production-orders");
-  const { leads } = useLookups();
-  const leadById = useMemo(() => new Map(leads.map((l) => [l.id, l])), [leads]);
 
   return (
     <ListPage title="Виробництво" subtitle="Виробничі документи по замовленнях" createHref="/erp/production/new" createLabel="Новий документ">
@@ -29,7 +26,7 @@ export default function ProductionPage() {
           {
             header: "Замовлення / клієнт",
             cell: (o) => {
-              const lead = leadById.get(o.lead_id || "");
+              const lead = o.lead;
               return (
                 <>
                   <div className="text-sm font-medium">{lead?.customer_data?.name ?? "Не прив'язано"}</div>
@@ -38,7 +35,7 @@ export default function ProductionPage() {
               );
             },
           },
-          { header: "Виріб", cell: (o) => o.lines?.[0]?.variant_sku?.sku ?? o.lines?.[0]?.product?.name ?? "Виріб", className: "text-sm" },
+          { header: "Виріб", cell: (o) => `${o.lines?.[0]?.variant_sku?.sku ?? o.lines?.[0]?.product?.name ?? "Виріб"}${(o.lines?.length ?? 0) > 1 ? ` + ще ${o.lines!.length - 1}` : ""}`, className: "text-sm" },
           { header: "К-сть", cell: (o) => o.quantity, className: "text-sm", align: "right" },
           {
             header: "Статус",

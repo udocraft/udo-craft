@@ -1,13 +1,17 @@
 "use client";
 
+import { useState } from "react";
+import { toast } from "sonner";
 import { canTransitionLead } from "@udo/shared";
 import { useRouter } from "next/navigation";
 import {
-  Mail, Phone, Building2, Package, ArrowRight, CreditCard, Truck,
+  Mail, Phone, Building2, ArrowRight, CreditCard, Truck,
   UserCheck, Hash, CalendarClock, ExternalLink, Tag, MapPin,
-  FileText, Printer, Receipt, ChevronDown, ImageIcon, Pencil,
+  FileText, Printer, Receipt, ChevronDown, MessageCircle, User,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/link-button";
+import { deliveryLabel } from "@/lib/leads/contact";
 import { STATUS_CONFIG, type LeadStatus } from "@/components/status-badge";
 import {
   Sheet, SheetContent, SheetHeader, SheetTitle,
@@ -18,27 +22,13 @@ import {
 import { PREDEFINED_TAGS } from "@udo/shared";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { chatHref, clientHref, clientKey, orderHref } from "@/lib/leads/links";
+import type { OrderLine } from "@/lib/leads/order-items";
+import { OrderLines } from "./OrderLines";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
-interface OrderItem {
-  id: string;
-  product_id: string;
-  quantity: number;
-  size: string;
-  color: string;
-  unit_price_cents?: number;
-  technical_metadata?: {
-    unit_price_cents?: number;
-    item_note?: string;
-    keycrm_product_name?: string;
-    keycrm_sku?: string | null;
-    keycrm_price_sold_cents?: number;
-    keycrm_purchased_price_cents?: number;
-  };
-  mockup_url?: string;
-  custom_print_url?: string;
-}
+type OrderItem = OrderLine & { mockup_url?: string };
 
 interface Lead {
   id: string;
@@ -108,8 +98,22 @@ function fmtDateTime(value?: string | null) {
 
 export function OrderQuickSheet({ lead, open, onClose, onStatusChange }: OrderQuickSheetProps) {
   const router = useRouter();
+  const [busy, setBusy] = useState(false);
 
   if (!lead) return null;
+
+  const runOrderAction = async (action: "nova-poshta-waybill" | "fiscal-check") => {
+    setBusy(true);
+    try {
+      const r = await fetch(`/api/erp/orders/${lead.id}/${action}`, { method: "POST" });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Дія недоступна");
+      toast.success(action === "fiscal-check" ? "Дані фіскального чека підготовлено" : "Дані ТТН підготовлено");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Дія недоступна");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const { customer_data: cd, order_items = [], tags = [], notes, total_amount_cents, status, id } = lead;
   const tagMap = Object.fromEntries(PREDEFINED_TAGS.map((t) => [t.id, t]));
@@ -122,7 +126,7 @@ export function OrderQuickSheet({ lead, open, onClose, onStatusChange }: OrderQu
     <Sheet open={open} onOpenChange={(isOpen) => { if (!isOpen) onClose(); }}>
       <SheetContent
         side="right"
-        className="w-[380px] max-w-full p-0 flex flex-col gap-0 overflow-hidden bg-white"
+        className="p-0 data-[side=right]:w-full flex flex-col gap-0 overflow-hidden bg-white"
         showCloseButton={false}
       >
         {/* ── Header ── */}
@@ -189,9 +193,13 @@ export function OrderQuickSheet({ lead, open, onClose, onStatusChange }: OrderQu
 
           {/* ── Action buttons ── */}
           <div className="px-5 pb-5 space-y-2">
-            <ActionRow icon={Truck} label="Створити ТТН" onClick={() => {}} />
-            <ActionRow icon={Receipt} label="Фіскальний чек" onClick={() => {}} />
-            <ActionRow icon={Printer} label="Print Order" onClick={() => window.print()} />
+            <div className="grid grid-cols-2 gap-2">
+              <LinkButton href={clientHref(clientKey(lead))} variant="outline" className="h-11"><User className="size-4" />Клієнт</LinkButton>
+              <LinkButton href={chatHref(id)} variant="outline" className="h-11"><MessageCircle className="size-4" />Чат</LinkButton>
+            </div>
+            <ActionRow icon={Truck} label="Створити ТТН" disabled={busy} onClick={() => void runOrderAction("nova-poshta-waybill")} />
+            <ActionRow icon={Receipt} label="Фіскальний чек" disabled={busy} onClick={() => void runOrderAction("fiscal-check")} />
+            <ActionRow icon={Printer} label="Друкувати" onClick={() => window.print()} />
           </div>
 
           {/* ── Order info section ── */}
@@ -235,7 +243,7 @@ export function OrderQuickSheet({ lead, open, onClose, onStatusChange }: OrderQu
                 <InfoRow icon={Truck} value={cd.keycrm_recipient_name} label="Отримувач" />
               )}
               {(cd.delivery || cd.delivery_details) && (
-                <InfoRow icon={MapPin} value={[cd.delivery, cd.delivery_details].filter(Boolean).join(" — ")} />
+                <InfoRow icon={MapPin} value={[deliveryLabel(cd.delivery), cd.delivery_details].filter(Boolean).join(" — ")} />
               )}
               {cd.email && (
                 <InfoRow icon={Mail} value={cd.email} href={`mailto:${cd.email}`} />
@@ -296,67 +304,7 @@ export function OrderQuickSheet({ lead, open, onClose, onStatusChange }: OrderQu
 
           {/* ── Products section ── */}
           <SectionBlock label="ТОВАРИ">
-            {order_items.length === 0 ? (
-              <div className="flex items-center gap-3 py-1">
-                <Package className="size-4 text-muted-foreground/40 shrink-0" />
-                <span className="text-sm text-muted-foreground">Товари відсутні</span>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {order_items.map((item) => {
-                  const unitCents = item.unit_price_cents ?? item.technical_metadata?.unit_price_cents ?? 0;
-                  const lineCents = unitCents * item.quantity;
-                  const imgUrl = item.mockup_url || item.custom_print_url || null;
-                  const name = item.technical_metadata?.keycrm_product_name
-                    || item.technical_metadata?.item_note
-                    || "Позиція";
-                  const detailParts = [
-                    item.size && `РОЗМІР: ${item.size}`,
-                    item.color && `КОЛІР: ${item.color.toUpperCase()}`,
-                  ].filter(Boolean).join(" • ");
-                  const hasMockup = !!(item.mockup_url || item.custom_print_url);
-
-                  return (
-                    <div key={item.id}>
-                      {/* Product image(s) */}
-                      <div className="flex gap-2 mb-2">
-                        <ProductThumb url={imgUrl} alt={name} />
-                        {hasMockup && <ProductThumb url={imgUrl} alt={name} />}
-                      </div>
-                      {/* Name + price */}
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <p className="text-sm font-semibold text-foreground">
-                            {name} × {item.quantity}
-                          </p>
-                          {detailParts && (
-                            <p className="text-[10px] text-muted-foreground mt-0.5 tracking-wide">
-                              {detailParts}
-                            </p>
-                          )}
-                          {(item.mockup_url || item.custom_print_url) && (
-                            <a
-                              href={item.mockup_url || item.custom_print_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[10px] text-primary hover:underline mt-1"
-                            >
-                              <Pencil className="size-2.5" />
-                              Макет {item.mockup_url ? "друку" : "принта"}
-                            </a>
-                          )}
-                        </div>
-                        {lineCents > 0 && (
-                          <span className="text-sm font-semibold text-foreground shrink-0 tabular-nums">
-                            ₴{(lineCents / 100).toLocaleString("uk-UA", { minimumFractionDigits: 0 })}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+            <OrderLines lines={order_items} onNavigate={onClose} />
 
             {/* Total row */}
             {total_amount_cents > 0 && (
@@ -381,7 +329,7 @@ export function OrderQuickSheet({ lead, open, onClose, onStatusChange }: OrderQu
           <div className="px-5 py-5">
             <Button
               className="w-full gap-2 h-10"
-              onClick={() => router.push(`/orders/${id}`)}
+              onClick={() => router.push(orderHref(id))}
             >
               Відкрити повне замовлення
               <ArrowRight className="size-4" />
@@ -443,31 +391,22 @@ function ActionRow({
   icon: Icon,
   label,
   onClick,
+  disabled,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   onClick: () => void;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-border/60 bg-white hover:bg-muted/40 transition-colors text-sm font-medium text-foreground text-left"
+      disabled={disabled}
+      className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-border/60 bg-white hover:bg-muted/40 disabled:opacity-50 transition-colors text-sm font-medium text-foreground text-left"
     >
       <Icon className="size-4 text-muted-foreground/60 shrink-0" />
       {label}
     </button>
-  );
-}
-
-function ProductThumb({ url, alt }: { url: string | null; alt: string }) {
-  return (
-    <div className="w-[calc(50%-4px)] aspect-[4/3] rounded-lg border border-border/60 bg-muted/30 overflow-hidden flex items-center justify-center">
-      {url ? (
-        <img src={url} alt={alt} className="w-full h-full object-cover" />
-      ) : (
-        <ImageIcon className="size-6 text-muted-foreground/30" />
-      )}
-    </div>
   );
 }
