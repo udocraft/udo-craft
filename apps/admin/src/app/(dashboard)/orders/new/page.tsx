@@ -242,7 +242,7 @@ function NewOrder() {
     try {
       await generateInvoicePDF({
         items: cart.map((item) => ({
-          productName: item.productName, productImage: item.productImage,
+          productName: item.productName,
           size: item.size, color: item.color, quantity: item.quantity,
           unitPriceCents: item.unitPriceCents + item.printCostCents,
           listPriceCents: Math.round(item.productPrice * 100) + item.printCostCents,
