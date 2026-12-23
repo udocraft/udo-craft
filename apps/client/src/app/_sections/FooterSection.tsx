@@ -202,7 +202,7 @@ export function FooterSection({ tagline, copyright, contacts, showCta = true, di
               {contacts.emails.map((email) => <a key={email} href={`mailto:${email}`} className={contactLink}>{email}</a>)}
             </div>
           </address>
-          <MapPreview contacts={contacts} label={`${tNav("directionsOpen")}: ${contacts.address}`} className="aspect-[2/1] w-full md:aspect-auto md:h-64" />
+          <MapPreview contacts={contacts} label={`${tNav("directionsOpen")}: ${contacts.address}`} className="aspect-[3/2] w-full md:aspect-auto md:h-64" />
         </div>
 
         {/* Bottom bar */}

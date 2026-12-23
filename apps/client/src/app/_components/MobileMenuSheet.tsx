@@ -73,7 +73,7 @@ export function MobileMenuSheet({ open, onOpenChange, links, contacts }: MobileM
               </a>
             ))}
             <div className="px-4 py-2">
-              <MapPreview contacts={contacts} label={`${t("directionsOpen")}: ${contacts.address}`} className="aspect-[2/1] w-full" />
+              <MapPreview contacts={contacts} label={`${t("directionsOpen")}: ${contacts.address}`} className="aspect-[3/2] w-full" creditBelow />
               <p className="mt-3">{contacts.address}</p>
               <p className="mt-1 text-sm text-muted-foreground">{[tHome("visitNote"), contacts.hours].filter(Boolean).join("\u00a0· ")}</p>
             </div>

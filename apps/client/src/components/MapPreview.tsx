@@ -8,8 +8,23 @@ const credit = "underline-offset-2 hover:underline focus-visible:underline focus
  * A picture of the map with the U:DO pin over its centre; opens directions in Google Maps.
  * The picture is made once in the admin, so visitors load no map code and no third party sees them.
  */
-export function MapPreview({ contacts, label, className }: { contacts: Pick<SiteContacts, "mapImage" | "directionsUrl">; label: string; className?: string }) {
-  return (
+export function MapPreview({ contacts, label, className, creditBelow = false }: {
+  contacts: Pick<SiteContacts, "mapImage" | "directionsUrl">;
+  label: string;
+  /** Size of the picture. */
+  className?: string;
+  /** For narrow places, where the credit would cover the map. */
+  creditBelow?: boolean;
+}) {
+  // Required by the map data licences.
+  const credits = (
+    <>
+      <a className={credit} href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>{" "}
+      <a className={credit} href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a>{" "}
+      <a className={credit} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
+    </>
+  );
+  const map = (
     <div className={`group relative overflow-hidden rounded-2xl border border-border ${className ?? ""}`}>
       <a
         href={contacts.directionsUrl}
@@ -25,12 +40,10 @@ export function MapPreview({ contacts, label, className }: { contacts: Pick<Site
           <MapPinMark className="h-14 w-auto origin-bottom drop-shadow-md transition-transform duration-base ease-out group-hover:-translate-y-1 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:transform-none" />
         </span>
       </a>
-      {/* Required by the map data licences. Dark on light: the picture is always light. */}
-      <p className="absolute bottom-0 right-0 rounded-tl-lg bg-white/85 px-2 py-0.5 text-xs text-ink/75">
-        <a className={credit} href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>{" "}
-        <a className={credit} href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a>{" "}
-        <a className={credit} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
-      </p>
+      {/* Dark on light: the picture is always light. */}
+      {!creditBelow && <p className="absolute bottom-0 right-0 rounded-tl-lg bg-white/85 px-2 py-0.5 text-xs text-ink/75">{credits}</p>}
     </div>
   );
+  if (!creditBelow) return map;
+  return <div>{map}<p className="mt-1.5 text-xs text-muted-foreground">{credits}</p></div>;
 }

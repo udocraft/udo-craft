@@ -60,6 +60,7 @@ supabase migration list
 | `20261224000000_integrations_and_payments.sql` | Encrypted integration keys, card payments, closes `app_settings` to customers |
 | `20261225000000_print_type_descriptions.sql` | Descriptions, English names and sample photos of print types and sizes |
 | `20261226000000_ai_quota_server_only.sql` | AI quota table and counter that only the server can change |
+| `20261227000000_company_details_admin_only.sql` | Only administrators can change the company details row of `cms_content` |
 
 ## RLS Policy Summary
 

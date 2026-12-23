@@ -91,6 +91,7 @@ const PAGES: LocalCommand[] = [
   { id: "nav:cms", title: "Контент (CMS)", subtitle: "Сторінки сайту", url: "/cms", icon: FileEdit, keywords: "cms content контент" },
   { id: "nav:users", title: "Користувачі", subtitle: "Доступи команди", url: "/users", icon: UserCog, keywords: "users admin доступ" },
   { id: "nav:settings", title: "Налаштування", subtitle: "Профіль і система", url: "/settings", icon: Settings, keywords: "settings профіль" },
+  { id: "nav:company", title: "Дані компанії", subtitle: "Телефони, ФОП, IBAN, адреса", url: "/settings?tab=company", icon: Settings, keywords: "company реквізити єдрпоу email соцмережі графік карта" },
 ];
 
 const RECENT_KEY = "admin-cmd-recent";

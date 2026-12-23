@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -22,7 +22,7 @@ const MapPicker = dynamic(() => import("./MapPicker"), {
 
 const DAYS = ["Понеділок", "Вівторок", "Середа", "Четвер", "Пʼятниця", "Субота", "Неділя"];
 const NEW_ENTITY: LegalEntity = { name: "", code: "", address: "", iban: "", bank: "", signatory: "", showOnSite: true, forInvoices: false };
-const selectClass = "h-9 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
+const selectClass = "h-11 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
 
 type Errors = Record<string, string>;
 
@@ -82,6 +82,12 @@ export default function CompanyTab() {
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // The save button is at the end of a long form, so go to the first field to correct.
+  useEffect(() => {
+    if (Object.keys(errors).length) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [errors]);
 
   const load = useCallback(async () => {
     setFailed(false);
@@ -152,7 +158,7 @@ export default function CompanyTab() {
   };
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); void save(); }} noValidate>
+    <form ref={formRef} onSubmit={(e) => { e.preventDefault(); void save(); }} noValidate>
       {!canEdit && <p className="mb-4 text-sm text-muted-foreground">Дані компанії змінює лише адміністратор.</p>}
       <fieldset disabled={!canEdit || saving} className="min-w-0 space-y-4">
         <SettingsCard title="Телефони" description="Перший номер — основний: він у шапці сайту й у рахунках. Без номерів сайт не показує телефон.">
