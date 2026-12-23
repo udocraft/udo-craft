@@ -35,8 +35,18 @@ export async function getActiveMaterials(): Promise<Material[]> {
   return rowsOrThrow("materials", await createServiceClient().from("materials").select("*").eq("is_active", true));
 }
 
-/** Slugs to render at build. Without a database (CI, a local build) the list is empty and pages render on first request. */
-export async function getProductSlugs(): Promise<string[]> {
+let slugs: Promise<string[]> | undefined;
+
+/**
+ * Slugs to render at build. Without a database (CI, a local build) the list is empty and pages render on first request.
+ * Next asks once per locale, one after another, and a failed read takes about 7 s of retries: without
+ * sharing the answer, 11 locales run past the 60 s limit and the build fails.
+ */
+export function getProductSlugs(): Promise<string[]> {
+  return (slugs ??= readProductSlugs());
+}
+
+async function readProductSlugs(): Promise<string[]> {
   try {
     return (await getActiveProducts()).map((p) => p.slug || p.id);
   } catch (error) {

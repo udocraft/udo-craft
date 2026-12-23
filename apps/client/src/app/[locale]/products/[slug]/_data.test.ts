@@ -15,7 +15,7 @@ vi.mock("@/lib/supabase/service", () => ({
 // Outside a server render React has no cache(); each call then simply runs the query.
 vi.mock("react", async (original) => ({ ...(await original<typeof import("react")>()), cache: (fn: unknown) => fn }));
 
-import { getActiveMaterials, getActiveProducts, getActiveVariants, getProductSlugs } from "./_data";
+import { getActiveMaterials, getActiveProducts, getActiveVariants } from "./_data";
 
 describe.each([
   ["products", getActiveProducts],
@@ -39,6 +39,12 @@ describe.each([
 });
 
 describe("slugs to render at build", () => {
+  // The answer is kept for the whole build, so each test needs a fresh module.
+  const fresh = async () => {
+    vi.resetModules();
+    return (await import("./_data")).getProductSlugs;
+  };
+
   afterEach(() => {
     delete answers.products;
     vi.restoreAllMocks();
@@ -46,12 +52,16 @@ describe("slugs to render at build", () => {
 
   it("lists every active product, by id when it has no slug", async () => {
     answers.products = { data: [{ id: "a", slug: "tee" }, { id: "b", slug: null }], error: null };
-    expect(await getProductSlugs()).toEqual(["tee", "b"]);
+    expect(await (await fresh())()).toEqual(["tee", "b"]);
   });
 
   it("is empty when the database cannot be read, so the build still works", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     answers.products = { data: null, error: { message: "down" } };
+    const getProductSlugs = await fresh();
+    // Asked once per locale, read once.
+    expect(await Promise.all([getProductSlugs(), getProductSlugs()])).toEqual([[], []]);
     expect(await getProductSlugs()).toEqual([]);
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 });
