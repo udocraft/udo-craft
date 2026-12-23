@@ -1569,7 +1569,9 @@
     },
     "leave": {
       "title": "Opuścić edytor?",
-      "text": "Niezapisane zmiany zostaną utracone.",
+      "saved": "Projekt jest zapisany na tym urządzeniu przez 7 dni. Aby kontynuować, otwórz ponownie ten produkt.",
+      "uploading": "Jeden z obrazów nie został jeszcze przesłany i zostanie utracony. Reszta projektu jest zapisana na tym urządzeniu przez 7 dni.",
+      "cart": "Zmiany zostaną utracone. Projekt w koszyku pozostanie bez zmian.",
       "stay": "Zostań",
       "go": "Wyjdź"
     },

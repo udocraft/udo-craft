@@ -80,6 +80,35 @@ for (const screen of SCREENS) {
       expect(saved).toContain("Team 2027");
     });
 
+    test("leaving says what is kept and what is lost", async ({ page }) => {
+      test.skip(!(await openEditor(page)), "no active product with sizes");
+      const leave = page.getByRole("dialog", { name: "Leave the editor?" });
+      const back = page.getByRole("button", { name: "Back", exact: true }).first();
+      await page.locator("nav button", { hasText: "Text" }).click();
+      await page.getByRole("button", { name: "Add a text block" }).click();
+      await page.getByRole("textbox", { name: "Text", exact: true }).fill("Team 2027");
+      if (screen.name === "phone") await page.getByRole("button", { name: "Done" }).click();
+      await back.click();
+      await expect(leave).toContainText("saved on this device for 7 days");
+      await audit(page);
+      await leave.getByRole("button", { name: "Stay" }).click();
+
+      // Uploads never finish here: openEditor stops every request that sends something.
+      await page.locator("nav button", { hasText: "File" }).click();
+      const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+      await page.locator('input[type="file"]').first().setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+      // On phones the new picture's settings cover the layers button.
+      await expect(page.getByRole("button", { name: "Duplicate" }).first()).toBeVisible();
+      if (screen.name === "phone") await page.getByRole("button", { name: "Done" }).click();
+      await expect(page.getByRole("button", { name: "Layers: 2" })).toBeVisible();
+      await back.click();
+      await expect(leave).toContainText("has not finished uploading");
+      await leave.getByRole("button", { name: "Leave" }).click();
+      await expect(page.locator("canvas.upper-canvas")).toHaveCount(0);
+      const saved = await page.evaluate(() => Object.entries(localStorage).find(([k]) => k.startsWith("udo_customizer_draft_"))?.[1] ?? "{}");
+      expect(JSON.parse(saved).layers).toHaveLength(1);
+    });
+
     test("order several sizes, keep them in the cart as one design, and edit it", async ({ page }) => {
       test.skip(!(await openEditor(page)), "no active product with sizes");
       const buy = page.locator("[data-tour=actions]");
@@ -116,6 +145,13 @@ for (const screen of SCREENS) {
       if (screen.name === "phone") await page.locator("button[data-tour=price]").click();
       await expect(cells.nth(0)).toHaveValue("4");
       await expect(cells.nth(1)).toHaveValue("6");
+      // Editing a design from the cart is not autosaved, and the message says so.
+      if (screen.name === "phone") await page.getByRole("button", { name: "Done" }).click();
+      await page.locator("nav button", { hasText: "Text" }).click();
+      await page.getByRole("button", { name: "Add a text block" }).click();
+      if (screen.name === "phone") await page.getByRole("button", { name: "Done" }).click();
+      await page.getByRole("button", { name: "Back", exact: true }).first().click();
+      await expect(page.getByRole("dialog", { name: "Leave the editor?" })).toContainText("The design in your cart will stay as it was");
     });
 
     test("layers open from the button on the canvas", async ({ page }) => {

@@ -1569,7 +1569,9 @@
     },
     "leave": {
       "title": "Opustit editor?",
-      "text": "Neuložené změny budou ztraceny.",
+      "saved": "Návrh je na tomto zařízení uložen po dobu 7 dní. Chcete-li pokračovat, otevřete tento produkt znovu.",
+      "uploading": "Jeden z obrázků se ještě nenahrál a bude ztracen. Zbytek návrhu je na tomto zařízení uložen po dobu 7 dní.",
+      "cart": "Vaše změny budou ztraceny. Návrh v košíku zůstane beze změny.",
       "stay": "Zůstat",
       "go": "Odejít"
     },

@@ -1569,7 +1569,9 @@
     },
     "leave": {
       "title": "Editor verlassen?",
-      "text": "Nicht gespeicherte Änderungen gehen verloren.",
+      "saved": "Dein Design ist 7 Tage auf diesem Gerät gespeichert. Öffne dieses Produkt erneut, um weiterzumachen.",
+      "uploading": "Ein Bild ist noch nicht vollständig hochgeladen und geht verloren. Der Rest deines Designs ist 7 Tage auf diesem Gerät gespeichert.",
+      "cart": "Deine Änderungen gehen verloren. Das Design im Warenkorb bleibt, wie es war.",
       "stay": "Bleiben",
       "go": "Verlassen"
     },

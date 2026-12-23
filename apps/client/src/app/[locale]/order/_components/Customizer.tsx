@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
 import { Check, ChevronUp, Copy, HelpCircle, Loader2, MessageSquare, Save, Share2 } from "lucide-react";
 import { useCustomizerState } from "./useCustomizerState";
+import { canSaveLayer } from "./useCustomizerDraft";
 import { CustomizerTour, TOUR_STORAGE_KEY } from "./CustomizerTour";
 import { PreviewGrid } from "./PreviewGrid";
 import EditorTools from "./editor/EditorSidebar";
@@ -323,6 +324,9 @@ export function Customizer({
   }, [mode, s.selectedColor]);
 
   if (!s.mounted) return null;
+
+  /** What really happens on leaving: designs from the cart are not autosaved, new ones are. */
+  const leaveText = editItems?.length ? "leave.cart" : s.layers.every(canSaveLayer) ? "leave.saved" : "leave.uploading";
 
   const handleClose = () => {
     if (s.layers.length > 0 && !isReadOnly) setLeaveOpen(true);
@@ -799,7 +803,7 @@ export function Customizer({
         <DialogContent showCloseButton={false} className="gap-5 p-5">
           <DialogHeader>
             <DialogTitle>{t("leave.title")}</DialogTitle>
-            <DialogDescription>{t("leave.text")}</DialogDescription>
+            <DialogDescription>{t(leaveText)}</DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-2">
             <Button type="button" variant="outline" onClick={onClose}>{t("leave.go")}</Button>

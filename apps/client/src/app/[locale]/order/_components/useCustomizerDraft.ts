@@ -75,12 +75,11 @@ interface DraftData {
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 
-function serializeLayer(l: PrintLayer): SerializedLayer | null {
-  const isText = l.kind === "text";
-  const hasUploadedUrl = !!l.uploadedUrl;
+/** Pictures and drawings can be saved only after their upload; texts always can. */
+export const canSaveLayer = (l: PrintLayer) => l.kind === "text" || !!l.uploadedUrl;
 
-  // Skip image/drawing layers that haven't been uploaded yet
-  if (!isText && !hasUploadedUrl) return null;
+function serializeLayer(l: PrintLayer): SerializedLayer | null {
+  if (!canSaveLayer(l)) return null;
 
   return {
     id: l.id,

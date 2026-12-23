@@ -1569,7 +1569,9 @@
     },
     "leave": {
       "title": "Sair do editor?",
-      "text": "As alterações não guardadas serão perdidas.",
+      "saved": "O seu design fica guardado neste dispositivo durante 7 dias. Abra este produto novamente para continuar.",
+      "uploading": "Uma imagem ainda não acabou de ser carregada e será perdida. O resto do design fica guardado neste dispositivo durante 7 dias.",
+      "cart": "As suas alterações serão perdidas. O design no carrinho ficará como estava.",
       "stay": "Ficar",
       "go": "Sair"
     },
