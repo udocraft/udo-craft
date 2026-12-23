@@ -10,11 +10,14 @@ export interface SiteContacts {
   threads: string;
 }
 
+/** Client bot, without "@". Empty until the bot is set up. */
+export const TELEGRAM_BOT = (process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? "").trim().replace(/^@/, "");
+
 export const DEFAULT_CONTACTS: SiteContacts = {
   phone: "+380 63 070 33 072",
   email: "info@udocraft.com",
   instagram: "https://www.instagram.com/u.do.craft/",
-  telegram: "https://t.me/udostore",
+  telegram: `https://t.me/${TELEGRAM_BOT || "udostore"}`,
   tiktok: "https://www.tiktok.com/@u.do.craft",
   threads: "https://www.threads.net/@u.do.craft",
 };

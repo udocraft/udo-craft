@@ -10,6 +10,7 @@ import { SettingsCard } from "@/components/settings-card";
 import { SettingsRow } from "@/components/settings-row";
 import { StatusIndicator } from "@/components/ui/status-indicator";
 import { AdminFormRow } from "@/components/admin-layout";
+import { ChannelsCard } from "./ChannelsCard";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -148,6 +149,8 @@ export function IntegrationsTab() {
 
   return (
     <div className="space-y-6">
+      <ChannelsCard />
+
       {/* ── KeyCRM ───────────────────────────────────────────────────── */}
       <SettingsCard 
         title={

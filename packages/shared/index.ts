@@ -910,6 +910,9 @@ export const CabinetMessageRequestSchema = z
     path: ["body"],
   });
 
+/** POST /api/cabinet/telegram-link */
+export const OrderTelegramLinkRequestSchema = z.object({ lead_id: z.string().uuid() });
+
 const dataUrl = z.string().max(12_000_000).startsWith("data:").includes(",");
 
 /** POST /api/ai/generate */

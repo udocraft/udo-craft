@@ -129,8 +129,22 @@ Use "Production" environment for `main` branch values, "Preview" for staging (`u
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key (public) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (server-only, never expose) |
 | `NEXT_PUBLIC_APP_URL` | `https://admin.u-do-craft.store` |
-| `TELEGRAM_BOT_TOKEN` | From @BotFather |
-| `TELEGRAM_WEBHOOK_SECRET` | Any random string |
+| `NEXT_PUBLIC_CLIENT_URL` | `https://u-do-craft.store` (links from the bot to the shop) |
+| `TELEGRAM_BOT_TOKEN` | Client bot, from @BotFather |
+| `TELEGRAM_BOT_USERNAME` | Client bot name without `@` |
+| `TELEGRAM_WEBHOOK_SECRET` | Any random string of letters and digits |
+| `TELEGRAM_TEAM_BOT_TOKEN` | Team bot, from @BotFather |
+| `TELEGRAM_TEAM_BOT_USERNAME` | Team bot name without `@` |
+| `TELEGRAM_TEAM_WEBHOOK_SECRET` | Another random string |
+| `TELEGRAM_TEAM_CHAT_ID` | Id of the team's group. Send `/id` there to get it |
+| `TELEGRAM_SERVERLESS` | `true` when the bots run on Telegram Serverless |
+| `TELEGRAM_MINI_APP_URL` | Optional. Adds a Mini App button to the client bot |
+| `INSTAGRAM_ACCESS_TOKEN` | From the Meta app. Renewed automatically every week |
+| `INSTAGRAM_APP_SECRET` | Instagram app secret from the Meta app |
+| `INSTAGRAM_VERIFY_TOKEN` | Any random string, the same one as in the Meta webhook form |
+| `INSTAGRAM_HUMAN_AGENT` | Optional. `true` only after Meta approves the Human Agent feature |
+| `INBOX_DISPATCH_SECRET` | Random string, the same in admin and client |
+| `CRON_SECRET` | Random string. Vercel sends it with the weekly token renewal |
 | `RESEND_WEBHOOK_SECRET` | Required in production. Svix signing secret from Resend; inbound email is rejected without it |
 | `OTP_PEPPER` | Required. Random 32+ byte secret used to hash password-reset codes |
 | `IMAGE_PROXY_ALLOWED_HOSTS` | Required for the image proxy. Comma-separated hosts (`*.supabase.co` allowed). Empty means no images load |
@@ -145,20 +159,50 @@ Use "Production" environment for `main` branch values, "Preview" for staging (`u
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key (public) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (server-only) |
 | `NEXT_PUBLIC_APP_URL` | `https://u-do-craft.store` |
+| `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` | Client bot name without `@`. Needs a new build after a change |
+| `ADMIN_APP_URL` | `https://admin.u-do-craft.store` |
+| `INBOX_DISPATCH_SECRET` | The same value as in admin |
 | `OTP_PEPPER` | Required. Same role as in admin: hashes password-reset codes |
 | `NEXT_PUBLIC_SENTRY_DSN` | Optional — from sentry.io |
 
 ---
 
-## After deploying admin for the first time
+## Message channels (Telegram and Instagram)
 
-Register the Telegram webhook:
+Apply the migration `20261223000000_multichannel_inbox.sql` **before** deploying the apps: the
+new code needs its tables. The old code keeps working after the migration.
 
-```bash
-curl https://admin.u-do-craft.store/api/telegram/setup
-```
+### Telegram
 
-Only needs to be done once (or after changing the domain).
+1. Create the team bot in @BotFather. In **Bot Settings → Group Privacy** turn privacy off,
+   otherwise the bot does not see replies in the group.
+2. Create a private group, turn on **Topics**, add the team bot as an administrator with the
+   right to manage topics.
+3. Add the Telegram variables from the table above, except `TELEGRAM_TEAM_CHAT_ID`, and deploy.
+4. Connect the bots, either way:
+   - Telegram Serverless: follow [serverless/telegram/README.md](serverless/telegram/README.md).
+   - Normal webhook: Налаштування → Інтеграції → Канали повідомлень → **Підключити**.
+5. Send `/id` in the group, save the answer as `TELEGRAM_TEAM_CHAT_ID` and redeploy.
+6. Each manager opens Налаштування → Інтеграції and presses **Прив'язати мій Telegram**.
+   Without this their replies in the group are not sent to clients.
+7. In the CMS set the Telegram contact to the client bot's link.
+
+### Instagram
+
+1. The account must be professional (business or creator). In the Instagram app allow access to
+   messages for connected tools (Settings → Messages and story replies → Message controls).
+2. Create an app at developers.facebook.com with **Instagram API with Instagram Login**, add the
+   account and generate a token with `instagram_business_basic` and
+   `instagram_business_manage_messages`.
+3. Add the Instagram variables and deploy.
+4. In the Meta app set the webhook to `https://admin.u-do-craft.store/api/instagram/webhook`
+   with the value of `INSTAGRAM_VERIFY_TOKEN`, and subscribe to `messages` and
+   `messaging_postbacks`.
+5. Press **Підключити** in Канали повідомлень.
+6. Publish the app. Until Meta grants access to these permissions, only people with a role in the
+   app can be tested.
+
+Instagram accepts replies for 24 hours after the client's last message.
 
 ---
 

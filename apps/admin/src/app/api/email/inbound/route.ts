@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Webhook } from "svix";
 import { webhookSecretUnconfigured } from "@/lib/security/webhook-auth";
+import { mirrorToTeam } from "@/lib/inbox/team";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 
 // Resend inbound email webhook — verified with Svix (whsec_... signing secret)
@@ -120,19 +121,21 @@ export async function POST(req: NextRequest) {
     // ── Insert message ──────────────────────────────────────────────────────
     const fullBody = subject ? `**${subject}**\n\n${messageBody}` : messageBody;
 
-    const { error: msgError } = await db.from("messages").insert({
+    const { data: stored, error: msgError } = await db.from("messages").insert({
       lead_id:      leadId,
       body:         fullBody,
       sender:       "client",
       sender_email: fromEmail,
       channel:      "email",
       attachments:  [],
-    });
+    }).select().single();
 
     if (msgError) {
       console.error("[email/inbound] messages insert error:", msgError);
       return NextResponse.json({ error: msgError.message }, { status: 500 });
     }
+
+    await mirrorToTeam(stored);
 
     // Bump lead so it surfaces at the top of the kanban
     await db

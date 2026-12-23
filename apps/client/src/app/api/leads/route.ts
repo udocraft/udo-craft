@@ -3,6 +3,8 @@ import { parseJsonBody } from "@/lib/api/request";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getSupabaseServiceEnv } from "@/lib/supabase/env";
 import { sendOrderConfirmation, sendContactNotification } from "@/lib/email";
+import { notifyTeam } from "@/lib/inbox-dispatch";
+import { createOrderTelegramLink } from "@/lib/telegram-link";
 import { rateLimit } from "@/lib/rate-limit";
 import { priceOrderLine, type PricedLayer, type PrintPricingRow } from "@udo/shared";
 import { NextRequest, NextResponse } from "next/server";
@@ -165,16 +167,19 @@ export async function POST(request: NextRequest) {
           : null,
       ].filter(Boolean).join("\n\n");
 
-      const { error: messageError } = await supabase.from("messages").insert({
+      const { data: message, error: messageError } = await supabase.from("messages").insert({
         lead_id: lead.id,
         body: messageBody,
         sender: "client",
         sender_email: customer_data.email,
         attachments,
-      });
+      }).select("id").single();
       // The order itself is saved; a missing first message must not fail checkout.
       if (messageError) console.error("Initial message insert error:", messageError);
+      else await notifyTeam(message.id);
     }
+
+    const telegramUrl = pricedItems.length > 0 ? await createOrderTelegramLink(lead.id) : null;
 
     // Send order confirmation email
     if (customer_data.email && customer_data.name) {
@@ -182,6 +187,7 @@ export async function POST(request: NextRequest) {
         to: customer_data.email,
         name: customer_data.name,
         leadId: lead.id,
+        telegramUrl,
       }).catch((err) => console.error("Order confirmation email failed:", err));
 
       // Notify team
@@ -197,7 +203,7 @@ export async function POST(request: NextRequest) {
       }).catch((err) => console.error("Contact notification email failed:", err));
     }
 
-    return NextResponse.json(lead, { status: 201 });
+    return NextResponse.json({ ...lead, telegram_url: telegramUrl }, { status: 201 });
   } catch (err) {
     console.error("API error:", err);
     return NextResponse.json({ error: "Внутрішня помилка сервера" }, { status: 500 });

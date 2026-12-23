@@ -611,7 +611,9 @@
         "desc": "Abbiamo inviato un'e-mail di conferma a {email}.",
         "loginBtn": "Accedi all'account",
         "homeLink": "Torna alla home"
-      }
+      },
+      "telegram": "Segui su Telegram",
+      "telegramDesc": "Ricevi gli aggiornamenti di stato e scrivi al tuo account manager su Telegram."
     },
     "back": "Indietro",
     "header": "U:DO",
@@ -706,7 +708,10 @@
       "subtitle": "Segui stato, file e chat di ogni ordine"
     },
     "tracking": {
-      "title": "Avanzamento dell'ordine"
+      "title": "Avanzamento dell'ordine",
+      "telegram": "Segui su Telegram",
+      "telegramDesc": "Ricevi gli aggiornamenti di stato e scrivi al tuo account manager su Telegram.",
+      "telegramError": "Impossibile aprire Telegram. Riprova."
     },
     "messages": {
       "title": "Messaggi",
