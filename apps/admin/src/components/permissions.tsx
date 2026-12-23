@@ -10,4 +10,6 @@ export function PermissionsProvider({ permissions, children }: { permissions: re
   return <PermissionsContext.Provider value={permissions}>{children}</PermissionsContext.Provider>;
 }
 
-export const usePermission = (permission: AdminPermission) => React.useContext(PermissionsContext).includes(permission);
+export const usePermissions = () => React.useContext(PermissionsContext);
+
+export const usePermission = (permission: AdminPermission) => usePermissions().includes(permission);
