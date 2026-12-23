@@ -9,10 +9,9 @@ export const getSiteContacts = unstable_cache(
   async (): Promise<SiteContacts> => {
     try {
       const { data } = await createServiceClient()
-        .from("cms_published")
+        .from("cms_content")
         .select("body")
         .eq("slug", "home_contact")
-        .eq("is_active", true)
         .maybeSingle();
       return contactsFromCms(data?.body as Record<string, unknown> | undefined);
     } catch {

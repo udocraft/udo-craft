@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BizSections } from "@/app/_home/HomeSections";
+import { cmsFaq } from "@/app/_home/context";
 import { faqJsonLd, loadHomeData, organizationJsonLd } from "@/app/_home/data";
 import { jsonLdHtml, pageMetadata, SITE_URL } from "@/lib/seo";
 
@@ -23,14 +24,9 @@ export default async function BizPage({ params }: { params: Promise<{ locale: st
     loadHomeData(locale),
   ]);
 
-  // Same source as the visible <Faq>: the admin CMS list when published, else translations.
-  const cmsItems = ctx.cms.home_faq?.items;
-  const faqItems: { question: string; answer: string }[] = Array.isArray(cmsItems)
-    ? (cmsItems as { question?: string; answer?: string; q?: string; a?: string }[]).map((i) => ({
-        question: i.question ?? i.q ?? "",
-        answer: i.answer ?? i.a ?? "",
-      }))
-    : FAQ_KEYS.map((k) => ({ question: tFaq(`items.${k}.question`), answer: tFaq(`items.${k}.answer`) }));
+  // Same source as the visible <Faq>: the admin's list on uk, else translations.
+  const faqItems =
+    cmsFaq(ctx) ?? FAQ_KEYS.map((k) => ({ question: tFaq(`items.${k}.question`), answer: tFaq(`items.${k}.answer`) }));
 
   const jsonLd = [organizationJsonLd(SITE_URL, tMeta("bizDescription"), ctx.cms), faqJsonLd(faqItems)];
 

@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Check, Minus, X } from "lucide-react";
 import { Section, SectionHeader } from "@udo/ui";
-import { cmsText, cmsValue, type HomeCtx } from "./context";
+import { cmsGuarantees, cmsText, cmsValue, type HomeCtx } from "./context";
 
 type Cell = "check" | "cross" | "partial" | `values.${string}`;
 
@@ -13,8 +13,6 @@ const COLUMNS: { key: "typical" | "udo" | "printer"; cells: Cell[] }[] = [
   { key: "udo", cells: ["values.minFrom10", "check", "check", "check", "check", "values.days7to14", "check", "check", "check", "check"] },
   { key: "printer", cells: ["values.min100", "cross", "partial", "cross", "partial", "values.days14to21", "partial", "cross", "partial", "cross"] },
 ];
-
-interface Guarantee { title: string; body: string }
 
 export async function WhyUs({ ctx }: { ctx: HomeCtx }) {
   const { locale } = ctx;
@@ -33,12 +31,11 @@ export async function WhyUs({ ctx }: { ctx: HomeCtx }) {
     label: cmsText(ctx, "home_stats", `stat${n}_label`, tStats(`stat${n}Label` as "stat1Label")),
   }));
 
-  const trustCms = ctx.cms.home_trust ?? {};
-  const guarantees: Guarantee[] = Array.isArray(trustCms.guarantees)
-    ? (trustCms.guarantees as Guarantee[])
-    : [0, 1, 2, 3].map((i) => ({ title: tTrust(`guarantees.${i}.title`), body: tTrust(`guarantees.${i}.body`) }));
-  const trustHeading = (typeof trustCms.heading === "string" && trustCms.heading) || tTrust("heading");
-  const trustSubtext = (typeof trustCms.subtext === "string" && trustCms.subtext) || tTrust("subtext");
+  const guarantees =
+    cmsGuarantees(ctx) ??
+    [0, 1, 2, 3].map((i) => ({ title: tTrust(`guarantees.${i}.title`), body: tTrust(`guarantees.${i}.body`) }));
+  const trustHeading = cmsText(ctx, "home_trust", "heading", tTrust("heading"));
+  const trustSubtext = cmsText(ctx, "home_trust", "subtext", tTrust("subtext"));
 
   const icon = (kind: "check" | "cross" | "partial") => {
     if (kind === "check") return { Icon: Check, cls: "text-success", label: t("yes") };

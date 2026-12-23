@@ -1,7 +1,7 @@
 /**
  * Home page layout resolution.
  *
- * The home page has 9 sections (Plan.md §3.2). `cms_published.home_layout`
+ * The home page has 9 sections (Plan.md §3.2). `home_layout` (`cms_content`)
  * was authored against the old 16 section ids, so every old id maps to the
  * section it was merged into. A merged section renders once, at the position
  * of its first visible source id. It is hidden only when every id that maps
