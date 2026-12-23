@@ -15,7 +15,7 @@ vi.mock("@/lib/supabase/service", () => ({
 // Outside a server render React has no cache(); each call then simply runs the query.
 vi.mock("react", async (original) => ({ ...(await original<typeof import("react")>()), cache: (fn: unknown) => fn }));
 
-import { getActiveMaterials, getActiveProducts, getActiveVariants } from "./_data";
+import { getActiveMaterials, getActiveProducts, getActiveVariants, getProductSlugs } from "./_data";
 
 describe.each([
   ["products", getActiveProducts],
@@ -35,5 +35,23 @@ describe.each([
   it("throws when the query fails, so the failure is not saved as an empty answer", async () => {
     answers[table] = { data: null, error: { message: "down" } };
     await expect(load()).rejects.toThrow("down");
+  });
+});
+
+describe("slugs to render at build", () => {
+  afterEach(() => {
+    delete answers.products;
+    vi.restoreAllMocks();
+  });
+
+  it("lists every active product, by id when it has no slug", async () => {
+    answers.products = { data: [{ id: "a", slug: "tee" }, { id: "b", slug: null }], error: null };
+    expect(await getProductSlugs()).toEqual(["tee", "b"]);
+  });
+
+  it("is empty when the database cannot be read, so the build still works", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    answers.products = { data: null, error: { message: "down" } };
+    expect(await getProductSlugs()).toEqual([]);
   });
 });
