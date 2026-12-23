@@ -17,6 +17,7 @@ export const ADMIN_PERMISSIONS = [
   "integrations.manage",
   "payments.manage",
   "payments.refund",
+  "orders.delete",
 ] as const;
 
 export type AdminPermission = (typeof ADMIN_PERMISSIONS)[number];
@@ -38,6 +39,7 @@ export const ROLE_PERMISSIONS: Record<string, AdminPermission[]> = {
     "ai.generate",
     "system.health",
     "payments.manage",
+    "orders.delete",
   ],
   sewer: ["admin.access", "erp.read", "erp.manage", "messages.read"],
   seamstress: ["admin.access", "erp.read", "erp.manage", "messages.read"],

@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { ArrowRight, Building2, Calendar, ExternalLink, Loader2, Mail, MessageCircle, Phone, Users } from "lucide-react";
 import { toast } from "sonner";
 import { TypedDeleteDialog } from "@/components/bulk-actions";
+import { usePermission } from "@/components/permissions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LinkButton } from "@/components/link-button";
@@ -31,6 +32,7 @@ export default function ClientPage() {
   const { clients, loading } = useClients();
   const [tab, setTab] = useState<Tab>("overview");
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const canDelete = usePermission("orders.delete");
   const client = findClient(clients, key);
 
   if (loading || !client) {
@@ -76,7 +78,7 @@ export default function ClientPage() {
         <>
           <Button variant="outline" size="sm" onClick={copyContact}>Копіювати контакт</Button>
           {firstLead && <LinkButton href={chatHref(firstLead.id)} variant="outline" size="sm"><MessageCircle className="size-3.5" />Чат</LinkButton>}
-          <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={() => setDeleteOpen(true)}>Видалити</Button>
+          {canDelete && <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={() => setDeleteOpen(true)}>Видалити</Button>}
           <LinkButton href={`${clientHref(client.key)}/edit`} variant="outline" size="sm">Редагувати</LinkButton>
           <LinkButton href={firstLead ? newOrderHref(firstLead.id) : "/orders/new"} size="sm">Нове замовлення</LinkButton>
         </>

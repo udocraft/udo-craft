@@ -1,12 +1,14 @@
 import * as React from "react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ConfirmHost } from "@/components/confirm-action";
+import { PermissionsProvider } from "@/components/permissions";
+import { requireAdminPermission } from "@/lib/authz/guard";
 import { createClient } from "@/lib/supabase/server";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const [{ data: { user } }, authz] = await Promise.all([supabase.auth.getUser(), requireAdminPermission("admin.access")]);
 
   const sidebarUser = {
     name: user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Admin",
@@ -28,7 +30,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           quantities, dates and order numbers line up across the ops screens. */}
       <SidebarInset id="main-content" tabIndex={-1} className="overflow-hidden flex flex-col bg-background tabular-nums outline-none">
         <div className="flex-1 flex flex-col overflow-hidden">
-          {children}
+          <PermissionsProvider permissions={authz.ok ? [...authz.permissions] : []}>{children}</PermissionsProvider>
         </div>
       </SidebarInset>
       <ConfirmHost />
