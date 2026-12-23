@@ -21,6 +21,7 @@ export interface InvoiceData {
     email: string;
     phone: string;
     company?: string;
+    edrpou?: string;
   };
   createdAt?: Date;
 }
@@ -132,43 +133,6 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
 
   y = 36;
 
-  const AFFIRMATIONS = [
-    "Ваш бренд — це магніт. Люди тягнуться до того, що справжнє.",
-    "Кожна деталь вашого мерчу розповідає історію, яку варто почути.",
-    "Ви інвестуєте в культуру — і культура відповідає вам лояльністю.",
-    "Ваша команда носитиме цей мерч з гордістю. Це вже перемога.",
-    "Великі бренди починаються з маленьких, але сміливих рішень.",
-    "Ви обрали якість — і ваші клієнти це відчують на дотик.",
-    "Цей замовлення — крок до того, щоб вас впізнавали скрізь.",
-    "Мерч, який носять — це реклама, яка ніколи не вимикається.",
-    "Ваш логотип на якісній речі — це повага до тих, хто її отримає.",
-    "Ви будуєте щось більше за бізнес. Ви будуєте спільноту.",
-    "Кожна вишивка і кожен принт — це ваш підпис на світі.",
-    "Сміливі бренди не бояться бути помітними. Ви на правильному шляху.",
-    "Ваш мерч стане частиною чиїхось найкращих спогадів.",
-    "Те, що ви робите сьогодні, завтра стане традицією вашої команди.",
-    "Якість — це не витрата. Це інвестиція у враження, які залишаються.",
-    "Ви вже виграли, бо обрали мерч, який говорить сам за себе.",
-    "Ваш бренд заслуговує на речі, які хочеться носити щодня.",
-    "Кожне замовлення — це довіра. Ми її цінуємо і бережемо.",
-    "Успішні компанії знають: культура починається з дрібниць.",
-    "Ви створюєте не просто одяг — ви створюєте відчуття приналежності.",
-  ];
-  const affirmation = AFFIRMATIONS[Math.floor(Math.random() * AFFIRMATIONS.length)];
-
-  doc.setFillColor(...BLUE_PDF);
-  doc.roundedRect(M, y, CW, 14, 2, 2, "F");
-  doc.setFont("Cousine", "bold");
-  doc.setFontSize(7);
-  doc.setTextColor(255, 255, 180);
-  doc.text("ПЕРЕДБАЧЕННЯ ДНЯ", M + 4, y + 5);
-  doc.setFont("Cousine", "normal");
-  doc.setFontSize(8.5);
-  doc.setTextColor(...WHITE);
-  doc.text(`"${affirmation}"`, M + 4, y + 11, { maxWidth: CW - 8 });
-
-  y += 20;
-
   doc.setFillColor(...LGRAY);
   doc.roundedRect(M, y, CW, 34, 2, 2, "F");
 
@@ -184,6 +148,7 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
   doc.setTextColor(...BLACK);
   const clientLines = [
     data.contact.company ? `Компанія: ${data.contact.company}` : null,
+    data.contact.edrpou ? `ЄДРПОУ: ${data.contact.edrpou}` : null,
     `Контакт: ${data.contact.name}`,
     `Email: ${data.contact.email}`,
     `Телефон: ${data.contact.phone}`,
@@ -204,10 +169,8 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
   doc.setFontSize(8.5);
   doc.setTextColor(...BLACK);
   [
-    "ФОП Рибак Назарій",
-    "ЄДРПОУ: 1234567890",
-    "IBAN: UA123456789012345678901234567",
-    "Телефон: +380 67 000 00 00",
+    "ФОП Удовик Марина Григорівна",
+    "79000, м. Львів, вул. Джерельна, 69",
   ].forEach((line, index) => doc.text(line, sx, y + 13 + index * 5));
 
   y += 42;
@@ -313,6 +276,11 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
       doc.addPage();
       y = 20;
     }
+  }
+
+  if (y + 18 > PAGE_H - 20) {
+    doc.addPage();
+    y = 20;
   }
 
   doc.setFillColor(...BLUE_PDF);

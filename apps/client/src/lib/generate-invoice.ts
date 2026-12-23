@@ -31,9 +31,18 @@ export interface InvoiceData {
     email: string;
     phone: string;
     company?: string;
+    edrpou?: string;
   };
+  /** Order number. Without it the order is not placed yet, so the document is an offer. */
+  number?: string;
   createdAt?: Date;
 }
+
+/** Printed as they are; a detail that is not known is left out, never shown as a blank or a sample. */
+const SUPPLIER_LINES = [
+  "ФОП Удовик Марина Григорівна",
+  "79000, м. Львів, вул. Джерельна, 69",
+];
 
 /** Prices of one row. They come from the order as they are; nothing is discounted here again. */
 export function invoiceRow(item: Pick<InvoiceItem, "quantity" | "unitPriceCents" | "listPriceCents" | "printCostCents">) {
@@ -48,12 +57,14 @@ export function invoiceRow(item: Pick<InvoiceItem, "quantity" | "unitPriceCents"
 }
 
 function fmt(cents: number): string {
-  return `${(cents / 100).toFixed(2)} UAH`;
+  const [whole, rest] = (cents / 100).toFixed(2).split(".");
+  return `${whole.replace(/\B(?=(\d{3})+$)/g, " ")},${rest} ₴`;
 }
 
 // ── Font loader ────────────────────────────────────────────────────────────
 async function loadFontAsBase64(path: string): Promise<string> {
   const res = await fetch(path);
+  if (!res.ok) throw new Error(`Invoice font ${path}: ${res.status}`);
   const buf = await res.arrayBuffer();
   const bytes = new Uint8Array(buf);
   let binary = "";
@@ -155,6 +166,9 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
   const WHITE    = [255, 255, 255] as [number, number, number];
   const GREEN    = [22, 163, 74]  as [number, number, number];
 
+  const FOOTER_H = 14;
+  const BOTTOM   = PAGE_H - FOOTER_H - 4;
+
   let y = 0;
 
   // ── Header ─────────────────────────────────────────────────────────────
@@ -165,11 +179,10 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
   const logoPng = await logoToPng("#ffffff", 390, 120);
   if (logoPng) doc.addImage(logoPng, "PNG", M, 5, 32.5, 10);
 
-  // "РАХУНОК-ФАКТУРА" right
   doc.setFont("Cousine", "bold");
   doc.setFontSize(11);
   doc.setTextColor(...WHITE);
-  doc.text("РАХУНОК-ФАКТУРА", PAGE_W - M, 12, { align: "right" });
+  doc.text(data.number ? `РАХУНОК № ${data.number}` : "КОМЕРЦІЙНА ПРОПОЗИЦІЯ", PAGE_W - M, 12, { align: "right" });
 
   const invoiceDate = (data.createdAt ?? new Date()).toLocaleDateString("uk-UA", {
     day: "2-digit", month: "long", year: "numeric",
@@ -179,46 +192,6 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
   doc.text(`Дата: ${invoiceDate}`, PAGE_W - M, 20, { align: "right" });
 
   y = 36;
-
-  // ── Affirmation ────────────────────────────────────────────────────────
-  const AFFIRMATIONS = [
-    "Ваш бренд — це магніт. Люди тягнуться до того, що справжнє.",
-    "Кожна деталь вашого мерчу розповідає історію, яку варто почути.",
-    "Ви інвестуєте в культуру — і культура відповідає вам лояльністю.",
-    "Ваша команда носитиме цей мерч з гордістю. Це вже перемога.",
-    "Великі бренди починаються з маленьких, але сміливих рішень.",
-    "Ви обрали якість — і ваші клієнти це відчують на дотик.",
-    "Цей замовлення — крок до того, щоб вас впізнавали скрізь.",
-    "Мерч, який носять — це реклама, яка ніколи не вимикається.",
-    "Ваш логотип на якісній речі — це повага до тих, хто її отримає.",
-    "Ви будуєте щось більше за бізнес. Ви будуєте спільноту.",
-    "Кожна вишивка і кожен принт — це ваш підпис на світі.",
-    "Сміливі бренди не бояться бути помітними. Ви на правильному шляху.",
-    "Ваш мерч стане частиною чиїхось найкращих спогадів.",
-    "Те, що ви робите сьогодні, завтра стане традицією вашої команди.",
-    "Якість — це не витрата. Це інвестиція у враження, які залишаються.",
-    "Ви вже виграли, бо обрали мерч, який говорить сам за себе.",
-    "Ваш бренд заслуговує на речі, які хочеться носити щодня.",
-    "Кожне замовлення — це довіра. Ми її цінуємо і бережемо.",
-    "Успішні компанії знають: культура починається з дрібниць.",
-    "Ви створюєте не просто одяг — ви створюєте відчуття приналежності.",
-  ];
-  const affirmation = AFFIRMATIONS[Math.floor(Math.random() * AFFIRMATIONS.length)];
-
-  doc.setFillColor(...BLUE_PDF);
-  doc.roundedRect(M, y, CW, 14, 2, 2, "F");
-
-  doc.setFont("Cousine", "bold");
-  doc.setFontSize(7);
-  doc.setTextColor(255, 255, 180);
-  doc.text("ПЕРЕДБАЧЕННЯ ДНЯ", M + 4, y + 5);
-
-  doc.setFont("Cousine", "normal");
-  doc.setFontSize(8.5);
-  doc.setTextColor(...WHITE);
-  doc.text(`"${affirmation}"`, M + 4, y + 11, { maxWidth: CW - 8 });
-
-  y += 20;
 
   // ── Client / Seller blocks ─────────────────────────────────────────────
   doc.setFillColor(...LGRAY);
@@ -237,11 +210,12 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
   doc.setTextColor(...BLACK);
   const clientLines = [
     data.contact.company ? `Компанія: ${data.contact.company}` : null,
+    data.contact.edrpou ? `ЄДРПОУ: ${data.contact.edrpou}` : null,
     `Контакт: ${data.contact.name}`,
     `Email: ${data.contact.email}`,
-    `Телефон: ${data.contact.phone}`,
+    data.contact.phone ? `Телефон: ${data.contact.phone}` : null,
   ].filter(Boolean) as string[];
-  clientLines.forEach((l, i) => doc.text(l, M + 4, y + 13 + i * 5));
+  clientLines.forEach((l, i) => doc.text(doc.splitTextToSize(l, half - 4)[0], M + 4, y + 12 + i * 4.8));
 
   // Divider
   doc.setDrawColor(...MGRAY);
@@ -259,18 +233,13 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
   doc.setFont("Cousine", "normal");
   doc.setFontSize(8.5);
   doc.setTextColor(...BLACK);
-  [
-    "ФОП Удовик Марина Григорівна",
-    "ЄДРПОУ: ________________",
-    "79000, м. Львів, вул. Джерельна, 69",
-    "info@udocraft.com",
-  ].forEach((l, i) => doc.text(l, sx, y + 13 + i * 5));
+  SUPPLIER_LINES.forEach((l, i) => doc.text(l, sx, y + 12 + i * 4.8));
 
   y += 40;
 
   // ── Conditions ─────────────────────────────────────────────────────────
   doc.setFillColor(...LGRAY);
-  doc.roundedRect(M, y, CW, 18, 2, 2, "F");
+  doc.roundedRect(M, y, CW, 21, 2, 2, "F");
 
   doc.setFont("Cousine", "bold");
   doc.setFontSize(7.5);
@@ -281,47 +250,45 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
   doc.setFontSize(9);
   doc.setTextColor(...MGRAY);
 
-  // icon + text pairs: emoji renders as-is in Cousine TTF
-  const conds = [
-    { icon: "💳", text: "Оплата: 50% передоплата, 50% після виробництва", x: M + 4 },
-    { icon: "⏱", text: "Термін виробництва: 7–14 робочих днів",           x: M + CW / 2 + 4 },
-  ];
-  conds.forEach((c) => {
-    doc.text(c.icon, c.x,      y + 13);
-    doc.text(c.text, c.x + 6,  y + 13);
-  });
+  doc.text("Оплата: 50% передоплата, 50% після виробництва", M + 4, y + 12);
+  doc.text("Термін виробництва: 7–14 робочих днів", M + 4, y + 17);
 
-  y += 24;
+  y += 27;
 
   // ── Table header ───────────────────────────────────────────────────────
-  doc.setFillColor(...BLUE);
-  doc.rect(M, y, CW, 8, "F");
-
-  doc.setFont("Cousine", "bold");
-  doc.setFontSize(7.5);
-  doc.setTextColor(...WHITE);
-
-  // Column X positions
   const C = {
     num:   M + 3,
     img:   M + 10,
     name:  M + 24,
-    param: M + 84,
-    qty:   M + 116,
-    price: M + 130,
-    disc:  M + 148,
+    param: M + 80,
+    qty:   M + 114,
+    price: M + 122,
+    disc:  M + 150,
     total: PAGE_W - M - 2,
   };
-
-  doc.text("#",         C.num,   y + 5.5);
-  doc.text("Товар",     C.name,  y + 5.5);
-  doc.text("Параметри", C.param, y + 5.5);
-  doc.text("К-сть",     C.qty,   y + 5.5);
-  doc.text("Ціна",      C.price, y + 5.5);
-  doc.text("Знижка",    C.disc,  y + 5.5);
-  doc.text("Сума",      C.total, y + 5.5, { align: "right" });
-
-  y += 10;
+  const tableHeader = () => {
+    doc.setFillColor(...BLUE);
+    doc.rect(M, y, CW, 8, "F");
+    doc.setFont("Cousine", "bold");
+    doc.setFontSize(7.5);
+    doc.setTextColor(...WHITE);
+    doc.text("#",         C.num,   y + 5.5);
+    doc.text("Товар",     C.name,  y + 5.5);
+    doc.text("Параметри", C.param, y + 5.5);
+    doc.text("К-сть",     C.qty,   y + 5.5, { align: "center" });
+    doc.text("Ціна",      C.price, y + 5.5);
+    doc.text("Знижка",    C.disc,  y + 5.5, { align: "center" });
+    doc.text("Сума",      C.total, y + 5.5, { align: "right" });
+    y += 10;
+  };
+  /** Starts a new page when the next block would run into the footer. */
+  const room = (height: number) => {
+    if (y + height <= BOTTOM) return false;
+    doc.addPage();
+    y = M;
+    return true;
+  };
+  tableHeader();
 
   // ── Table rows ─────────────────────────────────────────────────────────
   let grandTotal = 0;
@@ -334,10 +301,12 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
 
     const layerLines = (item.layers ?? []).map((l) => {
       const typeName = printTypeLabels[l.type] ?? l.type;
-      if (l.kind === "text") return `Текст · ${typeName}${l.sizeLabel ? ` · ${l.sizeLabel}` : ""}`;
-      return `${typeName}${l.sizeLabel ? ` · ${l.sizeLabel}` : ""}${l.sizeMinCm && l.sizeMaxCm ? ` (${l.sizeMinCm}–${l.sizeMaxCm}см)` : ""}${l.priceCents ? ` · ${(l.priceCents / 100).toFixed(0)}₴/шт` : ""}`;
+      const size = l.sizeLabel ? ` · ${l.sizeLabel}` : "";
+      return `${l.kind === "text" ? "Текст · " : ""}${typeName}${size}${l.priceCents ? ` · ${(l.priceCents / 100).toFixed(0)} ₴/шт` : ""}`;
     });
     const ROW_H = BASE_ROW_H + Math.max(0, layerLines.length - 1) * 4;
+
+    if (room(ROW_H)) tableHeader();
 
     // Row bg
     if (i % 2 === 0) {
@@ -354,14 +323,20 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
     // Product thumbnail
     if (item.productImage) {
       const b64 = await loadImageBase64(item.productImage);
-      if (b64) doc.addImage(b64, "JPEG", C.img, y + 1, 12, 12);
+      // A picture in a format PDF cannot hold must not cost the customer the document.
+      if (b64) try {
+        const { width, height, fileType } = doc.getImageProperties(b64);
+        const scale = 12 / Math.max(width, height);
+        const [w, h] = [width * scale, height * scale];
+        doc.addImage(b64, fileType, C.img + (12 - w) / 2, y + 1 + (12 - h) / 2, w, h);
+      } catch { /* no thumbnail */ }
     }
 
     // Product name
     doc.setFont("Cousine", "bold");
     doc.setFontSize(8.5);
     doc.setTextColor(...BLACK);
-    const nameLines = doc.splitTextToSize(item.productName, 56);
+    const nameLines = doc.splitTextToSize(item.productName, 53);
     doc.text(nameLines[0], C.name, y + 6.5);
     if (nameLines[1]) doc.text(nameLines[1], C.name, y + 11.5);
 
@@ -376,8 +351,8 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
     doc.setFont("Cousine", "normal");
     doc.setFontSize(8);
     doc.setTextColor(...MGRAY);
-    doc.text(`Розмір: ${item.size}`,  C.param, y + 6.5);
-    doc.text(`Колір: ${item.color}`,  C.param, y + 11.5);
+    if (item.size) doc.text(doc.splitTextToSize(`Розмір: ${item.size}`, 29)[0], C.param, y + 6.5);
+    if (item.color) doc.text(doc.splitTextToSize(`Колір: ${item.color}`, 29)[0], C.param, y + 11.5);
     if (item.printUrl) {
       doc.setTextColor(...GREEN);
       doc.text("Принт: так", C.param, y + 15.5);
@@ -397,7 +372,7 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
     doc.setFont("Cousine", "bold");
     doc.setFontSize(9);
     doc.setTextColor(...BLACK);
-    doc.text(`${item.quantity}`, C.qty + 5, y + 8, { align: "center" });
+    doc.text(`${item.quantity}`, C.qty, y + 8, { align: "center" });
 
     // Unit price
     doc.setFont("Cousine", "normal");
@@ -414,10 +389,10 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
       doc.setFont("Cousine", "bold");
       doc.setFontSize(8);
       doc.setTextColor(...GREEN);
-      doc.text(`-${discPct}%`, C.disc + 6, y + 8, { align: "center" });
+      doc.text(`-${discPct}%`, C.disc, y + 8, { align: "center" });
     } else {
       doc.setTextColor(...MGRAY);
-      doc.text("—", C.disc + 6, y + 8, { align: "center" });
+      doc.text("—", C.disc, y + 8, { align: "center" });
     }
 
     // Row total
@@ -434,6 +409,8 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
   }
 
   y += 6;
+
+  room(20 + 22 + 18);
 
   // ── Totals ─────────────────────────────────────────────────────────────
   const TX = PAGE_W - M - 68;
@@ -468,30 +445,23 @@ export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
   doc.setFontSize(7.5);
   doc.setTextColor(...MGRAY);
   doc.text(
-    "Цей документ є комерційною пропозицією. Остаточна вартість може змінитися після узгодження деталей з менеджером.",
+    (data.number ? "" : "Цей документ є комерційною пропозицією. ") + "Остаточна вартість може змінитися після узгодження деталей з менеджером.",
     M, y, { maxWidth: CW }
   );
 
-  // ── Footer ─────────────────────────────────────────────────────────────
-  doc.setFillColor(...BLUE);
-  doc.rect(0, PAGE_H - 14, PAGE_W, 14, "F");
-
-  // Small white logo in footer
+  // ── Footer, on every page ──────────────────────────────────────────────
   const footerLogo = await logoToPng("#ffffff", 195, 60);
-  if (footerLogo) doc.addImage(footerLogo, "PNG", M, PAGE_H - 11, 16.25, 5);
+  const pages = doc.getNumberOfPages();
+  for (let page = 1; page <= pages; page++) {
+    doc.setPage(page);
+    doc.setFillColor(...BLUE);
+    doc.rect(0, PAGE_H - FOOTER_H, PAGE_W, FOOTER_H, "F");
+    if (footerLogo) doc.addImage(footerLogo, "PNG", M, PAGE_H - 9.5, 16.25, 5);
+    doc.setFont("Cousine", "normal");
+    doc.setFontSize(7.5);
+    doc.setTextColor(...WHITE);
+    if (pages > 1) doc.text(`${page} / ${pages}`, PAGE_W - M, PAGE_H - 6, { align: "right" });
+  }
 
-  doc.setFont("Cousine", "normal");
-  doc.setFontSize(7.5);
-  doc.setTextColor(...WHITE);
-  doc.text(
-    "udocraft.com  ·  info@udocraft.com  ·  +380 44 000 00 00",
-    PAGE_W / 2, PAGE_H - 6, { align: "center" }
-  );
-
-  doc.save(`udo-invoice-${Date.now()}.pdf`);
-  // Also open in new tab for mobile (where save may not work)
-  const pdfBlob = doc.output("blob");
-  const blobUrl = URL.createObjectURL(pdfBlob);
-  window.open(blobUrl, "_blank");
-  setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+  doc.save(`udo-${data.number ? `invoice-${data.number}` : "offer"}-${(data.createdAt ?? new Date()).toISOString().slice(0, 10)}.pdf`);
 }

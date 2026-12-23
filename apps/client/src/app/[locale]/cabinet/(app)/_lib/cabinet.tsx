@@ -17,7 +17,7 @@ export interface OrderItem {
   quantity: number;
   custom_print_url?: string;
   mockup_url?: string;
-  technical_metadata?: { offset_top_mm?: number; print_size_mm?: [number, number]; product_name?: string; product_image_url?: string; design_group_id?: string } | null;
+  technical_metadata?: { offset_top_mm?: number; print_size_mm?: [number, number]; product_name?: string; product_image_url?: string; design_group_id?: string; layers?: { type: string; sizeLabel?: string; priceCents?: number; kind?: string }[] } | null;
   unit_price_cents?: number | null;
   print_cost_cents?: number | null;
 }
@@ -32,6 +32,7 @@ export interface Lead {
     email: string;
     phone?: string;
     company?: string;
+    edrpou?: string;
     message?: string;
     attachments?: string[];
     delivery?: string;

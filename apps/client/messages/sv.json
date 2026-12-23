@@ -683,6 +683,8 @@
       "positions": "Positioner ({n})",
       "attachments": "Bilagor ({n})",
       "invoice": "Ladda ner faktura",
+      "offer": "Ladda ner offert (PDF)",
+      "invoiceError": "Det gick inte att skapa PDF-filen. Försök igen.",
       "print": "Tryck"
     },
     "chat": {
@@ -1485,6 +1487,7 @@
       "setupText": "Välj trycktyp och storlek. Priset uppdateras automatiskt.",
       "printType": "Trycktyp",
       "printSize": "Tryckstorlek",
+      "printSizeHint": "Tryckets längsta sida på plagget",
       "image": "Bild",
       "style": "Stil"
     },

@@ -455,6 +455,10 @@ export interface PrintTypeDef {
   color: string;
   bg?: string;
   desc?: string;
+  label_en?: string;
+  desc_en?: string;
+  /** Sample photo. */
+  image_url?: string | null;
 }
 
 /** Light background for a print type badge: explicit bg, else the colour at ~10% opacity. */

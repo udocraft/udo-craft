@@ -14,7 +14,7 @@ import type { CustomizerSharePayload } from "../_lib/customizerShare";
 import { hydrateSharePayload } from "../_lib/customizerShare";
 import { INK_BLACK, readableInk } from "@/lib/canvas-colors";
 import { LayerHistory } from "../_lib/layerHistory";
-import { closestPrintSize } from "../_lib/printSize";
+import { closestPrintSize, repairPrintSizes, sizesForType } from "../_lib/printSize";
 import { linesFromPick, pickFromLines, togglePickColor, totalQuantity, type VariantLine, type VariantPick } from "../_lib/variantPick";
 import { composeMockup } from "../_lib/mockups";
 import { layersToUpload, uploadFiles, uploadLayers } from "../_lib/uploads";
@@ -161,12 +161,18 @@ export function useCustomizerState({
   const [removingBg, setRemovingBg] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
 
-  useEffect(() => {
-    fetch("/api/print-type-pricing")
-      .then((r) => r.json())
-      .then((d) => { if (Array.isArray(d)) setPrintPricing(d); })
-      .catch(() => {});
+  const [pricingFailed, setPricingFailed] = useState(false);
+  const loadPrintPricing = useCallback(async () => {
+    setPricingFailed(false);
+    try {
+      const rows = await fetch("/api/print-type-pricing").then((r) => r.json());
+      if (!Array.isArray(rows) || rows.length === 0) throw new Error("No print prices");
+      setPrintPricing(rows);
+    } catch {
+      setPricingFailed(true);
+    }
   }, []);
+  useEffect(() => { void loadPrintPricing(); }, [loadPrintPricing]);
 
   useEffect(() => { setMounted(true); }, []);
 
@@ -253,11 +259,18 @@ export function useCustomizerState({
   useEffect(() => {
     const layer = resized && layersRef.current.find((l) => l.id === resized.id);
     if (!layer) return;
-    const rows = printPricing.filter((r) => r.print_type === layer.type);
+    const rows = sizesForType(layer.type, printPricing);
     const size = closestPrintSize(rows, resized.sizePx, product.px_to_mm_ratio || 0);
     if (size && size.size_label !== layer.sizeLabel) matchPrintSize(layer.id, size.size_label);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resized]);
+
+  // Prices have arrived: no print stays without a size, or with one that is no longer sold.
+  useEffect(() => {
+    const repaired = repairPrintSizes(layersRef.current, printPricing, tierQuantity);
+    if (repaired !== layersRef.current) setLayersWithRef(repaired);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [printPricing]);
 
   // Paste handler
   useEffect(() => {
@@ -428,7 +441,7 @@ export function useCustomizerState({
     quantity, tierQuantity, singleQuantity, setSingleQuantity,
     multi, toggleMulti, pick, setPick, togglePickedColor, showColor,
     activeSide, setActiveSide, offsetTopMm, setOffsetTopMm,
-    itemNote, setItemNote, printPricing, setResized,
+    itemNote, setItemNote, printPricing, pricingFailed, loadPrintPricing, setResized,
     removingBg, setRemovingBg, addingToCart,
     // derived
     discountPct, nextDiscount, unitPrice, discounted, printCostPerUnit, total,

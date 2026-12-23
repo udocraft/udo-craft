@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
+import { sizeInfo } from "../_shared";
 
 function svc() {
   return createServiceClient(
@@ -22,7 +23,9 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
   const body = await request.json();
   // Only editable columns; id, print_type and timestamps are never taken from the client.
   const ALLOWED = ["size_label", "size_min_cm", "size_max_cm", "qty_tiers", "sort_order", "is_active"] as const;
-  const patch: Record<string, unknown> = {};
+  const info = sizeInfo(body ?? {});
+  if ("error" in info) return NextResponse.json({ error: info.error }, { status: 400 });
+  const patch: Record<string, unknown> = { ...info.data };
   for (const key of ALLOWED) if (body?.[key] !== undefined) patch[key] = body[key];
   const { data, error: dbErr } = await svc()
     .from("print_type_pricing")

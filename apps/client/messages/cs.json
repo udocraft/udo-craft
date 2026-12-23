@@ -683,6 +683,8 @@
       "positions": "Položky ({n})",
       "attachments": "Přílohy ({n})",
       "invoice": "Stáhnout fakturu",
+      "offer": "Stáhnout nabídku (PDF)",
+      "invoiceError": "PDF se nepodařilo vytvořit. Zkuste to znovu.",
       "print": "Tisk"
     },
     "chat": {
@@ -1485,6 +1487,7 @@
       "setupText": "Vyberte typ a velikost potisku. Cena se aktualizuje automaticky.",
       "printType": "Typ potisku",
       "printSize": "Velikost potisku",
+      "printSizeHint": "Delší strana potisku na oděvu",
       "image": "Obrázek",
       "style": "Styl"
     },

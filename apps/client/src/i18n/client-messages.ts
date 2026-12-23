@@ -35,6 +35,7 @@ export const ORDER_ONLY_FILES = [
   "components/LayersList.tsx",
   "components/LayersPanel.tsx",
   "components/PaywallModal.tsx",
+  "lib/use-print-types.ts",
 ] as const;
 
 export function pickMessages(

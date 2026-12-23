@@ -113,14 +113,15 @@ export default function OrderPage() {
           // Stored unit price when present; legacy items fall back to an even split.
           unitPriceCents: item.unit_price_cents != null ? item.unit_price_cents : Math.round(lead.total_amount_cents / Math.max(1, totalQty)),
           printCostCents: item.unit_price_cents != null ? item.print_cost_cents ?? 0 : 0,
-          printUrl: item.custom_print_url,
+          layers: item.technical_metadata?.layers,
         })),
-        contact: { name: cd.name, email: cd.email, phone: cd.phone || "", company: cd.company },
+        number: orderNumber(lead.id),
+        contact: { name: cd.name, email: cd.email, phone: cd.phone || "", company: cd.company, edrpou: cd.edrpou },
         createdAt: new Date(lead.created_at),
       });
     } catch (error) {
       console.error("[cabinet] invoice failed", error);
-      toast.error(t("prints.loadError"));
+      toast.error(t("details.invoiceError"));
     } finally {
       setGeneratingPdf(false);
     }

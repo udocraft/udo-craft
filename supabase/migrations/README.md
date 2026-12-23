@@ -58,6 +58,7 @@ supabase migration list
 | `20260527003000_leads_visitor_tracking.sql` | Lead visitor tracking (visitor_id, session_id) |
 | `20261223000000_multichannel_inbox.sql` | Conversations for website, Telegram and Instagram messages |
 | `20261224000000_integrations_and_payments.sql` | Encrypted integration keys, card payments, closes `app_settings` to customers |
+| `20261225000000_print_type_descriptions.sql` | Descriptions, English names and sample photos of print types and sizes |
 
 ## RLS Policy Summary
 

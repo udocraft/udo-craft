@@ -15,11 +15,11 @@ export async function GET(request: NextRequest) {
   const all = new URL(request.url).searchParams.get("all") === "1";
   let query = createServiceClient()
     .from("print_types")
-    .select("id,label,description,color,sort_order");
+    .select("*"); // the English and photo columns are missing until their migration has run
   if (!all) query = query.eq("is_active", true);
   const { data, error } = await query.order("sort_order").order("label");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return catalogueJson(
-    (data ?? []).map((t) => ({ id: t.id, label: t.label, color: t.color, desc: t.description })),
+    (data ?? []).map((t) => ({ id: t.id, label: t.label, color: t.color, desc: t.description, label_en: t.label_en, desc_en: t.description_en, image_url: t.image_url })),
   );
 }

@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, Loader2, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminEmptyState, AdminTablePanel, AdminTableSkeletonRows } from "@/components/admin-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { SampleImageField } from "@/components/sample-image-field";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -21,9 +23,14 @@ import { cn } from "@/lib/utils";
 
 const COLOR_PRESETS = ["#6366f1", "#ec4899", "#f59e0b", "#06b6d4", "#10b981", "#ef4444", "#8b5cf6", "#0f172a"];
 
-type Draft = { id: string; label: string; description: string; color: string; is_active: boolean; isNew: boolean };
+type Draft = { id: string; label: string; label_en: string; description: string; description_en: string; image_url: string | null; color: string; is_active: boolean; isNew: boolean };
 
-const emptyDraft = (): Draft => ({ id: "", label: "", description: "", color: COLOR_PRESETS[0], is_active: true, isNew: true });
+const emptyDraft = (): Draft => ({ id: "", label: "", label_en: "", description: "", description_en: "", image_url: null, color: COLOR_PRESETS[0], is_active: true, isNew: true });
+
+const draftOf = (type: PrintTypeRow): Draft => ({
+  id: type.id, label: type.label, label_en: type.label_en ?? "", description: type.description, description_en: type.description_en ?? "",
+  image_url: type.image_url ?? null, color: type.color, is_active: type.is_active, isNew: false,
+});
 
 /** Latin slug for the code field, suggested from the name (Ukrainian letters transliterated). */
 const TRANSLIT: Record<string, string> = {
@@ -41,6 +48,7 @@ export default function PrintTypesTab({ onCreateActionReady }: { onCreateActionR
   const [draft, setDraft] = useState<Draft | null>(null);
   const [codeTouched, setCodeTouched] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [toggling, setToggling] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<PrintTypeRow | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -52,6 +60,11 @@ export default function PrintTypesTab({ onCreateActionReady }: { onCreateActionR
   const save = async () => {
     if (!draft) return;
     if (!draft.label.trim()) { toast.error("Вкажіть назву"); return; }
+    // Customers choose by these, so a type on the site has all three.
+    if (draft.is_active && !(draft.description.trim() && draft.description_en.trim() && draft.image_url)) {
+      toast.error("Додайте опис двома мовами і фото, або приховайте тип з конструктора");
+      return;
+    }
     setSaving(true);
     try {
       const res = await fetch(draft.isNew ? "/api/print-types" : `/api/print-types/${draft.id}`, {
@@ -59,7 +72,8 @@ export default function PrintTypesTab({ onCreateActionReady }: { onCreateActionR
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...(draft.isNew ? { id: draft.id || slugify(draft.label), sort_order: (types.at(-1)?.sort_order ?? 0) + 10 } : {}),
-          label: draft.label, description: draft.description, color: draft.color, is_active: draft.is_active,
+          label: draft.label, label_en: draft.label_en, description: draft.description, description_en: draft.description_en,
+          image_url: draft.image_url, color: draft.color, is_active: draft.is_active,
         }),
       });
       const data = await res.json().catch(() => null);
@@ -150,12 +164,17 @@ export default function PrintTypesTab({ onCreateActionReady }: { onCreateActionR
                     <TableCell>
                       <button
                         type="button"
-                        onClick={() => { setCodeTouched(true); setDraft({ ...type, isNew: false }); }}
+                        onClick={() => { setCodeTouched(true); setDraft(draftOf(type)); }}
                         className="flex items-center gap-2.5 rounded text-left font-medium hover:text-primary"
                       >
                         <span className="size-3 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: type.color }} aria-hidden="true" />
                         {type.label}
                       </button>
+                      {type.is_active && type.active_price_count === 0 && (
+                        <Link href={`/prints?tab=prices&type=${type.id}`} className="mt-1 flex items-center gap-1.5 text-xs text-destructive hover:underline">
+                          <AlertTriangle className="size-3.5" aria-hidden="true" />Немає цін, клієнти не бачать цей тип
+                        </Link>
+                      )}
                     </TableCell>
                     <TableCell className="hidden font-mono text-xs text-muted-foreground md:table-cell">{type.id}</TableCell>
                     <TableCell className="hidden max-w-[320px] truncate text-muted-foreground lg:table-cell">{type.description || "—"}</TableCell>
@@ -181,7 +200,7 @@ export default function PrintTypesTab({ onCreateActionReady }: { onCreateActionR
                           <MoreHorizontal className="size-4" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="min-w-44">
-                          <DropdownMenuItem onClick={() => { setCodeTouched(true); setDraft({ ...type, isNew: false }); }}>
+                          <DropdownMenuItem onClick={() => { setCodeTouched(true); setDraft(draftOf(type)); }}>
                             <Pencil className="size-4" />Редагувати
                           </DropdownMenuItem>
                           <DropdownMenuItem render={<Link href={`/prints?tab=prices&type=${type.id}`} />}>
@@ -206,7 +225,7 @@ export default function PrintTypesTab({ onCreateActionReady }: { onCreateActionR
       )}
 
       <Dialog open={Boolean(draft)} onOpenChange={(open) => !open && !saving && setDraft(null)}>
-        <DialogContent maxWidth="md">
+        <DialogContent maxWidth="md" className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{draft?.isNew ? "Новий тип друку" : "Редагувати тип друку"}</DialogTitle>
           </DialogHeader>
@@ -244,9 +263,21 @@ export default function PrintTypesTab({ onCreateActionReady }: { onCreateActionR
                 </p>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="pt-desc">Опис</Label>
-                <Input id="pt-desc" maxLength={200} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} placeholder="Коротко для менеджерів" />
+                <Label htmlFor="pt-label-en">Назва англійською</Label>
+                <Input id="pt-label-en" maxLength={60} value={draft.label_en} onChange={(e) => setDraft({ ...draft, label_en: e.target.value })} placeholder="Heat transfer" />
               </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="pt-desc">Опис для клієнтів</Label>
+                <Textarea id="pt-desc" rows={2} maxLength={200} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} placeholder="Що це, який на дотик, для чого підходить" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="pt-desc-en">Опис англійською</Label>
+                <Textarea id="pt-desc-en" rows={2} maxLength={200} value={draft.description_en} onChange={(e) => setDraft({ ...draft, description_en: e.target.value })} placeholder="Показується на всіх мовах, крім української" />
+              </div>
+              <SampleImageField
+                label="Приклад" hint="Фото готового друку зблизька. JPG, PNG або WebP до 5 МБ."
+                value={draft.image_url} onChange={(image_url) => setDraft((d) => (d ? { ...d, image_url } : d))} onBusy={setUploading}
+              />
               <fieldset className="space-y-1.5">
                 <legend className="text-sm font-medium">Колір мітки</legend>
                 <div className="flex flex-wrap items-center gap-2">
@@ -279,7 +310,7 @@ export default function PrintTypesTab({ onCreateActionReady }: { onCreateActionR
           )}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setDraft(null)} disabled={saving}>Скасувати</Button>
-            <Button type="submit" form="print-type-form" disabled={saving}>
+            <Button type="submit" form="print-type-form" disabled={saving || uploading}>
               {saving && <Loader2 className="size-4 animate-spin" />}
               {draft?.isNew ? "Додати" : "Зберегти"}
             </Button>

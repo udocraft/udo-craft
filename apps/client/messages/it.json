@@ -683,6 +683,8 @@
       "positions": "Posizioni ({n})",
       "attachments": "Allegati ({n})",
       "invoice": "Scarica fattura",
+      "offer": "Scarica l'offerta (PDF)",
+      "invoiceError": "Impossibile creare il PDF. Riprova.",
       "print": "Stampa"
     },
     "chat": {
@@ -1485,6 +1487,7 @@
       "setupText": "Scegli tipo e dimensione di stampa. Il prezzo si aggiorna automaticamente.",
       "printType": "Tipo di stampa",
       "printSize": "Dimensione di stampa",
+      "printSizeHint": "Lato più lungo della stampa sul capo",
       "image": "Immagine",
       "style": "Stile"
     },

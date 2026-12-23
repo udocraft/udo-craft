@@ -502,6 +502,8 @@ export function Customizer({
       key={`${layer.id}-${printRequest}`}
       layer={layer}
       pricing={s.printPricing}
+      pricingFailed={s.pricingFailed}
+      onRetryPricing={() => void s.loadPrintPricing()}
       quantity={s.tierQuantity}
       onPatch={(patch) => s.handleTextChange(layer.id, patch as TextLayerPatch)}
       onTypeChange={(type: PrintTypeId) => s.handleTypeChange(layer.id, type)}
@@ -581,6 +583,7 @@ export function Customizer({
       openOptions();
       setSizeRequest((n) => n + 1);
     } else if (buyStep.step === "printSize") {
+      if (s.printPricing.length === 0) void s.loadPrintPricing(); // sizes fill in by themselves once it loads
       setOptionsOpen(false);
       s.setActiveTab(null);
       if (buyStep.layer.side !== s.activeSide) s.setActiveSide(buyStep.layer.side);

@@ -683,6 +683,8 @@
       "positions": "Posities ({n})",
       "attachments": "Bijlagen ({n})",
       "invoice": "Factuur downloaden",
+      "offer": "Offerte downloaden (PDF)",
+      "invoiceError": "De pdf kon niet worden gemaakt. Probeer het opnieuw.",
       "print": "Druk"
     },
     "chat": {
@@ -1485,6 +1487,7 @@
       "setupText": "Kies type en formaat van de bedrukking. De prijs wordt automatisch bijgewerkt.",
       "printType": "Type bedrukking",
       "printSize": "Formaat bedrukking",
+      "printSizeHint": "Langste zijde van de bedrukking op het kledingstuk",
       "image": "Afbeelding",
       "style": "Stijl"
     },

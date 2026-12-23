@@ -8,11 +8,7 @@ import { findPrintType, printTypeBg, type PrintLayer, type PrintTypeDef } from "
 import { usePrintTypes } from "@/lib/use-print-types";
 import { CHECKER_LIGHT, INK_BLACK, readableInk } from "@/lib/canvas-colors";
 
-export interface PrintTypePricingRow {
-  id: string; print_type: string; size_label: string;
-  size_min_cm: number; size_max_cm: number;
-  qty_tiers: { min_qty: number; price_cents: number }[];
-}
+export type { PrintTypePricingRow } from "@udo/shared";
 
 export type TextLayerPatch = Partial<Pick<PrintLayer,
   | "textContent" | "textFont" | "textColor" | "textFontSize" | "textAlign" | "textCurve"

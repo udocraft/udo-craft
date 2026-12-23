@@ -13,6 +13,9 @@ export interface PrintTypePricingRow {
   size_min_cm: number;
   size_max_cm: number;
   qty_tiers: { min_qty: number; price_cents: number }[];
+  description?: string;
+  description_en?: string;
+  image_url?: string | null;
 }
 
 export interface UseCustomizerConfig {

@@ -10,7 +10,7 @@ const rows: Record<string, unknown[]> = {
 };
 const service = {
   from: (table: string) => ({
-    select: () => ({ in: async () => ({ data: rows[table], error: null }), eq: async () => ({ data: rows[table], error: null }) }),
+    select: () => Object.assign(Promise.resolve({ data: rows[table], error: null }), { in: async () => ({ data: rows[table], error: null }) }),
     insert: (value: unknown) => {
       (inserted[table] ??= []).push(value);
       return { error: null, select: () => ({ single: async () => ({ data: value, error: null }) }) };

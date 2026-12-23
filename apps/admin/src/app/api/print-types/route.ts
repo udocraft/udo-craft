@@ -7,13 +7,16 @@ export async function GET() {
   const svc = createServiceClient();
   const [types, pricing] = await Promise.all([
     svc.from("print_types").select("*").order("sort_order").order("label"),
-    svc.from("print_type_pricing").select("print_type"),
+    svc.from("print_type_pricing").select("print_type, is_active"),
   ]);
   if (types.error) return NextResponse.json({ error: types.error.message }, { status: 500 });
 
-  const counts: Record<string, number> = {};
-  for (const row of pricing.data ?? []) counts[row.print_type] = (counts[row.print_type] ?? 0) + 1;
-  return NextResponse.json((types.data ?? []).map((t) => ({ ...t, price_count: counts[t.id] ?? 0 })));
+  const rows = pricing.data ?? [];
+  return NextResponse.json((types.data ?? []).map((t) => {
+    const own = rows.filter((r) => r.print_type === t.id);
+    // Customers see a type only when it has a size they can buy.
+    return { ...t, price_count: own.length, active_price_count: own.filter((r) => r.is_active !== false).length };
+  }));
 }
 
 // POST /api/print-types — create.
@@ -26,5 +29,5 @@ export async function POST(request: NextRequest) {
     const status = error.code === "23505" ? 409 : 500;
     return NextResponse.json({ error: status === 409 ? "Тип з таким кодом вже існує" : error.message }, { status });
   }
-  return NextResponse.json({ ...data, price_count: 0 }, { status: 201 });
+  return NextResponse.json({ ...data, price_count: 0, active_price_count: 0 }, { status: 201 });
 }

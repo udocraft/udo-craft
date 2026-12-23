@@ -683,6 +683,8 @@
       "positions": "Posições ({n})",
       "attachments": "Anexos ({n})",
       "invoice": "Transferir fatura",
+      "offer": "Transferir proposta (PDF)",
+      "invoiceError": "Não foi possível criar o PDF. Tente novamente.",
       "print": "Impressão"
     },
     "chat": {
@@ -1485,6 +1487,7 @@
       "setupText": "Escolha o tipo e o tamanho da estampagem. O preço atualiza automaticamente.",
       "printType": "Tipo de estampagem",
       "printSize": "Tamanho da estampagem",
+      "printSizeHint": "Lado mais comprido da estampagem na peça",
       "image": "Imagem",
       "style": "Estilo"
     },

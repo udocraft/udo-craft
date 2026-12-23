@@ -683,6 +683,8 @@
       "positions": "Positionen ({n})",
       "attachments": "Anhänge ({n})",
       "invoice": "Rechnung herunterladen",
+      "offer": "Angebot herunterladen (PDF)",
+      "invoiceError": "Das PDF konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
       "print": "Druck"
     },
     "chat": {
@@ -1485,6 +1487,7 @@
       "setupText": "Wähle Druckart und Größe. Der Preis aktualisiert sich automatisch.",
       "printType": "Druckart",
       "printSize": "Druckgröße",
+      "printSizeHint": "Längste Seite des Motivs auf dem Kleidungsstück",
       "image": "Bild",
       "style": "Stil"
     },
