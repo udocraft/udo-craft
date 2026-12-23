@@ -1,5 +1,12 @@
 import { createServiceClient } from "@/lib/supabase/service";
 
+/** The id of a role in the database; throws when it is not there. */
+export async function findRoleId(name: string): Promise<string> {
+  const { data, error } = await createServiceClient().from("roles").select("id").eq("name", name).maybeSingle();
+  if (error || !data) throw new Error(error?.message ?? `Unknown role: ${name}`);
+  return data.id;
+}
+
 export async function setUserRole(input: {
   userId: string;
   email?: string | null;
@@ -8,6 +15,7 @@ export async function setUserRole(input: {
 }) {
   const service = createServiceClient();
   const normalizedRole = input.role === "seamstress" ? "sewer" : input.role;
+  const roleId = await findRoleId(normalizedRole);
 
   const { error: appUserError } = await service.from("app_users").upsert({
     id: input.userId,
@@ -18,16 +26,6 @@ export async function setUserRole(input: {
 
   if (appUserError) throw new Error(appUserError.message);
 
-  const { data: role, error: roleError } = await service
-    .from("roles")
-    .select("id")
-    .eq("name", normalizedRole)
-    .single();
-
-  if (roleError || !role) {
-    throw new Error(roleError?.message ?? `Unknown role: ${normalizedRole}`);
-  }
-
   const { error: disableError } = await service
     .from("memberships")
     .update({ status: "disabled", updated_at: new Date().toISOString() })
@@ -37,7 +35,7 @@ export async function setUserRole(input: {
 
   const { error: membershipError } = await service.from("memberships").upsert({
     user_id: input.userId,
-    role_id: role.id,
+    role_id: roleId,
     status: "active",
     updated_at: new Date().toISOString(),
   }, { onConflict: "user_id,role_id" });

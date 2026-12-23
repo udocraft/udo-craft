@@ -14,12 +14,12 @@ export default function EditUserPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { users, loading } = useUsers();
-  const [draft, setDraft] = useState<{ full_name: string; role: Role } | null>(null);
+  const [draft, setDraft] = useState<{ full_name: string; role: Role | "" } | null>(null);
   const [saving, setSaving] = useState(false);
 
   const user = users.find((u) => u.id === id);
   const editable = user ? toEditable(user) : null;
-  const form = draft ?? (editable ? { full_name: editable.full_name, role: (editable.role || "viewer") as Role } : null);
+  const form = draft ?? (editable ? { full_name: editable.full_name, role: editable.role } : null);
   const backHref = `/users/${id}`;
 
   if (loading || !form) {
@@ -57,6 +57,7 @@ export default function EditUserPage() {
       <div className="space-y-2">
         <Label>Роль</Label>
         <RolePicker value={form.role} onChange={(role) => setDraft({ ...form, role })} />
+        {!form.role && <p className="text-sm text-muted-foreground">Ролі немає: ця людина не має доступу до адмінки. Вибирайте роль лише для членів команди.</p>}
       </div>
     </FormPage>
   );

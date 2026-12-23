@@ -20,6 +20,7 @@ export function permissionForAdminApi(request: NextRequest): AdminPermission | n
   if (pathname.startsWith("/api/payments")) return "payments.manage";
   if (pathname === "/api/admin/hard-reset") return "system.hard_reset";
   if (pathname === "/api/leads/bulk-delete" || (method === "DELETE" && pathname.startsWith("/api/leads"))) return "orders.delete";
+  if (pathname.startsWith("/api/leads")) return isMutation ? "orders.manage" : "admin.access";
   if (pathname.startsWith("/api/health")) return "system.health";
   if (pathname.startsWith("/api/analytics")) return "analytics.read";
   if (pathname.startsWith("/api/dashboard")) return "analytics.read";

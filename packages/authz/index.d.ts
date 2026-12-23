@@ -17,6 +17,7 @@ export declare const ADMIN_PERMISSIONS: readonly [
   "integrations.manage",
   "payments.manage",
   "payments.refund",
+  "orders.manage",
   "orders.delete",
 ];
 

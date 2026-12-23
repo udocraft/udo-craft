@@ -72,7 +72,7 @@ export function initials(name: string, email: string) {
 }
 
 export function toEditable(u: AdminUser): AdminUser {
-  return { ...u, role: normalizeRole((u.access_role || "viewer") as Role) as Role };
+  return { ...u, role: normalizeRole(u.access_role || "") };
 }
 
 async function request(url: string, init?: RequestInit) {
