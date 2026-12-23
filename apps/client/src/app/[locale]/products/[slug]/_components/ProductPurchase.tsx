@@ -49,6 +49,7 @@ export interface PurchaseProps {
  */
 export function ProductPurchase(p: PurchaseProps) {
   const t = useTranslations("product");
+  const tCol = useTranslations("collections");
   const router = useRouter();
   const [colorId, setColorId] = useState<string | null>(p.colors[0]?.id ?? null);
   const [size, setSize] = useState<string | null>(null);
@@ -68,6 +69,9 @@ export function ProductPurchase(p: PurchaseProps) {
   const tiers = [...(p.discountGrid.length ? p.discountGrid : DEFAULT_DISCOUNT_GRID)].sort((a, b) => a.qty - b.qty);
   const nextTier = tiers.find((tier) => quantity < tier.qty);
   const topTier = tiers[tiers.length - 1];
+  // Some products have no price in the catalogue: a manager works it out, so no prices or discounts here.
+  const hasPrice = p.basePriceCents > 0;
+  const priceLabel = hasPrice ? formatMoney(unitCents) : tCol("priceOnRequest");
   const topTierCents = topTier ? Math.round(p.basePriceCents * (1 - topTier.discount_pct / 100)) : 0;
   const sliderMax = Math.max(100, p.minOrderQty, quantity, tiers[tiers.length - 1]?.qty ?? 0);
   const marks = Array.from(new Set([1, p.minOrderQty, ...tiers.map((tier) => tier.qty), sliderMax])).sort((a, b) => a - b);
@@ -132,8 +136,8 @@ export function ProductPurchase(p: PurchaseProps) {
         <div className="max-w-xl space-y-3">
           <div ref={ctaRef} className="flex items-center gap-4">
             <div className="shrink-0">
-              <span className="block text-h2 font-medium tabular-nums">{formatMoney(unitCents)}</span>
-              {discountPct > 0 && (
+              <span className={`block font-medium tabular-nums ${hasPrice ? "text-h2" : "max-w-32 text-lg leading-tight"}`}>{priceLabel}</span>
+              {hasPrice && discountPct > 0 && (
                 <span className="flex items-center gap-2 text-xs">
                   <span className="text-muted-foreground line-through">{formatMoney(p.basePriceCents)}</span>
                   <span className="rounded-full bg-success/10 px-2 py-0.5 font-semibold text-success">-{discountPct}%</span>
@@ -153,7 +157,7 @@ export function ProductPurchase(p: PurchaseProps) {
             {added ? t("added") : t("addWithoutPrint")}
           </button>
           <span role="status" className="sr-only">{added ? t("added") : ""}</span>
-          {quantity > 1 && (
+          {hasPrice && quantity > 1 && (
             <p className="text-center text-sm text-muted-foreground">
               {t.rich("total", {
                 price: formatMoney(unitCents * quantity),
@@ -165,7 +169,7 @@ export function ProductPurchase(p: PurchaseProps) {
         </div>
 
         <div className={`${rule} max-w-xl space-y-4 pt-6`}>
-          {topTier ? (
+          {!hasPrice ? null : topTier ? (
             <p className="text-sm font-medium">{t("from", { qty: topTier.qty, price: formatMoney(topTierCents) })}</p>
           ) : p.minOrderQty > 1 ? (
             <p className="text-sm font-medium">{t("from", { qty: p.minOrderQty, price: formatMoney(p.basePriceCents) })}</p>
@@ -251,7 +255,7 @@ export function ProductPurchase(p: PurchaseProps) {
             <button type="button" className={round} aria-label={t("increase")} onClick={() => setQuantity((q) => q + 1)}>
               <Plus className="size-4" aria-hidden="true" />
             </button>
-            {quantity >= 10 && (
+            {hasPrice && quantity >= 10 && (
               <span className="rounded-full bg-success/10 px-2.5 py-1 text-xs font-semibold text-success">
                 {discountPct > 0 ? t("discount", { pct: discountPct }) : t("discountAvailable")}
               </span>
@@ -259,81 +263,83 @@ export function ProductPurchase(p: PurchaseProps) {
           </div>
         </div>
 
-        <div className={`${rule} max-w-xl border-b`}>
-          <button
-            type="button"
-            onClick={() => setBulkOpen((v) => !v)}
-            aria-expanded={bulkOpen}
-            aria-controls="bulk-calculator"
-            className="flex min-h-11 w-full items-start justify-between gap-3 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <span>
-              <span className="flex items-center gap-2 text-sm font-semibold">
-                <BadgePercent className="size-4 text-primary" aria-hidden="true" /> {t("bulkTitle")}
+        {hasPrice && (
+          <div className={`${rule} max-w-xl border-b`}>
+            <button
+              type="button"
+              onClick={() => setBulkOpen((v) => !v)}
+              aria-expanded={bulkOpen}
+              aria-controls="bulk-calculator"
+              className="flex min-h-11 w-full items-start justify-between gap-3 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span>
+                <span className="flex items-center gap-2 text-sm font-semibold">
+                  <BadgePercent className="size-4 text-primary" aria-hidden="true" /> {t("bulkTitle")}
+                </span>
+                <span className="mt-1 block text-xs text-muted-foreground">{p.promoNote}</span>
               </span>
-              <span className="mt-1 block text-xs text-muted-foreground">{p.promoNote}</span>
-            </span>
-            <ChevronDown className={`mt-1 size-4 shrink-0 text-muted-foreground transition-transform duration-base ${bulkOpen ? "rotate-180" : ""}`} aria-hidden="true" />
-          </button>
+              <ChevronDown className={`mt-1 size-4 shrink-0 text-muted-foreground transition-transform duration-base ${bulkOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+            </button>
 
-          {bulkOpen && (
-            <div id="bulk-calculator" className="space-y-4 pb-5">
-              <div className="flex items-center justify-between gap-4">
-                <input
-                  type="range"
-                  min={1}
-                  max={sliderMax}
-                  value={Math.min(quantity, sliderMax)}
-                  onChange={(e) => setQuantity(Number(e.target.value))}
-                  className="h-2 flex-1 cursor-pointer accent-foreground"
-                  aria-label={t("bulkQuantity")}
-                />
-                <span className="w-28 text-right text-lg font-semibold tabular-nums">{t("bulkCount", { count: quantity })}</span>
-              </div>
-              <div className="relative h-11">
-                {marks.map((mark) => (
-                  <button
-                    key={mark}
-                    type="button"
-                    onClick={() => setQuantity(mark)}
-                    className="absolute top-0 flex min-h-11 min-w-11 -translate-x-1/2 items-center justify-center text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    style={{ left: `${((mark - 1) / Math.max(1, sliderMax - 1)) * 100}%` }}
-                  >
-                    {mark}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-xs text-muted-foreground">{t("discountedPrice")}</p>
-                  <p className="text-h3 font-semibold">{formatMoney(unitCents)}</p>
+            {bulkOpen && (
+              <div id="bulk-calculator" className="space-y-4 pb-5">
+                <div className="flex items-center justify-between gap-4">
+                  <input
+                    type="range"
+                    min={1}
+                    max={sliderMax}
+                    value={Math.min(quantity, sliderMax)}
+                    onChange={(e) => setQuantity(Number(e.target.value))}
+                    className="h-2 flex-1 cursor-pointer accent-foreground"
+                    aria-label={t("bulkQuantity")}
+                  />
+                  <span className="w-28 text-right text-lg font-semibold tabular-nums">{t("bulkCount", { count: quantity })}</span>
                 </div>
-                <div className="text-right">
-                  <p className="text-xs text-muted-foreground">{t("currentDiscount")}</p>
-                  <p className="text-h3 font-semibold">{discountPct}%</p>
+                <div className="relative h-11">
+                  {marks.map((mark) => (
+                    <button
+                      key={mark}
+                      type="button"
+                      onClick={() => setQuantity(mark)}
+                      className="absolute top-0 flex min-h-11 min-w-11 -translate-x-1/2 items-center justify-center text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      style={{ left: `${((mark - 1) / Math.max(1, sliderMax - 1)) * 100}%` }}
+                    >
+                      {mark}
+                    </button>
+                  ))}
                 </div>
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-xs text-muted-foreground">{t("discountedPrice")}</p>
+                    <p className="text-h3 font-semibold">{formatMoney(unitCents)}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xs text-muted-foreground">{t("currentDiscount")}</p>
+                    <p className="text-h3 font-semibold">{discountPct}%</p>
+                  </div>
+                </div>
+                {nextTier && (
+                  <p className="flex items-start gap-2 text-sm text-muted-foreground">
+                    <Tags className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                    {t("nextTier", { qty: nextTier.qty - quantity, pct: nextTier.discount_pct })}
+                  </p>
+                )}
+                <Button asChild variant="primary" className="w-full">
+                  <Link href={p.guideUrl}>
+                    {t("bulkConsultation")} <ArrowRight aria-hidden="true" />
+                  </Link>
+                </Button>
               </div>
-              {nextTier && (
-                <p className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <Tags className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                  {t("nextTier", { qty: nextTier.qty - quantity, pct: nextTier.discount_pct })}
-                </p>
-              )}
-              <Button asChild variant="primary" className="w-full">
-                <Link href={p.guideUrl}>
-                  {t("bulkConsultation")} <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
 
       {showBar && (
         <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-border bg-background/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{p.name}</p>
-            <p className="text-sm font-semibold text-primary">{formatMoney(unitCents)}</p>
+            <p className="text-sm font-semibold text-primary">{priceLabel}</p>
           </div>
           <Button type="button" onClick={customize} variant="primary" className="rounded-full">
             {t("addPrint")}

@@ -3,7 +3,7 @@
     "title": "U:DO — des vêtements à votre image",
     "description": "Créez en ligne un t-shirt, un sweat ou un manches longues avec votre propre visuel. Fabrication en 7 à 14 jours, livraison en Ukraine.",
     "productTitle": "{name} | Personnalisation et confection | U:DO",
-    "productDescription": "Commandez le vêtement d'entreprise {name} avec impression ou broderie personnalisée à partir de {min} pièces.",
+    "productDescription": "Commandez le vêtement d'entreprise {name} avec impression ou broderie personnalisée {min, plural, =1 {dès une pièce} other {à partir de # pièces}}.",
     "productNotFound": "Produit introuvable | U:DO",
     "popupTitle": "Popup merch pour votre événement | U:DO",
     "popupDescription": "Un popup merch mobile : les invités personnalisent leurs vêtements et repartent avec sur place. Pour événements d'entreprise, conférences et festivals.",
@@ -78,14 +78,14 @@
     "heading": "Plateforme de",
     "headingHighlight": "merchandising d'entreprise",
     "desc1": "Des startups aux grandes entreprises — nous aidons les équipes à créer du merch dont elles sont fières.",
-    "desc2": "Dès 10 unités, sans frais cachés, production propre, chargé de compte personnel, garantie qualité.",
+    "desc2": "Dès une pièce, sans frais cachés, production propre, chargé de compte personnel, garantie qualité.",
     "features": {
       "editor": {
         "title": "Éditeur en ligne",
         "desc": "Téléchargez votre logo, placez-le sur le produit et voyez le résultat immédiatement."
       },
       "minOrder": {
-        "title": "Dès 10 unités",
+        "title": "Dès une pièce",
         "desc": "Parfait pour les startups et les petites équipes."
       },
       "pricing": {
@@ -118,7 +118,7 @@
     "solutionHeading": "Du merch qui fait partie de votre marque",
     "solutionsLabel": "Avantages U:DO",
     "solutions": {
-      "minOrder": "Dès 10 unités sans surcoût",
+      "minOrder": "Dès une pièce sans surcoût",
       "editor": "Éditeur en ligne — résultat immédiat",
       "samples": "Échantillons avant production (Box of Touch)",
       "price": "Prix fixe dans la facture"
@@ -323,7 +323,7 @@
   "comparison": {
     "values": {
       "min500": "500+ pcs",
-      "minFrom10": "dès 10 pcs",
+      "minFromOne": "dès 1 pc",
       "min100": "100+ pcs",
       "days30": "30+ jours",
       "days7to14": "7–14 jours",
@@ -395,7 +395,7 @@
     "items": {
       "0": {
         "question": "Quelle est la quantité minimale ?",
-        "answer": "À partir de 10 unités. Pas besoin de surpayer pour un grand tirage."
+        "answer": "Dès une pièce. Pas besoin de surpayer pour un grand tirage."
       },
       "1": {
         "question": "Combien coûte l'impression ?",
@@ -424,7 +424,7 @@
     "heading": "Votre merch — en 14 jours",
     "desc": "De l'idée au produit fini. Éditeur en ligne, chargé de compte, garantie qualité.",
     "cta": "Démarrer le projet",
-    "footer": "Dès 10 unités · Sans frais cachés · Livraison incluse"
+    "footer": "Dès une pièce · Sans frais cachés · Livraison partout en Ukraine"
   },
   "contact": {
     "phone": "Phone",
@@ -1675,10 +1675,10 @@
     "bulkConsultation": "Être conseillé sur le tirage",
     "units": "Unités",
     "centimetres": "Centimètres",
-    "inches": "Pouces"
+    "inches": "Pouces",
+    "minQty": "{min, plural, =1 {Dès une pièce} other {Dès # pièces}}"
   },
   "productStandard": {
-    "badgeMinQty": "Dès 10 pièces",
     "badgeDelivery": "Livraison dans toute l'Ukraine",
     "badgeQuality": "Contrôle qualité",
     "groupCustomisation": "Personnalisation",
