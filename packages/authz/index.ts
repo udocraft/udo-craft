@@ -17,6 +17,7 @@ export const ADMIN_PERMISSIONS = [
   "integrations.manage",
   "payments.manage",
   "payments.refund",
+  "orders.manage",
   "orders.delete",
 ] as const;
 
@@ -39,10 +40,13 @@ export const ROLE_PERMISSIONS: Record<string, AdminPermission[]> = {
     "ai.generate",
     "system.health",
     "payments.manage",
+    "orders.manage",
     "orders.delete",
   ],
-  sewer: ["admin.access", "erp.read", "erp.manage", "messages.read"],
-  seamstress: ["admin.access", "erp.read", "erp.manage", "messages.read"],
+  // Looks at everything staff work with, changes nothing. The database enforces the same (is_staff_editor).
+  viewer: ["admin.access", "catalog.read", "erp.read", "messages.read", "analytics.read", "cms.read", "system.health"],
+  sewer: ["admin.access", "orders.manage", "erp.read", "erp.manage", "messages.read"],
+  seamstress: ["admin.access", "orders.manage", "erp.read", "erp.manage", "messages.read"],
 };
 
 export function isAdminPermission(value: string): value is AdminPermission {

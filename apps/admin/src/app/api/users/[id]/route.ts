@@ -20,18 +20,21 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   });
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  await setUserRole({
-    userId: id,
-    email: data.user.email,
-    fullName: full_name,
-    role: normalizedRole,
-  });
+  // Without a chosen role only the name changes: customers must not become staff by accident.
+  if (normalizedRole) {
+    await setUserRole({
+      userId: id,
+      email: data.user.email,
+      fullName: full_name,
+      role: normalizedRole,
+    });
+  }
   await logAdminAuditEvent({
     actorUserId: authz.user.id,
     action: "users.update",
     resourceType: "auth.users",
     resourceId: id,
-    metadata: { role: normalizedRole, full_name },
+    metadata: { role: normalizedRole || null, full_name },
   });
   return NextResponse.json({ user: data.user });
 }

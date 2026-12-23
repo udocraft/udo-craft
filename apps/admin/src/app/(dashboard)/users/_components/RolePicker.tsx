@@ -11,7 +11,7 @@ const ROLE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
   viewer: Eye,
 };
 
-export function RolePicker({ value, onChange }: { value: Role; onChange: (r: Role) => void }) {
+export function RolePicker({ value, onChange }: { value: Role | ""; onChange: (r: Role) => void }) {
   return (
     <div role="radiogroup" aria-label="Роль" className="grid grid-cols-2 gap-2">
       {ROLES.map((r) => {

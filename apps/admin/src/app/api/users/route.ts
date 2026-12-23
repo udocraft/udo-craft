@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomInt } from "crypto";
 import { requireAdminPermission } from "@/lib/authz/guard";
 import { logAdminAuditEvent } from "@/lib/authz/audit";
-import { listUserRoles, setUserRole } from "@/lib/authz/memberships";
+import { findRoleId, listUserRoles, setUserRole } from "@/lib/authz/memberships";
 import { createServiceClient } from "@/lib/supabase/service";
 import { sendInviteEmail } from "@/lib/email/send";
 
@@ -85,6 +85,14 @@ export async function POST(req: NextRequest) {
     const { email, full_name, role = "manager" } = body;
     if (!email) return NextResponse.json({ error: "Електронна пошта обов'язкова" }, { status: 400 });
     const normalizedRole = role === "seamstress" ? "sewer" : role;
+
+    // Checked before the login exists, so a failure does not leave a person without a role.
+    try {
+      await findRoleId(normalizedRole);
+    } catch (err) {
+      console.error("[users] role check failed:", err);
+      return NextResponse.json({ error: "Цієї ролі немає в базі даних. Користувача не створено." }, { status: 400 });
+    }
 
     // Generate a secure temp password
     const tempPassword = generateTempPassword();

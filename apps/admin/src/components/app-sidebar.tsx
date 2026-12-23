@@ -154,9 +154,10 @@ const SYSTEM_NAV: NavItem[] = [
 
 interface AppSidebarProps {
   user: { name: string; email: string; avatar: string; role?: string };
+  canManageUsers: boolean;
 }
 
-export function AppSidebar({ user }: AppSidebarProps) {
+export function AppSidebar({ user, canManageUsers }: AppSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -453,7 +454,7 @@ export function AppSidebar({ user }: AppSidebarProps) {
           {renderSection("CRM", isSeamstress ? CRM_NAV.filter((item) => item.url !== "/clients") : CRM_NAV)}
           {!isSeamstress && renderSection("Аналітика", ANALYTICS_NAV)}
           {renderSection("Виробництво", isSeamstress ? CATALOG_NAV.filter((item) => item.url === "/erp") : CATALOG_NAV)}
-          {!isSeamstress && renderSection("Система", SYSTEM_NAV)}
+          {!isSeamstress && renderSection("Система", canManageUsers ? SYSTEM_NAV : SYSTEM_NAV.filter((item) => item.url !== "/users"))}
         </SidebarContent>
 
         <SidebarFooter className="relative border-t border-border p-3 group-data-[collapsible=icon]:p-2">
