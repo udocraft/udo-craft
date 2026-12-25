@@ -146,7 +146,7 @@ export default function Home() {
           </p>
           <div className="flex gap-4 text-xs pt-1" style={{ color: 'var(--tg-theme-hint-color)' }}>
             <span>🎨 DTF / вишивка</span>
-            <span>📦 Від 10 од.</span>
+            <span>📦 Від 1 од.</span>
             <span>🚚 7–14 днів</span>
           </div>
         </div>
