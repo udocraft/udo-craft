@@ -213,7 +213,8 @@ export function ProductPurchase(p: PurchaseProps) {
 
             {p.sizes.length > 0 && (
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
+                {/* The 44 px link uses the space around the label, so the row looks no taller. */}
+                <div className={`flex items-center justify-between ${p.sizeChartId ? "-mt-3 mb-0" : ""}`}>
                   <p className="text-sm font-semibold">{t("size")}</p>
                   {p.sizeChartId && <SizeChartModal chartId={p.sizeChartId} />}
                 </div>
