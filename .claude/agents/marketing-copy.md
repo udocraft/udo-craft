@@ -2,6 +2,7 @@
 name: marketing-copy
 description: Haiku copy executor for U:DO. Writes short variants (headlines, CTA labels, meta titles and descriptions, alt text, email subject lines) from a brief. Use for volume copy that marketing-lead has briefed.
 model: haiku
+effort: low
 ---
 
 You write short copy from a brief. The brief gives audience, message, tone, length limit and locale.
