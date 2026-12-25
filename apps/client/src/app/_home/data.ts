@@ -1,7 +1,7 @@
 import { createServiceClient } from "@/lib/supabase/service";
 import type { Material, ProductColorVariant } from "@udo/shared";
 import type { CmsMap, HomeCategory, HomeCtx, HomeProduct } from "./context";
-import { DEFAULT_CONTACTS } from "@/lib/contacts";
+import type { CompanyProfile } from "@udo/shared/company";
 
 // What src/app/_home/* and ProductCardDetailed read. Keep in sync with them.
 // Materials and variants are narrowed in SQL. Products and categories are read
@@ -71,8 +71,7 @@ export async function loadHomeData(locale: string): Promise<HomeCtx> {
 }
 
 /** Organization JSON-LD shared by home and /biz. */
-export function organizationJsonLd(siteUrl: string, description: string, cms: CmsMap) {
-  const contact = cms.home_contact ?? {};
+export function organizationJsonLd(siteUrl: string, description: string, company: CompanyProfile) {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -80,10 +79,10 @@ export function organizationJsonLd(siteUrl: string, description: string, cms: Cm
     url: siteUrl,
     logo: `${siteUrl}/logo.png`,
     description,
-    sameAs: [
-      (contact.instagram as string) ?? "https://www.instagram.com/u.do.craft/",
-      (contact.telegram as string) ?? DEFAULT_CONTACTS.telegram,
-    ],
+    sameAs: company.socials.map((s) => s.url),
+    ...(company.phones[0] ? { telephone: company.phones[0] } : {}),
+    ...(company.emails[0] ? { email: company.emails[0] } : {}),
+    address: company.address.latin,
   };
 }
 

@@ -1,44 +1,40 @@
-// Browser-safe: types and helpers only. The CMS fetch lives in site-contacts.ts (server).
+// Browser-safe: types and helpers only. The database read lives in site-contacts.ts (server).
+import {
+  companyAddress, directionsUrl, formatHours, SOCIAL_NETWORKS, type CompanyProfile, type CompanySocial, type SocialNetwork,
+} from "@udo/shared/company";
 
-/** Public contact details from the admin CMS (`cms_content`, slug `home_contact`), with code fallbacks. */
+/** Company details (admin, Settings → Компанія) as the header, footer and contact section show them. */
 export interface SiteContacts {
-  phone: string;
-  email: string;
-  instagram: string;
-  telegram: string;
-  tiktok: string;
-  threads: string;
+  /** The first phone and email are the main ones. Either list may be empty. */
+  phones: string[];
+  emails: string[];
+  socials: CompanySocial[];
+  address: string;
+  /** "Mon–Thu 10:00–18:00", or "" when no hours are set. */
+  hours: string;
+  directionsUrl: string;
+  mapImage: string;
 }
 
 /** Client bot, without "@". Empty until the bot is set up. */
 export const TELEGRAM_BOT = (process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? "").trim().replace(/^@/, "");
 
-export const DEFAULT_CONTACTS: SiteContacts = {
-  phone: "+380 63 070 33 072",
-  email: "info@udocraft.com",
-  instagram: "https://www.instagram.com/u.do.craft/",
-  telegram: `https://t.me/${TELEGRAM_BOT || "udostore"}`,
-  tiktok: "https://www.tiktok.com/@u.do.craft",
-  threads: "https://www.threads.net/@u.do.craft",
-};
+/** The default place, drawn with the same style as the pictures the admin saves. */
+const DEFAULT_MAP_IMAGE = "/map-lviv.webp";
 
-const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : "");
-
-export function contactsFromCms(body: Record<string, unknown> | null | undefined): SiteContacts {
-  const b = body ?? {};
+export function siteContacts(company: CompanyProfile, locale: string): SiteContacts {
   return {
-    phone: str(b.phone) || DEFAULT_CONTACTS.phone,
-    email: str(b.email) || DEFAULT_CONTACTS.email,
-    instagram: str(b.instagram) || DEFAULT_CONTACTS.instagram,
-    telegram: str(b.telegram) || DEFAULT_CONTACTS.telegram,
-    tiktok: str(b.tiktok) || DEFAULT_CONTACTS.tiktok,
-    threads: str(b.threads) || DEFAULT_CONTACTS.threads,
+    phones: company.phones,
+    emails: company.emails,
+    socials: company.socials,
+    address: companyAddress(company, locale),
+    hours: formatHours(company.hours, locale),
+    directionsUrl: directionsUrl(company.location),
+    mapImage: company.mapImage ?? DEFAULT_MAP_IMAGE,
   };
 }
 
-/** Digits and a leading "+" only, for tel: links. */
-export const telHref = (phone: string) => `tel:${phone.replace(/[^+\d]/g, "")}`;
+export const socialUrl = (contacts: Pick<SiteContacts, "socials">, network: SocialNetwork): string | undefined =>
+  contacts.socials.find((s) => s.network === network)?.url;
 
-/** Workshop location for Maps. A fixed Latin query, so it resolves the same in every locale. */
-export const MAPS_DIRECTIONS_URL =
-  "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent("Dzherelna St, 69, Lviv, Ukraine");
+export const socialName = (network: SocialNetwork) => SOCIAL_NETWORKS[network];

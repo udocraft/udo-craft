@@ -10,6 +10,7 @@ import { CardSkeleton, FormSkeleton } from "./_components/skeletons";
 const ProfileTab = dynamic(() => import("./_components/ProfileTab"), { loading: () => <FormSkeleton rows={2} /> });
 const SecurityTab = dynamic(() => import("./_components/SecurityTab"), { loading: () => <FormSkeleton rows={1} /> });
 const NotificationsTab = dynamic(() => import("./_components/NotificationsTab"), { loading: () => <CardSkeleton rows={3} /> });
+const CompanyTab = dynamic(() => import("./_components/CompanyTab"), { loading: () => <FormSkeleton rows={4} /> });
 const SystemTab = dynamic(() => import("./_components/SystemTab").then((m) => m.SystemTab), { loading: () => <CardSkeleton rows={4} /> });
 const IntegrationsTab = dynamic(() => import("./_components/IntegrationsTab").then((m) => m.IntegrationsTab), { loading: () => <CardSkeleton rows={3} /> });
 
@@ -17,6 +18,7 @@ const TABS = [
   { key: "profile", label: "Профіль" },
   { key: "security", label: "Безпека" },
   { key: "notifications", label: "Сповіщення" },
+  { key: "company", label: "Компанія" },
   { key: "system", label: "Система" },
   { key: "integrations", label: "Інтеграції" },
 ] as const;
@@ -27,6 +29,7 @@ const PANELS: Record<Tab, React.ComponentType> = {
   profile: ProfileTab,
   security: SecurityTab,
   notifications: NotificationsTab,
+  company: CompanyTab,
   system: SystemTab,
   integrations: IntegrationsTab,
 };

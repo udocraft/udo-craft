@@ -20,9 +20,7 @@
     "openMenu": "Otwórz menu",
     "menu": "Menu",
     "language": "Język",
-    "directionsPrompt": "Otworzyć trasę w Mapach?",
     "directionsOpen": "Otwórz Mapy",
-    "directionsCancel": "Anuluj",
     "closeMenu": "Zamknij menu",
     "goToAccount": "Przejdź do konta",
     "signIn": "Zaloguj się",
@@ -54,8 +52,7 @@
   "homeContact": {
     "heading": "Skontaktuj się z nami",
     "subtext": "Opowiedz nam o swoim projekcie — wyślemy ofertę w ciągu 24 godzin.",
-    "address": "Lwów, ul. Dzherelna 69",
-    "visitNote": "wizyta w showroomie po wcześniejszym umówieniu · pn⁠–⁠czw 10:00⁠–⁠18:00, pt 10:00⁠–⁠16:00"
+    "visitNote": "wizyta w showroomie po wcześniejszym umówieniu"
   },
   "hero": {
     "heading": "Odzież, która staje się częścią DNA Twojej firmy",
@@ -427,8 +424,10 @@
     "footer": "Od jednej sztuki · Bez ukrytych opłat · Dostawa na terenie całej Ukrainy"
   },
   "contact": {
-    "phone": "Phone",
-    "address": "Address"
+    "phone": "Telefon",
+    "address": "Adres",
+    "legalTitle": "Dane firmy",
+    "legalCode": "Numer rejestrowy / podatkowy"
   },
   "footer": {
     "tagline": "Ubrania z Twoim projektem — od jednej sztuki po duże zamówienia.",
@@ -576,7 +575,7 @@
         },
         "pickup": {
           "label": "Odbiór własny",
-          "desc": "Lwów, ul. Dżerelna 69, biuro 10"
+          "desc": "{address}{office, select, none {} other {, biuro {office}}}"
         }
       },
       "deadline": "Pożądana data",

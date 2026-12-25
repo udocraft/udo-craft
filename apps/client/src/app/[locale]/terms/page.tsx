@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getPublishedPage } from "@/lib/cms-page";
 import { pageMetadata } from "@/lib/seo";
 import { ContentPageShell } from "@/app/_components/ContentPageShell";
+import { LegalDetails } from "@/app/_components/LegalDetails";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -25,6 +26,8 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
       title={content?.title || t("title")}
       html={html || null}
       emptyMessage={t("noContent")}
-    />
+    >
+      <LegalDetails />
+    </ContentPageShell>
   );
 }

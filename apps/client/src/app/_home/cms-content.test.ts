@@ -31,12 +31,14 @@ vi.mock("@/lib/supabase/service", () => ({
     },
   }),
 }));
+// Only the React that Next.js runs on the server has cache().
+vi.mock("react", async (original) => ({ ...(await original<typeof import("react")>()), cache: (fn: unknown) => fn }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key, setRequestLocale: () => {} }));
 vi.mock("@/app/_components/ContentPageShell", () => ({ ContentPageShell: () => null }));
 vi.mock("@/lib/seo", () => ({ pageMetadata: () => ({}) }));
 
-import { getSiteContacts } from "@/lib/site-contacts";
+import { getCompany, getSiteContacts } from "@/lib/site-contacts";
 import PrivacyPage from "../[locale]/privacy/page";
 import TermsPage from "../[locale]/terms/page";
 import { cmsFaq, cmsGuarantees } from "./context";
@@ -74,11 +76,22 @@ describe("home page sections", () => {
       { slug: "page_privacy", body: { html: "draft" }, published: false },
     ];
     expect((await loadHomeData("uk")).cms).toEqual({ home_contact: { phone: "+380 1" } });
-    expect((await getSiteContacts()).phone).toBe("+380 1");
   });
 
   it("falls back to the default contacts", async () => {
-    expect((await getSiteContacts()).email).toBe("info@udocraft.com");
+    const contacts = await getSiteContacts("en");
+    expect(contacts).toMatchObject({ phones: [], emails: ["hi@u-do-craft.store"], address: "Lviv, Dzherelna St. 69", mapImage: "/map-lviv.webp" });
+  });
+
+  it("shows the company details saved in the admin, and only what is public", async () => {
+    const entity = { code: "", address: "", iban: "UA1", bank: "Bank", signatory: "", showOnSite: false, forInvoices: false };
+    rows = [{ slug: "company", body: { phones: ["+380 63 000 00 00"], emails: [], entities: [
+      { ...entity, name: "hidden" },
+      { ...entity, name: "shown", showOnSite: true },
+      { ...entity, name: "invoices", forInvoices: true },
+    ] }, published: false }];
+    expect(await getSiteContacts("uk")).toMatchObject({ phones: ["+380 63 000 00 00"], emails: [], address: "м. Львів, вул. Джерельна, 69" });
+    expect((await getCompany()).entities.map((e) => [e.name, e.iban])).toEqual([["shown", ""], ["invoices", "UA1"]]);
   });
 });
 

@@ -6,11 +6,12 @@ import { Section } from "@udo/ui";
 export async function HomeFaq({
   locale,
   items,
-  telegram,
+  contactUrl,
 }: {
   locale: string;
   items: { question: string; answer: string }[];
-  telegram: string;
+  /** Where "contact us" leads: Telegram, or email without it. */
+  contactUrl: string;
 }) {
   const t = await getTranslations({ locale, namespace: "faq" });
   return (
@@ -22,7 +23,7 @@ export async function HomeFaq({
           </h2>
           <p className="mt-4 text-muted-foreground">
             {t("noAnswer")}{" "}
-            <a href={telegram} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">
+            <a href={contactUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">
               {t("contactUs")}
             </a>
             {t("replyTime")}

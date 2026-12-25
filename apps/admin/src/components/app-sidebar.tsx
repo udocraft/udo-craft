@@ -145,6 +145,7 @@ const SYSTEM_NAV: NavItem[] = [
       { title: "Профіль", url: "/settings?tab=profile" },
       { title: "Безпека", url: "/settings?tab=security" },
       { title: "Сповіщення", url: "/settings?tab=notifications" },
+      { title: "Компанія", url: "/settings?tab=company" },
       { title: "Система", url: "/settings?tab=system" },
     ],
   },

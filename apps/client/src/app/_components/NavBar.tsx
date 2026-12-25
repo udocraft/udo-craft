@@ -10,7 +10,8 @@ import { buttonVariants } from "@udo/ui/components/ui/button-variants";
 import { BrandLogoFull } from "@/components/brand-logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { sound } from "@/lib/sound";
-import { telHref, type SiteContacts } from "@/lib/contacts";
+import { telHref } from "@udo/shared/company";
+import type { SiteContacts } from "@/lib/contacts";
 
 // The sheet pulls in the base-ui dialog; load it on the first tap of the burger.
 const MobileMenuSheet = dynamic(() => import("./MobileMenuSheet").then((m) => m.MobileMenuSheet), { ssr: false });
@@ -83,18 +84,22 @@ export function NavBar({ isLoggedIn, cartCount, contacts, onCartOpen, onAuthOpen
         <div className="relative hidden h-9 md:block">
         <div className={`${rowInner} h-full justify-between gap-6 text-xs`}>
           <div className="flex items-center gap-5">
-            <a href={telHref(contacts.phone)} className={topLink}>
-              <Phone className="size-3.5" aria-hidden="true" />
-              {contacts.phone}
-            </a>
-            <a href={`mailto:${contacts.email}`} className={topLink}>
-              <Mail className="size-3.5" aria-hidden="true" />
-              {contacts.email}
-            </a>
+            {contacts.phones[0] && (
+              <a href={telHref(contacts.phones[0])} className={topLink}>
+                <Phone className="size-3.5" aria-hidden="true" />
+                {contacts.phones[0]}
+              </a>
+            )}
+            {contacts.emails[0] && (
+              <a href={`mailto:${contacts.emails[0]}`} className={topLink}>
+                <Mail className="size-3.5" aria-hidden="true" />
+                {contacts.emails[0]}
+              </a>
+            )}
           </div>
           <div className="flex items-center gap-5">
             {socials.map(({ href, label, Icon }) => (
-              <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={topLink}>
+              <a key={href} href={href} target="_blank" rel="noopener noreferrer" className={topLink}>
                 <Icon className="size-3.5" aria-hidden="true" />
                 {label}
               </a>

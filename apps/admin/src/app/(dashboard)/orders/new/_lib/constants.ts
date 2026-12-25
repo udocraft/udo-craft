@@ -10,5 +10,5 @@ export const SOCIAL_NETWORKS = ["Instagram", "Telegram", "Facebook", "TikTok", "
 
 export const DELIVERY_OPTIONS = [
   { id: "nova_poshta", label: "Нова Пошта",  desc: "2–3 робочих дні" },
-  { id: "pickup",      label: "Самовивіз",   desc: "Львів, Джерельна, 69, офіс 10" },
+  { id: "pickup",      label: "Самовивіз",   desc: "" }, // the address comes from Settings → Компанія
 ];

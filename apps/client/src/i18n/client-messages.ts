@@ -17,7 +17,8 @@ export const BASE_CLIENT_NAMESPACES = [
   "contactForm",
   "collections",
   "hero",
-  "homeContact", // address line in the mobile menu
+  "homeContact", // visiting note in the mobile menu and the footer
+  "contact", // address label in the footer
   // Sign-in form: full-screen pages and the in-place dialog (customizer, paywall, header).
   "auth",
   // Size chart dialog (product page).

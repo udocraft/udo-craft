@@ -20,9 +20,7 @@
     "openMenu": "Abrir menú",
     "menu": "Menú",
     "language": "Idioma",
-    "directionsPrompt": "¿Abrir cómo llegar en Mapas?",
     "directionsOpen": "Abrir Mapas",
-    "directionsCancel": "Cancelar",
     "closeMenu": "Cerrar menú",
     "goToAccount": "Ir a la cuenta",
     "signIn": "Iniciar sesión",
@@ -54,8 +52,7 @@
   "homeContact": {
     "heading": "Contáctanos",
     "subtext": "Cuéntanos sobre tu proyecto — enviaremos una propuesta en 24 horas.",
-    "address": "Leópolis, calle Dzherelna 69",
-    "visitNote": "visitas al showroom con cita previa · lun⁠–⁠jue 10:00⁠–⁠18:00, vie 10:00⁠–⁠16:00"
+    "visitNote": "visitas al showroom con cita previa"
   },
   "hero": {
     "heading": "Ropa que se convierte en parte del ADN de tu empresa",
@@ -427,8 +424,10 @@
     "footer": "Desde una unidad · Sin cargos ocultos · Envío a toda Ucrania"
   },
   "contact": {
-    "phone": "Phone",
-    "address": "Address"
+    "phone": "Teléfono",
+    "address": "Dirección",
+    "legalTitle": "Datos de la empresa",
+    "legalCode": "Número de registro / fiscal"
   },
   "footer": {
     "tagline": "Ropa con tu diseño, desde una sola prenda hasta grandes pedidos.",
@@ -576,7 +575,7 @@
         },
         "pickup": {
           "label": "Recogida",
-          "desc": "Leópolis, calle Dzherelna 69, oficina 10"
+          "desc": "{address}{office, select, none {} other {, oficina {office}}}"
         }
       },
       "deadline": "Fecha deseada",

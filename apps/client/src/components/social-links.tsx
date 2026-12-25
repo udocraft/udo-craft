@@ -1,5 +1,6 @@
-import { AtSign, Instagram, Send, type LucideIcon } from "lucide-react";
-import type { SiteContacts } from "@/lib/contacts";
+import { AtSign, Facebook, Instagram, Linkedin, MessageCircle, Phone, Send, Youtube, type LucideIcon } from "lucide-react";
+import type { SocialNetwork } from "@udo/shared/company";
+import { socialName, type SiteContacts } from "@/lib/contacts";
 
 export const TikTokIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
@@ -13,10 +14,12 @@ export interface SocialLink {
   Icon: LucideIcon | typeof TikTokIcon;
 }
 
-/** Header and mobile menu share this list. Threads uses @ (no Threads glyph in lucide). */
-export const socialLinks = (c: SiteContacts): SocialLink[] => [
-  { href: c.instagram, label: "Instagram", Icon: Instagram },
-  { href: c.telegram, label: "Telegram", Icon: Send },
-  { href: c.tiktok, label: "TikTok", Icon: TikTokIcon },
-  { href: c.threads, label: "Threads", Icon: AtSign },
-];
+/** Threads uses @, Viber and WhatsApp use plain glyphs: lucide has no icons of these brands. */
+const ICONS: Record<SocialNetwork, SocialLink["Icon"]> = {
+  instagram: Instagram, telegram: Send, tiktok: TikTokIcon, threads: AtSign, facebook: Facebook,
+  viber: Phone, whatsapp: MessageCircle, youtube: Youtube, linkedin: Linkedin,
+};
+
+/** Header, mobile menu, footer and contact section share this list. */
+export const socialLinks = (c: Pick<SiteContacts, "socials">): SocialLink[] =>
+  c.socials.map(({ network, url }) => ({ href: url, label: socialName(network), Icon: ICONS[network] }));

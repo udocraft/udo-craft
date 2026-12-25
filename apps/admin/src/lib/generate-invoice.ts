@@ -1,3 +1,4 @@
+import { fetchCompany, invoiceSupplier } from "@udo/shared/company";
 import { drawInvoice, loadInvoiceFonts } from "@udo/shared/invoice";
 
 export interface InvoiceItem {
@@ -25,13 +26,14 @@ export interface InvoiceData {
 }
 
 export async function generateInvoicePDF(data: InvoiceData): Promise<void> {
-  const [{ jsPDF }, fonts] = await Promise.all([import("jspdf"), loadInvoiceFonts()]);
+  const [{ jsPDF }, fonts, company] = await Promise.all([import("jspdf"), loadInvoiceFonts(), fetchCompany()]);
   const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
   const date = data.createdAt ?? new Date();
 
   drawInvoice(doc, fonts, {
     title: "Рахунок-фактура",
     date,
+    supplier: invoiceSupplier(company),
     buyer: data.contact,
     rows: data.items.map((item) => ({
       name: item.productName,

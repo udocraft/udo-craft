@@ -1,7 +1,9 @@
 "use client";
 
 import React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { companyAddress } from "@udo/shared/company";
+import { useCompany } from "@udo/shared/useCompany";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -92,6 +94,8 @@ export function ContactForm({ contact, setContact, errors, onBlur, extraFiles, s
   const t = useTranslations("checkout");
   const tForm = useTranslations("contactForm");
   const tCab = useTranslations("cabinet");
+  const locale = useLocale();
+  const company = useCompany();
   const set = (patch: Partial<ContactData>) => setContact({ ...contact, ...patch });
 
   const field = (id: string, key: CheckoutField) => ({
@@ -181,7 +185,7 @@ export function ContactForm({ contact, setContact, errors, onBlur, extraFiles, s
               placeholder={t("np.addressPlaceholder")} />
           </Choice>
           <Choice name="delivery" value="pickup" current={contact.delivery} onSelect={setDelivery}
-            label={t("delivery.options.pickup.label")} desc={t("delivery.options.pickup.desc")} aside={t("free")} />
+            label={t("delivery.options.pickup.label")} desc={t("delivery.options.pickup.desc", { address: companyAddress(company, locale), office: company.address.office || "none" })} aside={t("free")} />
         </div>
         {errors.delivery && <p id="order-delivery-error" className="mt-2 text-sm text-destructive">{errors.delivery}</p>}
       </Section>
