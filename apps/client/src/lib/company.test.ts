@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CompanySchema } from "@udo/shared/company-schema";
-import { DEFAULT_COMPANY, directionsUrl, formatHours, invoiceSupplier, isIban, isPhone, type CompanyProfile } from "@udo/shared/company";
+import { DEFAULT_COMPANY, directionsUrl, formatHours, invoiceSupplier, isIban, isPhone, tidyIban, tidyPhone, type CompanyProfile } from "@udo/shared/company";
 
 // A published sample account, not a real customer's.
 const IBAN = "UA213223130000026007233566001";
@@ -25,7 +25,33 @@ describe("checks", () => {
   });
 });
 
+describe("tidying", () => {
+  it("completes a Ukrainian number however it is written", () => {
+    for (const phone of ["0630000000", "063 000 00 00", "(063) 000-00-00", "380630000000", "+380630000000", "\u202a+380 63 000 00 00\u202c"]) {
+      expect(tidyPhone(phone)).toBe("+380 63 000 00 00");
+    }
+  });
+  it("does not guess at other numbers", () => {
+    for (const phone of ["+48 22 000 00 00", "063 000 00 0", "+0630000000", "+380 63 070 33 072", "63 000 00 00", "дзвоніть", ""]) expect(tidyPhone(phone)).toBe(phone);
+  });
+  it("corrects the look of an IBAN, never its digits", () => {
+    expect(tidyIban(" u\u0430 21 3223 1300 0002 6007 2335 66001\u200b")).toBe(IBAN);
+    expect(isIban(tidyIban(IBAN.replace("6001", "6002")))).toBe(false);
+  });
+});
+
 describe("CompanySchema", () => {
+  it("saves tidy values and drops rows left empty", () => {
+    const saved = CompanySchema.parse({
+      ...DEFAULT_COMPANY, phones: ["", "063 000 00 00", " "], emails: ["", "hi@u-do-craft.store"],
+      socials: [{ network: "facebook", url: "" }, DEFAULT_COMPANY.socials[0]],
+      entities: [{ ...entity, code: "1234 567 890", iban: "U\u0410" + IBAN.slice(2) }],
+    });
+    expect(saved.phones).toEqual(["+380 63 000 00 00"]);
+    expect(saved.emails).toEqual(["hi@u-do-craft.store"]);
+    expect(saved.socials).toEqual([DEFAULT_COMPANY.socials[0]]);
+    expect(saved.entities[0]).toMatchObject({ code: "1234567890", iban: IBAN });
+  });
   it("accepts the defaults", () => expect(errors({})).toEqual([]));
   it("wants exactly one entity for invoices", () => {
     expect(errors({ entities: [] })).toEqual(["entities"]);
@@ -34,6 +60,8 @@ describe("CompanySchema", () => {
   });
   it("names the wrong field", () => {
     expect(errors({ phones: ["+380 63 000 00 00", "123"] })).toEqual(["phones.1"]);
+    expect(errors({ phones: ["", "123"], emails: ["", "hi@"] })).toEqual(["phones.1", "emails.1"]);
+    expect(errors({ entities: [{ ...entity, code: "123456789", iban: IBAN.replace("6001", "6002") }] })).toEqual(["entities.0.code", "entities.0.iban"]);
     expect(errors({ socials: [{ network: "instagram", url: "javascript:alert(1)" }] })).toEqual(["socials.0.url"]);
     expect(errors({ hours: [{ from: 1, to: 5, open: "18:00", close: "10:00" }] })).toEqual(["hours.0.close"]);
   });
