@@ -56,7 +56,8 @@ export function TestimonialsCarousel({ items, labels }: { items: Testimonial[]; 
         ref={track}
         onScroll={sync}
         aria-label={labels.list}
-        className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        tabIndex={0} // the arrow keys scroll it
+        className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {items.map((item, i) => (
           <li key={`${item.image}-${i}`} className="relative aspect-square w-[92%] shrink-0 snap-start sm:w-1/2 lg:w-1/3">

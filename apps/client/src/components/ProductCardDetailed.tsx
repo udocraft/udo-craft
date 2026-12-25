@@ -134,7 +134,8 @@ export function ProductCardDetailed({
       {/* Details: no container */}
       <div className="flex flex-col gap-2 pt-3">
         {swatches.length > 0 && (
-          <div className="relative z-10 flex items-center gap-1.5" role="group" aria-label={productName}>
+          // Tap areas are 24 x 32 px, edge to edge: larger ones would cover the next colour or the name below.
+          <div className="relative z-10 -my-2 -ml-1 flex items-center" role="group" aria-label={productName}>
             {swatches.slice(0, MAX_SWATCHES).map((c) => (
               <button
                 key={c.id}
@@ -147,14 +148,18 @@ export function ProductCardDetailed({
                 onMouseLeave={() => setHoveredVariantId(null)}
                 onFocus={() => setHoveredVariantId(c.id)}
                 onBlur={() => setHoveredVariantId(null)}
-                className={`hit-44 size-4 shrink-0 rounded-full transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-                  c.light ? "ring-1 ring-inset ring-border" : ""
-                } ${activeVariantId === c.id ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : ""}`}
-                style={{ backgroundColor: c.hex }}
-              />
+                className="group/dot flex h-8 w-6 shrink-0 items-center justify-center focus-visible:outline-none"
+              >
+                <span
+                  className={`size-4 rounded-full transition-shadow group-focus-visible/dot:ring-2 group-focus-visible/dot:ring-ring group-focus-visible/dot:ring-offset-2 ${
+                    c.light ? "ring-1 ring-inset ring-border" : ""
+                  } ${activeVariantId === c.id ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : ""}`}
+                  style={{ backgroundColor: c.hex }}
+                />
+              </button>
             ))}
             {swatches.length > MAX_SWATCHES && (
-              <span className="text-xs text-muted-foreground">+{swatches.length - MAX_SWATCHES}</span>
+              <span className="ml-1 text-xs text-muted-foreground">+{swatches.length - MAX_SWATCHES}</span>
             )}
           </div>
         )}
@@ -165,7 +170,7 @@ export function ProductCardDetailed({
             href={href}
             aria-disabled={isOutOfStock || undefined}
             tabIndex={isOutOfStock ? -1 : undefined}
-            className="min-w-0 text-base font-medium leading-snug text-foreground [overflow-wrap:anywhere] outline-none after:absolute after:inset-0 after:rounded-card hover:underline hover:underline-offset-4 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-offset-2"
+            className="min-w-0 text-base font-medium leading-6 text-foreground [overflow-wrap:anywhere] outline-none after:absolute after:inset-0 after:rounded-card hover:underline hover:underline-offset-4 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-offset-2"
           >
             {productName}
           </Link>

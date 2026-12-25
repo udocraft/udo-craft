@@ -52,7 +52,8 @@ export function SizeTable({ chart }: { chart: SizeChartData }) {
           </button>
         ))}
       </div>
-      <div className="overflow-x-auto">
+      {/* Wider than a phone: focusable, so that the arrow keys can scroll it. */}
+      <div role="region" aria-label={t("sizes")} tabIndex={0} className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <table className="w-full min-w-[520px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-border">

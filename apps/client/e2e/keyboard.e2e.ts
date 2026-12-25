@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { productPath, seedCart } from "./helpers";
 
 test.use({ viewport: { width: 1280, height: 800 } });
@@ -158,5 +158,32 @@ test.describe("keyboard only", () => {
     // Only the selected tab is in the Tab order (roving tabindex).
     await expect(tabs.first()).toHaveAttribute("tabindex", "-1");
     await expect(tabs.last()).toHaveAttribute("tabindex", "0");
+  });
+});
+
+test.describe("rows wider than a phone scroll with the arrow keys", () => {
+  test.use({ viewport: { width: 375, height: 800 } });
+
+  /** Focus the row as a keyboard user would see it, then scroll it. */
+  async function scrollsWithArrows(row: Locator) {
+    await row.scrollIntoViewIfNeeded();
+    await row.focus();
+    await expect(row).toBeFocused();
+    await row.press("ArrowRight");
+    await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  }
+
+  test("customer reviews", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await scrollsWithArrows(page.locator("#reviews-track"));
+  });
+
+  test("size table", async ({ page, request }) => {
+    const path = await productPath(request);
+    test.skip(!path, "no active product to test");
+    await page.goto(path!, { waitUntil: "networkidle" });
+    const row = page.locator('#sizes [role="region"]');
+    test.skip((await row.count()) === 0, "the product has no size table");
+    await scrollsWithArrows(row.first());
   });
 });

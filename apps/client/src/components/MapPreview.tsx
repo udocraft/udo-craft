@@ -2,7 +2,8 @@ import Image from "next/image";
 import { MapPinMark } from "@udo/ui/components/map-pin";
 import type { SiteContacts } from "@/lib/contacts";
 
-const credit = "underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none";
+/** 24 px high, the least WCAG 2.2 allows, so that the credit covers little of the map. */
+const credit = "inline-flex min-h-6 items-center underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none";
 
 /**
  * A picture of the map with the U:DO pin over its centre; opens directions in Google Maps.
@@ -41,9 +42,9 @@ export function MapPreview({ contacts, label, className, creditBelow = false }: 
         </span>
       </a>
       {/* Dark on light: the picture is always light. */}
-      {!creditBelow && <p className="absolute bottom-0 right-0 rounded-tl-lg bg-white/85 px-2 py-0.5 text-xs text-ink/75">{credits}</p>}
+      {!creditBelow && <p className="absolute bottom-0 right-0 rounded-tl-lg bg-white/85 px-2 text-xs text-ink/75">{credits}</p>}
     </div>
   );
   if (!creditBelow) return map;
-  return <div>{map}<p className="mt-1.5 text-xs text-muted-foreground">{credits}</p></div>;
+  return <div>{map}<p className="mt-0.5 text-xs text-muted-foreground">{credits}</p></div>;
 }
