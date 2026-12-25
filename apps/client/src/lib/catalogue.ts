@@ -16,6 +16,7 @@ const CATALOGUE_URLS = new Set([
   "/api/print-type-pricing",
   "/api/print-types",
   "/api/print-types?all=1",
+  "/api/company",
 ]);
 
 export function isCatalogueRequest(method: string, pathname: string, search: string): boolean {

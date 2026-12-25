@@ -27,6 +27,14 @@ describe("deleting orders", () => {
   });
 });
 
+describe("company details", () => {
+  test("every staff role reads them, only administrators change them", () => {
+    expect(required("GET", "/api/company")).toBe("admin.access");
+    expect(required("PUT", "/api/company")).toBe("company.manage");
+    expect(Object.keys(ROLE_PERMISSIONS).filter((r) => ROLE_PERMISSIONS[r].includes("company.manage"))).toEqual(["admin"]);
+  });
+});
+
 describe("viewer", () => {
   const API = path.resolve(__dirname, "../../app/api");
   const files = readdirSync(API, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith("route.ts"));

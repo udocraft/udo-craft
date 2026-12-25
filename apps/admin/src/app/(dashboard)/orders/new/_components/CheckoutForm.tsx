@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useCompany } from "@udo/shared/useCompany";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,6 +45,8 @@ export function CheckoutForm({
   extraFiles, setExtraFiles,
   onReview, onBack,
 }: CheckoutFormProps) {
+  const { address } = useCompany();
+  const pickupAddress = [address.uk, address.office && `офіс ${address.office}`].filter(Boolean).join(", ");
   const [showExtraDetails, setShowExtraDetails] = useState(false);
   const [customTagInput, setCustomTagInput] = useState("");
   const [highlightRequired, setHighlightRequired] = useState(false);
@@ -131,7 +134,7 @@ export function CheckoutForm({
                   }`}
                 >
                   <p className="text-sm font-bold text-foreground">{opt.label}</p>
-                  <p className="text-xs text-muted-foreground/80 mt-1 leading-relaxed">{opt.desc}</p>
+                  <p className="text-xs text-muted-foreground/80 mt-1 leading-relaxed">{opt.id === "pickup" ? pickupAddress : opt.desc}</p>
                 </button>
               ))}
             </div>

@@ -2,14 +2,18 @@
 
 import { useId, useState } from "react";
 import { Link } from "@/i18n/navigation";
-import { Instagram, Send, ArrowRight, Check, Loader2 } from "lucide-react";
+import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { telHref } from "@udo/shared/company";
+import { MapPreview } from "@/components/MapPreview";
+import { socialLinks } from "@/components/social-links";
 import { resetConsent } from "@/lib/consent";
+import type { SiteContacts } from "@/lib/contacts";
 import { Button } from "@udo/ui";
 import { FooterWordmark } from "./FooterWordmark";
 
 interface FooterSectionProps {
-  tagline: string; copyright: string; instagram: string; telegram: string;
+  tagline: string; copyright: string; contacts: SiteContacts;
   /** The "ready to start" strip. The home page hides it: its contact section already ends in the same CTA. */
   showCta?: boolean;
   /** First-order discount promised for newsletter sign-ups. */
@@ -88,7 +92,13 @@ function NewsletterForm({ pct }: { pct: number }) {
   );
 }
 
-export function FooterSection({ tagline, copyright, instagram, telegram, showCta = true, discountPct = 10 }: FooterSectionProps) {
+const contactLink =
+  "inline-flex min-h-11 items-center text-base text-foreground/85 transition-colors duration-fast hover:text-foreground focus-visible:outline-none focus-visible:underline";
+
+export function FooterSection({ tagline, copyright, contacts, showCta = true, discountPct = 10 }: FooterSectionProps) {
+  const tHome = useTranslations("homeContact");
+  const tContact = useTranslations("contact");
+  const tNav = useTranslations("nav");
   const t = useTranslations("footer");
   const tn = useTranslations("footer.newsletter");
   const tc = useTranslations("consent");
@@ -121,13 +131,8 @@ export function FooterSection({ tagline, copyright, instagram, telegram, showCta
       ],
     },
   ];
-  const socials = [
-    { href: instagram, icon: Instagram, label: "Instagram" },
-    { href: telegram, icon: Send, label: "Telegram" },
-  ];
-
   return (
-    <footer className="inverse overflow-hidden bg-background text-foreground" aria-label={t("ariaLabel")}>
+    <footer id="footer" className="inverse overflow-hidden bg-background text-foreground" aria-label={t("ariaLabel")}>
       {showCta && (
         <div className="border-b border-border">
           <div className="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-6 px-gutter py-10 sm:flex-row sm:items-center">
@@ -151,10 +156,10 @@ export function FooterSection({ tagline, copyright, instagram, telegram, showCta
             <h2 className="max-w-[14ch] text-h1 font-semibold text-balance">{tn("title", { pct: discountPct })}</h2>
             <p className="max-w-md text-lede text-muted-foreground">{tn("desc")}</p>
             <NewsletterForm pct={discountPct} />
-            <div className="flex gap-3 pt-4">
-              {socials.map(({ href, icon: Icon, label }) => (
+            <div className="flex flex-wrap gap-3 pt-4">
+              {socialLinks(contacts).map(({ href, Icon, label }) => (
                 <a
-                  key={label}
+                  key={href}
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -186,8 +191,22 @@ export function FooterSection({ tagline, copyright, instagram, telegram, showCta
           </div>
         </div>
 
+        {/* Where to find us */}
+        <div className="mt-16 grid gap-6 border-t border-border pt-10 sm:mt-20 md:grid-cols-[1fr_1.6fr] md:items-center md:gap-10">
+          <address className="flex flex-col items-start not-italic">
+            <p className="text-sm text-muted-foreground">{tContact("address")}</p>
+            <p className="mt-3 text-h4 font-semibold">{contacts.address}</p>
+            <p className="mt-2 max-w-sm text-sm text-muted-foreground">{[tHome("visitNote"), contacts.hours].filter(Boolean).join("\u00a0· ")}</p>
+            <div className="mt-4 flex flex-col">
+              {contacts.phones.map((phone) => <a key={phone} href={telHref(phone)} className={contactLink}>{phone}</a>)}
+              {contacts.emails.map((email) => <a key={email} href={`mailto:${email}`} className={contactLink}>{email}</a>)}
+            </div>
+          </address>
+          <MapPreview contacts={contacts} label={`${tNav("directionsOpen")}: ${contacts.address}`} className="aspect-[3/2] w-full md:aspect-auto md:h-64" />
+        </div>
+
         {/* Bottom bar */}
-        <div className="mt-20 flex flex-col gap-3 border-t border-border py-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-3 border-t border-border py-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground">
             © {new Date().getFullYear()} {copyright} <span className="hidden md:inline">· {tagline}</span>
           </p>

@@ -20,9 +20,7 @@
     "openMenu": "Abrir menu",
     "menu": "Menu",
     "language": "Idioma",
-    "directionsPrompt": "Abrir direções no Mapas?",
     "directionsOpen": "Abrir Mapas",
-    "directionsCancel": "Cancelar",
     "closeMenu": "Fechar menu",
     "goToAccount": "Ir para a conta",
     "signIn": "Iniciar sessão",
@@ -54,8 +52,7 @@
   "homeContact": {
     "heading": "Entre em contato",
     "subtext": "Conte-nos sobre o seu projeto — enviaremos uma proposta em 24 horas.",
-    "address": "Lviv, rua Dzherelna 69",
-    "visitNote": "visita ao showroom com marcação · seg⁠–⁠qui 10:00⁠–⁠18:00, sex 10:00⁠–⁠16:00"
+    "visitNote": "visita ao showroom com marcação"
   },
   "hero": {
     "heading": "Roupas que se tornam parte do DNA da sua empresa",
@@ -427,8 +424,10 @@
     "footer": "A partir de uma unidade · Sem custos ocultos · Entrega em toda a Ucrânia"
   },
   "contact": {
-    "phone": "Phone",
-    "address": "Address"
+    "phone": "Telefone",
+    "address": "Morada",
+    "legalTitle": "Dados da empresa",
+    "legalCode": "Número de registo / fiscal"
   },
   "footer": {
     "tagline": "Roupa com o seu design — de uma peça a grandes encomendas.",
@@ -576,7 +575,7 @@
         },
         "pickup": {
           "label": "Levantamento",
-          "desc": "Lviv, rua Dzherelna 69, escritório 10"
+          "desc": "{address}{office, select, none {} other {, escritório {office}}}"
         }
       },
       "deadline": "Data desejada",

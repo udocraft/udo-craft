@@ -20,7 +20,7 @@ import { DetailRow, FeatureGrid, GuideLink, RichText, iconFor } from "./_details
 import { MaterialSection } from "./_material";
 import { SectionNav } from "./_section-nav";
 import { SizeTable, type SizeChartData } from "./_size-table";
-import { DEFAULT_CONTACTS } from "@/lib/contacts";
+import { getSiteContacts } from "@/lib/site-contacts";
 
 // Product pages are ISR: rebuilt in the background at most every 5 minutes.
 export const revalidate = 300;
@@ -322,7 +322,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
         )}
       </main>
 
-      <FooterSection tagline={tFooter("tagline")} copyright={tFooter("copyright")} instagram="https://www.instagram.com/u.do.craft/" telegram={DEFAULT_CONTACTS.telegram} />
+      <FooterSection tagline={tFooter("tagline")} copyright={tFooter("copyright")} contacts={await getSiteContacts(locale)} />
     </div>
   );
 }

@@ -151,17 +151,13 @@ const POPUP_SECTION: SectionConfig = {
   ],
 };
 
+// Phone, email, address and social links: Settings → Компанія.
 const CONTACT_SECTION: SectionConfig = {
   slug: "home_contact",
   label: "Контакти",
   fields: [
     { key: "heading",   label: "Заголовок",    type: "input",    placeholder: "Зв'яжіться з нами" },
     { key: "subtext",   label: "Підтекст",     type: "textarea", placeholder: "Розкажіть про ваш проєкт..." },
-    { key: "email",     label: "Email",        type: "input",    placeholder: "info@udocraft.com" },
-    { key: "phone",     label: "Телефон",      type: "input",    placeholder: "+380 63 070 33 072" },
-    { key: "address",   label: "Адреса",       type: "input",    placeholder: "м. Львів, вул. Джерельна, 69" },
-    { key: "telegram",  label: "Telegram URL", type: "input",    placeholder: "https://t.me/udostore" },
-    { key: "instagram", label: "Instagram URL", type: "input",   placeholder: "https://www.instagram.com/u.do.craft/" },
   ],
 };
 

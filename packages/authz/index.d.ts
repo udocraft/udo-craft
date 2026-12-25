@@ -15,6 +15,7 @@ export declare const ADMIN_PERMISSIONS: readonly [
   "cms.manage",
   "ai.generate",
   "integrations.manage",
+  "company.manage",
   "payments.manage",
   "payments.refund",
   "orders.manage",

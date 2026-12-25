@@ -20,9 +20,7 @@
     "openMenu": "Open main menu",
     "menu": "Menu",
     "language": "Language",
-    "directionsPrompt": "Open directions in Maps?",
     "directionsOpen": "Open Maps",
-    "directionsCancel": "Cancel",
     "closeMenu": "Close main menu",
     "goToAccount": "Go to account",
     "signIn": "Sign In",
@@ -54,8 +52,7 @@
   "homeContact": {
     "heading": "Get in touch",
     "subtext": "Tell us about your project — we will send a proposal within 24 hours.",
-    "address": "Lviv, Dzherelna St. 69",
-    "visitNote": "showroom visits by appointment · Mon⁠–⁠Thu 10:00⁠–⁠18:00, Fri 10:00⁠–⁠16:00"
+    "visitNote": "showroom visits by appointment"
   },
   "hero": {
     "heading": "Apparel that becomes part of your corporate DNA",
@@ -428,7 +425,9 @@
   },
   "contact": {
     "phone": "Phone",
-    "address": "Address"
+    "address": "Address",
+    "legalTitle": "Company details",
+    "legalCode": "Registration / tax number"
   },
   "footer": {
     "tagline": "Clothing with your design — from a single piece to a large order.",
@@ -576,7 +575,7 @@
         },
         "pickup": {
           "label": "Pickup",
-          "desc": "Lviv, Dzherelna St 69, office 10"
+          "desc": "{address}{office, select, none {} other {, office {office}}}"
         }
       },
       "deadline": "Desired deadline",

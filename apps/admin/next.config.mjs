@@ -8,7 +8,7 @@ const CSP_REPORT_ONLY = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.sentry.io https://*.clarity.ms https://vitals.vercel-insights.com https://va.vercel-scripts.com https://esm.sh https://*.imgly.com https://staticimgly.com https://cdn.jsdelivr.net",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.sentry.io https://*.clarity.ms https://vitals.vercel-insights.com https://va.vercel-scripts.com https://esm.sh https://*.imgly.com https://staticimgly.com https://cdn.jsdelivr.net https://tiles.openfreemap.org",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

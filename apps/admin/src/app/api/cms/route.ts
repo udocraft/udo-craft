@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { createClient } from "@/lib/supabase/server";
+import { COMPANY_SLUG } from "@udo/shared/company";
 
 // GET /api/cms?slug=... — fetch one or all content blocks
 export async function GET(req: NextRequest) {
@@ -31,6 +32,8 @@ export async function PUT(req: NextRequest) {
   const body = await req.json();
   const { slug, title, body: content, meta, published } = body;
   if (!slug) return NextResponse.json({ error: "slug required" }, { status: 400 });
+  // Bank details: administrators only, through /api/company.
+  if (slug === COMPANY_SLUG) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const service = createServiceClient();
   const upsertPayload: Record<string, unknown> = {

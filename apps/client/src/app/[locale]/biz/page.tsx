@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BizSections } from "@/app/_home/HomeSections";
 import { cmsFaq } from "@/app/_home/context";
 import { faqJsonLd, loadHomeData, organizationJsonLd } from "@/app/_home/data";
+import { getCompany } from "@/lib/site-contacts";
 import { jsonLdHtml, pageMetadata, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 60;
@@ -28,7 +29,7 @@ export default async function BizPage({ params }: { params: Promise<{ locale: st
   const faqItems =
     cmsFaq(ctx) ?? FAQ_KEYS.map((k) => ({ question: tFaq(`items.${k}.question`), answer: tFaq(`items.${k}.answer`) }));
 
-  const jsonLd = [organizationJsonLd(SITE_URL, tMeta("bizDescription"), ctx.cms), faqJsonLd(faqItems)];
+  const jsonLd = [organizationJsonLd(SITE_URL, tMeta("bizDescription"), await getCompany()), faqJsonLd(faqItems)];
 
   return (
     <>

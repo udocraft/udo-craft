@@ -39,6 +39,8 @@ export interface InvoiceDocumentRow {
 export interface InvoiceDocument {
   title: string;
   date: Date;
+  /** From invoiceSupplier(): only the details that are filled in. */
+  supplier: { lines: string[]; signatory: string };
   buyer: { name: string; email: string; phone?: string; company?: string; edrpou?: string };
   rows: InvoiceDocumentRow[];
   /** Payment and production terms. */
@@ -47,9 +49,6 @@ export interface InvoiceDocument {
   /** Signature line, for an invoice but not for an offer. */
   signature?: boolean;
 }
-
-/** Printed as they are; a detail that is not known is left out, never shown as a blank or a sample. */
-const SUPPLIER_LINES = ["ФОП Удовик Марина Григорівна", "79000, м. Львів, вул. Джерельна, 69"];
 
 export function formatUah(cents: number): string {
   const [whole, rest] = (cents / 100).toFixed(2).split(".");
@@ -191,7 +190,7 @@ export function drawInvoice(doc: InvoicePdf, fonts: { regular: string; bold: str
     buyer.phone,
     buyer.email,
   ].filter((line): line is string => Boolean(line));
-  y = Math.max(party(SUPPLIER_LINES, LEFT), party(buyerLines, LEFT + half)) + 8;
+  y = Math.max(party(data.supplier.lines, LEFT), party(buyerLines, LEFT + half)) + 8;
 
   // Rows
   const tableHeader = () => {
@@ -280,7 +279,7 @@ export function drawInvoice(doc: InvoicePdf, fonts: { regular: string; bold: str
     doc.setDrawColor(18, 18, 22);
     doc.setLineWidth(0.2);
     doc.line(LEFT + 28, y + 0.5, LEFT + 78, y + 0.5);
-    doc.text("Удовик М. Г.", LEFT + 82, y);
+    doc.text(data.supplier.signatory, LEFT + 82, y);
   }
 
   const pages = doc.getNumberOfPages();

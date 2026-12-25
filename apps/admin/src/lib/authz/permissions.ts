@@ -17,6 +17,7 @@ export function permissionForAdminApi(request: NextRequest): AdminPermission | n
 
   if (pathname.startsWith("/api/users")) return "users.manage";
   if (pathname.startsWith("/api/integrations")) return "integrations.manage";
+  if (pathname === "/api/company") return isMutation ? "company.manage" : "admin.access";
   if (pathname.startsWith("/api/payments")) return "payments.manage";
   if (pathname === "/api/admin/hard-reset") return "system.hard_reset";
   if (pathname === "/api/leads/bulk-delete" || (method === "DELETE" && pathname.startsWith("/api/leads"))) return "orders.delete";
