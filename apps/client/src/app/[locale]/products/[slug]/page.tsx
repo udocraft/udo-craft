@@ -14,7 +14,7 @@ import { isMinOrderBadge, standardCopyTranslator } from "@/lib/standard-copy";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductCardDetailed } from "@/components/ProductCardDetailed";
 import { FooterSection } from "@/app/_sections/FooterSection";
-import { getActiveMaterials, getActiveProducts, getActiveVariants } from "./_data";
+import { getActiveMaterials, getActiveProducts, getActiveVariants, getProductSlugs } from "./_data";
 import { ProductPurchase, type PurchaseColor } from "./_components/ProductPurchase";
 import { DetailRow, FeatureGrid, GuideLink, RichText, iconFor } from "./_details";
 import { MaterialSection } from "./_material";
@@ -24,13 +24,15 @@ import { getSiteContacts } from "@/lib/site-contacts";
 
 // Product pages are ISR: rebuilt in the background at most every 5 minutes.
 export const revalidate = 300;
-// Nothing is prerendered at build (the catalog lives in Supabase); an empty list makes Next
-// render each slug on first request and then serve it from the ISR cache.
+// Every active product is rendered at build, in each locale, so it has a saved copy from the first
+// second of a release. That matters in a database outage: a failed rebuild keeps the saved copy, but
+// without one the function crashes and Vercel shows its own error page, never pages/_error.tsx.
+// Products added later are rendered on first request.
 // Do not add a segment-level not-found.tsx here: together with notFound() it makes Next 14
 // discard the rendered HTML and serve every request dynamically (no-store). The locale-level
 // not-found.tsx handles unknown slugs.
-export function generateStaticParams() {
-  return [];
+export async function generateStaticParams() {
+  return (await getProductSlugs()).map((slug) => ({ slug }));
 }
 
 interface PageProps {

@@ -37,3 +37,31 @@ describe.each([
     await expect(load()).rejects.toThrow("down");
   });
 });
+
+describe("slugs to render at build", () => {
+  // The answer is kept for the whole build, so each test needs a fresh module.
+  const fresh = async () => {
+    vi.resetModules();
+    return (await import("./_data")).getProductSlugs;
+  };
+
+  afterEach(() => {
+    delete answers.products;
+    vi.restoreAllMocks();
+  });
+
+  it("lists every active product, by id when it has no slug", async () => {
+    answers.products = { data: [{ id: "a", slug: "tee" }, { id: "b", slug: null }], error: null };
+    expect(await (await fresh())()).toEqual(["tee", "b"]);
+  });
+
+  it("is empty when the database cannot be read, so the build still works", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    answers.products = { data: null, error: { message: "down" } };
+    const getProductSlugs = await fresh();
+    // Asked once per locale, read once.
+    expect(await Promise.all([getProductSlugs(), getProductSlugs()])).toEqual([[], []]);
+    expect(await getProductSlugs()).toEqual([]);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+});
