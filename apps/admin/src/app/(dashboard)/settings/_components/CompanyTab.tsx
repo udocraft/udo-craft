@@ -26,6 +26,20 @@ const selectClass = "h-11 rounded-md border border-input bg-background px-2 text
 
 type Errors = Record<string, string>;
 
+const FIELD_NAMES: Record<string, string> = {
+  phones: "телефон", emails: "email", socials: "соцмережі", entities: "юридичні особи", address: "адреса", hours: "графік роботи", location: "координати", mapImage: "карта",
+  "entities.name": "назва юридичної особи", "entities.code": "ЄДРПОУ або РНОКПП", "entities.iban": "IBAN", "entities.bank": "банк", "entities.signatory": "підписант", "entities.address": "юридична адреса",
+};
+
+/** The save button is far below most fields, so the message says which ones to correct. */
+function wrongFields(errors: Errors): string {
+  const names = Object.keys(errors).map((path) => {
+    const [section, , key] = path.split(".");
+    return FIELD_NAMES[`${section}.${key}`] ?? FIELD_NAMES[section] ?? section;
+  });
+  return [...new Set(names)].join(", ");
+}
+
 const replaced = <T,>(list: T[], index: number, next: T) => list.map((item, i) => (i === index ? next : item));
 const without = <T,>(list: T[], index: number) => list.filter((_, i) => i !== index);
 
@@ -123,7 +137,7 @@ export default function CompanyTab() {
       const next: Errors = place ? {} : { location: "Перевірте координати" };
       if (!checked.success) for (const issue of checked.error.issues) next[issue.path.join(".")] ??= issue.message;
       setErrors(next);
-      toast.error("Перевірте виділені поля");
+      toast.error(`Не збережено. Перевірте: ${wrongFields(next)}`);
       return;
     }
     setErrors({});

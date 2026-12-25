@@ -81,6 +81,23 @@ export const DEFAULT_COMPANY: CompanyProfile = {
 
 // ── Checks, shared by the admin form and the API ───────────────────────────
 
+/** Spaces, and the invisible marks that come along when a number is copied from another app. */
+const GAPS = /[\s\p{Cf}]/gu;
+
+/** "063 000 00 00" and "380630000000" become "+380 63 000 00 00". Anything else is only trimmed. */
+export function tidyPhone(value: string): string {
+  const phone = value.replace(/\p{Cf}/gu, "").trim();
+  if (!/^\+?[\d\s()-]+$/.test(phone)) return phone;
+  const digits = phone.replace(/\D/g, "");
+  const local = !phone.startsWith("+") && /^0\d{9}$/.test(digits) ? digits.slice(1) : /^380(\d{9})$/.exec(digits)?.[1];
+  return local ? `+380 ${local.replace(/^(\d\d)(\d{3})(\d\d)(\d\d)$/, "$1 $2 $3 $4")}` : phone;
+}
+
+/** No gaps, capitals, and a Latin A in place of the Cyrillic one that looks the same. */
+export const tidyIban = (value: string) => value.replace(GAPS, "").toUpperCase().replace(/\u0410/g, "A");
+
+export const tidyEntityCode = (value: string) => value.replace(GAPS, "");
+
 /** International format. Ukrainian numbers must have exactly nine digits after +380. */
 export function isPhone(value: string): boolean {
   if (!/^\+[\d\s()-]+$/.test(value.trim())) return false;
