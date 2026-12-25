@@ -107,3 +107,7 @@ temp/
 
 # Storybook
 storybook-static/
+
+# Claude Code local state
+.claude/.cache/
+.claude/settings.local.json
