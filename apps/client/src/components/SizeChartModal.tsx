@@ -41,7 +41,7 @@ export function SizeChartModal({ chartId, trigger }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline">
+      <DialogTrigger className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-primary hover:underline">
         {trigger ?? (
           <>
             <Ruler className="size-3.5" aria-hidden="true" />
