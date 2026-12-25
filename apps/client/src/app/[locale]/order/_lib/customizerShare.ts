@@ -1,5 +1,5 @@
 import type { PrintLayer } from "@udo/shared";
-import type { VariantPick } from "./variantPick";
+import type { VariantPick } from "@udo/shared";
 
 export type ShareAccess = "view" | "comment" | "edit";
 

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { MAX_QUANTITY, parseQuantity } from "../_lib/variantPick";
+import { MAX_QUANTITY, parseQuantity } from "@udo/shared";
 
 /** Minus, a field to type in, plus. The field may be empty while typing; it goes back to one after. */
 export function QuantityStepper({ value, onChange, disabled }: { value: number; onChange: (value: number) => void; disabled?: boolean }) {

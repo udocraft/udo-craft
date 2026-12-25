@@ -89,7 +89,7 @@ export function ReviewStep({ cart, totalCents, contact, orderTags, extraFiles, g
                               <span className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest ml-1">× {item.quantity} шт</span>
                             </div>
                           </div>
-                          <p className="text-lg font-black text-primary tracking-tight">₴{lineTotal.toFixed(0)}</p>
+                          <p className="text-lg font-black text-primary tracking-tight">{lineTotal > 0 ? `₴${lineTotal.toFixed(0)}` : "Ціна за запитом"}</p>
                         </div>
 
                         {item.layers && item.layers.length > 0 && (
@@ -229,7 +229,7 @@ export function ReviewStep({ cart, totalCents, contact, orderTags, extraFiles, g
           <div className="sticky bottom-4 z-20 mx-3 mb-3 rounded-3xl border border-primary/10 bg-background/90 p-4 shadow-2xl backdrop-blur-xl md:mx-6 md:mb-6 md:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="space-y-1 text-center sm:text-left">
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/60">Загальна сума</p>
-              <p className="text-3xl font-black text-primary tracking-tight">₴{(totalCents / 100).toFixed(0)}</p>
+              <p className="text-3xl font-black text-primary tracking-tight">{(totalCents / 100) > 0 ? `₴${(totalCents / 100).toFixed(0)}` : "Ціна за запитом"}</p>
             </div>
             
             <div className="flex gap-4 w-full sm:w-auto">

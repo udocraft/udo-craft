@@ -40,7 +40,7 @@ export function MobileAdminCart({ cart, totalCents, onEdit, onRemove, onCheckout
           </div>
           <div className="flex-1 text-left">
             <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-60">Кошик замовлення</p>
-            <p className="text-sm font-bold">₴{(totalCents / 100).toFixed(0)} · {cart.length} шт</p>
+            <p className="text-sm font-bold">{(totalCents / 100) > 0 ? `₴${(totalCents / 100).toFixed(0)}` : "Ціна за запитом"} · {cart.length} шт</p>
           </div>
           <ChevronRight className="size-5 opacity-40 shrink-0" />
         </button>
@@ -91,7 +91,7 @@ export function MobileAdminCart({ cart, totalCents, onEdit, onRemove, onCheckout
                         </div>
                         <div className="flex items-end justify-between mt-2">
                           <span className="text-xs font-bold text-muted-foreground">{item.quantity} шт</span>
-                          <span className="text-base font-black text-primary">₴{lineTotal.toFixed(0)}</span>
+                          <span className="text-base font-black text-primary">{lineTotal > 0 ? `₴${lineTotal.toFixed(0)}` : "Ціна за запитом"}</span>
                         </div>
                       </div>
                     </div>
@@ -121,7 +121,7 @@ export function MobileAdminCart({ cart, totalCents, onEdit, onRemove, onCheckout
               <div className="flex items-end justify-between px-1">
                 <div className="space-y-0.5">
                   <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Загальна сума</p>
-                  <p className="text-2xl font-black text-foreground tracking-tighter">₴{(totalCents / 100).toFixed(0)}</p>
+                  <p className="text-2xl font-black text-foreground tracking-tighter">{(totalCents / 100) > 0 ? `₴${(totalCents / 100).toFixed(0)}` : "Ціна за запитом"}</p>
                 </div>
                 <Badge variant="secondary" className="font-bold bg-muted/40 h-6">
                   {cart.length} товарів

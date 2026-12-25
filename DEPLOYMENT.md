@@ -137,7 +137,7 @@ Use "Production" environment for `main` branch values, "Preview" for staging (`u
 | `CRON_SECRET` | Random string. Vercel sends it with the scheduled jobs: Instagram token renewal and the payment check |
 | `RESEND_WEBHOOK_SECRET` | Required in production. Svix signing secret from Resend; inbound email is rejected without it |
 | `OTP_PEPPER` | Required. Random 32+ byte secret used to hash password-reset codes |
-| `IMAGE_PROXY_ALLOWED_HOSTS` | Required for the image proxy. Comma-separated hosts (`*.supabase.co` allowed). Empty means no images load |
+| `IMAGE_PROXY_ALLOWED_HOSTS` | Optional. Comma-separated hosts for the admin image proxy. Empty uses the storefront default: `*.supabase.co,images.unsplash.com,*.keycrm.app` |
 | `ADMIN_BOOTSTRAP_EMAILS` | Optional. Comma-separated emails granted admin once verified |
 | `NEXT_PUBLIC_SENTRY_DSN` | Optional — from sentry.io |
 

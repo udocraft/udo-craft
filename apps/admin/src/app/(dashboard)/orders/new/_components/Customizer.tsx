@@ -4,13 +4,14 @@ import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
-import { Product, PrintZone, Material, ProductColorVariant, useCustomizer, discountPctForQty, DEFAULT_DISCOUNT_GRID, type SidebarTabId, resolveProductImages, getCustomizableImages } from "@udo/shared";
+import { Product, PrintZone, type PrintZonesMap, Material, ProductColorVariant, useCustomizer, discountPctForQty, DEFAULT_DISCOUNT_GRID, type SidebarTabId, resolveProductImages, getCustomizableImages, printLayerUnitCents, linesFromPick, pickFromLines, togglePickColor, totalQuantity, type VariantLine, type VariantPick } from "@udo/shared";
 import { ArrowLeft, X, Loader2, Layers, Pencil, Type, Upload, LayoutList, MirrorRound, PackageOpen } from "lucide-react";
 import { toast } from "sonner";
 import { confirmAction } from "@/components/confirm-action";
 import { Button } from "@/components/ui/button";
 import { type PrintLayer } from "@/components/print-types";
 import { QtyPricePanel } from "./QtyPricePanel";
+import { VariantOptions } from "./VariantOptions";
 import { type TextLayerPatch } from "./editor/TextPanel";
 import { GenerationDrawer } from "./GenerationDrawer";
 import EditorSidebar from "./editor/EditorSidebar";
@@ -44,7 +45,7 @@ interface CartItem {
 
 export interface CustomizerProps {
   product: ProductWithConfig;
-  printZones: { front?: PrintZone | null; back?: PrintZone | null };
+  printZones: PrintZonesMap;
   sizeChart?: SizeChart | null;
   materials: Material[];
   variants: ProductColorVariant[];
@@ -53,7 +54,8 @@ export interface CustomizerProps {
   initialSize?: string;
   initialQuantity?: number;
   initialNote?: string;
-  onAdd: (item: CartItem) => void;
+  /** One item per size and colour of the design. */
+  onAdd: (items: CartItem[]) => void;
   onClose: () => void;
 }
 
@@ -98,7 +100,46 @@ export function Customizer({ product, printZones, sizeChart, materials, variants
   const [selectedSize, setSelectedSize] = useState((initialSize ?? "") as string);
   const [selectedColor, setSelectedColor] = useState(defaultColor);
   const [selectedVariant, setSelectedVariant] = useState<ProductColorVariant | null>(defaultVariant);
-  const [quantity, setQuantity] = useState(initialQuantity ?? 1);
+  const [singleQuantity, setSingleQuantity] = useState(initialQuantity ?? 1);
+
+  // ── Several sizes and colours of one design (same rules as the storefront) ──
+  const sizes = Array.isArray(product.available_sizes) ? (product.available_sizes as string[]) : [];
+  const variantOf = (color: string) => variants.find((v) => materials.find((m) => m.id === v.material_id)?.name === color) ?? null;
+  const [multi, setMulti] = useState(false);
+  const [pick, setPick] = useState<VariantPick>({ colors: [], quantities: {} });
+  const lines: VariantLine[] = multi
+    ? linesFromPick(pick, sizes)
+    : [{ color: selectedColor, size: selectedSize, quantity: singleQuantity }];
+  /** Units of the whole design: every size and colour counts towards the discount. */
+  const quantity = totalQuantity(lines);
+  const tierQuantity = Math.max(1, quantity);
+
+  const showColor = (color: string) => {
+    setSelectedColor(color);
+    setSelectedVariant(variantOf(color) ?? variants[0] ?? null);
+  };
+  const toggleMulti = () => {
+    if (!multi) {
+      // Back to what was entered before, unless the single choice was changed meanwhile.
+      const before = linesFromPick(pick, sizes);
+      const same = before.some((l) => l.color === selectedColor && l.size === selectedSize && l.quantity === singleQuantity);
+      if (!same) setPick(pickFromLines([{ color: selectedColor, size: selectedSize, quantity: selectedSize || sizes.length === 0 ? singleQuantity : 0 }]));
+    } else {
+      const first = lines.find((l) => l.color === selectedColor) ?? lines[0];
+      if (first) {
+        showColor(first.color);
+        setSelectedSize(first.size);
+        setSingleQuantity(first.quantity);
+      }
+    }
+    setMulti(!multi);
+  };
+  const togglePickedColor = (color: string) => {
+    const next = togglePickColor(pick, color);
+    setPick(next);
+    if (next.colors.includes(color)) showColor(color);
+    else if (color === selectedColor) showColor(next.colors[0]);
+  };
   const [activeSide, setActiveSide] = useState<string>(firstImageKey);
   const [offsetTopMm, setOffsetTopMm] = useState(0);
   const [itemNote, setItemNote] = useState(initialNote ?? "");
@@ -130,14 +171,15 @@ export function Customizer({ product, printZones, sizeChart, materials, variants
   }, []);
 
   // Same rules as the storefront and the public order API (packages/shared/src/orders.ts).
-  const discountPct = discountPctForQty(product.discount_grid, quantity);
+  const discountPct = discountPctForQty(product.discount_grid, tierQuantity);
   const unitPrice = product.base_price_cents / 100;
   const discounted = Math.round(product.base_price_cents * (1 - discountPct / 100)) / 100;
-  const resolveLayerPrice = (layer: PrintLayer) => resolveLayerPriceFromHook(layer, quantity, printPricing);
+  const resolveLayerPrice = (layer: PrintLayer) => resolveLayerPriceFromHook(layer, tierQuantity, printPricing);
   const printCostPerUnit = layers.reduce((sum, layer) => sum + resolveLayerPrice(layer) / 100, 0);
-  const requiresGarmentSize = Array.isArray(product.available_sizes) && product.available_sizes.length > 0;
+  const requiresGarmentSize = !multi && sizes.length > 0;
   const hasIncompletePrintSizes = layers.some((layer) => !layer.sizeLabel);
-  const addDisabledReason = requiresGarmentSize && !selectedSize ? "Оберіть розмір товару."
+  const addDisabledReason = multi && quantity === 0 ? "Вкажіть кількість хоча б для одного розміру."
+    : requiresGarmentSize && !selectedSize ? "Оберіть розмір товару."
     : hasIncompletePrintSizes ? "Оберіть розмір для кожного нанесення." : null;
 
   const addLayer = (file: File) => {
@@ -231,16 +273,35 @@ export function Customizer({ product, printZones, sizeChart, materials, variants
 
   const handleAddToCart = async () => {
     if (addingToCart) return;
+    if (quantity === 0) { toast.error("Вкажіть кількість хоча б для одного розміру"); return; }
     if (requiresGarmentSize && !selectedSize) { toast.error("Оберіть розмір товару"); return; }
     if (hasIncompletePrintSizes) { toast.error("Оберіть розмір для кожного нанесення"); return; }
     setAddingToCart(true);
     try {
       const item = await handleAddToCartFromHook({
-        activeSide, mockups, captureRef, layersRef, printPricing, quantity, discounted,
+        activeSide, mockups, captureRef, layersRef, printPricing, quantity: tierQuantity, discounted,
         printCostPerUnit, product, selectedSize, selectedColor, itemNote, offsetTopMm,
         printZone: printZones.front ?? printZones.back ?? null, requiresGarmentSize, hasIncompletePrintSizes,
       });
-      onAdd(item);
+      // Print prices follow the units of the whole design, as on the storefront and the server.
+      const pricedLayers = item.layers?.map((l) => ({
+        ...l,
+        priceCents: l.sizeLabel && printPricing.length > 0 ? printLayerUnitCents(l, tierQuantity, printPricing) : l.priceCents,
+      }));
+      const items = lines.map((line): CartItem => {
+        const shown = line.color === selectedColor;
+        return {
+          ...item,
+          layers: pricedLayers,
+          quantity: line.quantity,
+          size: line.size,
+          color: line.color,
+          productImage: photoOf(variantOf(line.color)) || item.productImage,
+          // The mockup was captured on the garment colour shown on the canvas; other colours keep only the photo.
+          ...(shown ? {} : { mockupDataUrl: undefined, mockupUploadedUrl: undefined, mockupBackDataUrl: undefined, mockupsMap: undefined }),
+        };
+      });
+      onAdd(items);
     } finally { setAddingToCart(false); }
   };
 
@@ -260,12 +321,12 @@ export function Customizer({ product, printZones, sizeChart, materials, variants
       const rows = printPricing.filter((r) => r.print_type === l.type);
       const row = rows.find((r) => r.size_label === sizeLabel) ?? rows[0];
       const sorted = row ? [...row.qty_tiers].sort((a, b) => b.min_qty - a.min_qty) : [];
-      const tier = sorted.find((t) => quantity >= t.min_qty) ?? sorted[sorted.length - 1];
+      const tier = sorted.find((t) => tierQuantity >= t.min_qty) ?? sorted[sorted.length - 1];
       return { ...l, sizeLabel, sizeMinCm: row?.size_min_cm, sizeMaxCm: row?.size_max_cm, priceCents: tier?.price_cents };
     })),
     onTextChange: (id: string, patch: TextLayerPatch) => setLayersWithRef((prev) => prev.map((l) => (l.id === id ? { ...l, ...patch } : l))),
     pricing: printPricing,
-    quantity,
+    quantity: tierQuantity,
     layerScales,
     pxToMmRatio: product.px_to_mm_ratio || 0,
   };
@@ -359,48 +420,12 @@ export function Customizer({ product, printZones, sizeChart, materials, variants
     />
   );
 
-  const hasColors = variants.length > 0;
-  const hasSizes = Array.isArray(product.available_sizes) && product.available_sizes.length > 0;
-
-  const colorSizeSection = (hasColors || hasSizes) ? (
-    <div className="space-y-3 pb-3 mb-3 border-b border-border">
-      {hasColors && (
-        <div className="space-y-1.5">
-          <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Колір</p>
-          <div className="flex gap-2 flex-wrap">
-            {variants.map((v) => {
-              const mat = materials.find((m) => m.id === v.material_id);
-              if (!mat) return null;
-              const isSelected = selectedVariant?.id === v.id;
-              const isWhite = mat.hex_code.toLowerCase() === "#ffffff" || mat.hex_code.toLowerCase() === "#f5f5f5";
-              return (
-                <button key={v.id} onClick={() => { setSelectedColor(mat.name); setSelectedVariant(v); }}
-                  title={mat.name} aria-label={mat.name} aria-pressed={isSelected}
-                  className={`cursor-pointer relative size-7 rounded-full transition-all flex items-center justify-center ${isSelected ? "ring-2 ring-primary ring-offset-2 scale-110" : "hover:scale-105"} ${isWhite ? "border border-border" : ""}`}
-                  style={{ backgroundColor: mat.hex_code }}>
-                  {isSelected && <span className="size-2 rounded-full" style={{ backgroundColor: isWhite ? "#1a1a1a" : "#fff" }} />}
-                </button>
-              );
-            })}
-          </div>
-          {selectedColor && <p className="text-xs text-muted-foreground">{selectedColor}</p>}
-        </div>
-      )}
-      {hasSizes && (
-        <div className="space-y-1.5">
-          <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Розмір</p>
-          <div className="flex gap-1.5 flex-wrap">
-            {(product.available_sizes as string[]).map((size) => (
-              <button key={size} onClick={() => setSelectedSize(size)} aria-pressed={selectedSize === size}
-                className={`cursor-pointer min-w-[36px] h-9 px-2 rounded-lg text-sm font-semibold border transition-all ${selectedSize === size ? "bg-foreground text-background border-foreground shadow-sm" : "border-border hover:border-foreground/40 hover:bg-muted/50"}`}>
-                {size}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  ) : null;
+  /** First customisable photo of a colour, or of the product when the colour has none. */
+  const photoOf = (variant: ProductColorVariant | null) => {
+    const productImgs = resolveProductImages(product.product_images, product.images ?? {});
+    const variantImgs = variant ? resolveProductImages(variant.variant_images, variant.images ?? {}) : null;
+    return Object.values(getCustomizableImages(variantImgs?.length ? variantImgs : productImgs))[0] ?? "";
+  };
 
   // Product thumbnail for the info card
   const productThumb = (() => {
@@ -419,7 +444,7 @@ export function Customizer({ product, printZones, sizeChart, materials, variants
       )}
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold leading-tight truncate">{product.name}</p>
-        <p className="text-xs text-muted-foreground mt-0.5">від {(product.base_price_cents / 100).toFixed(0)} ₴</p>
+        <p className="text-xs text-muted-foreground mt-0.5">{product.base_price_cents > 0 ? `від ${(product.base_price_cents / 100).toFixed(0)} ₴` : "Ціна за запитом"}</p>
       </div>
       <button
         type="button"
@@ -434,8 +459,10 @@ export function Customizer({ product, printZones, sizeChart, materials, variants
   const rightPanel = (
     <>
       {productInfoCard}
-      {colorSizeSection}
-      <QtyPricePanel quantity={quantity} setQuantity={setQuantity} discountGrid={product.discount_grid?.length ? product.discount_grid : [...DEFAULT_DISCOUNT_GRID]}
+      <VariantOptions sizes={sizes} variants={variants} materials={materials}
+        selectedColor={selectedColor} selectedSize={selectedSize} onColor={showColor} onSize={setSelectedSize}
+        multi={multi} onToggleMulti={toggleMulti} pick={pick} onPick={setPick} onPickColor={togglePickedColor} />
+      <QtyPricePanel key={multi ? "multi" : "single"} quantity={quantity} setQuantity={setSingleQuantity} quantityLocked={multi} discountGrid={product.discount_grid?.length ? product.discount_grid : [...DEFAULT_DISCOUNT_GRID]}
         discountPct={discountPct} unitPrice={unitPrice} discounted={discounted} layers={layers}
         printPricing={printPricing} printCostPerUnit={printCostPerUnit} resolveLayerPrice={resolveLayerPrice}
         itemNote={itemNote} setItemNote={setItemNote} addDisabledReason={addDisabledReason}
@@ -474,7 +501,7 @@ export function Customizer({ product, printZones, sizeChart, materials, variants
               <ArrowLeft className="size-3.5" /> Назад
             </button>
             <p className="text-xs font-semibold truncate max-w-[140px]">{product.name}</p>
-            <p className="text-xs font-bold text-primary shrink-0">{((discounted + printCostPerUnit) * quantity).toFixed(0)} ₴</p>
+            <p className="text-xs font-bold text-primary shrink-0">{(discounted + printCostPerUnit) * quantity > 0 || quantity === 0 ? `${((discounted + printCostPerUnit) * quantity).toFixed(0)} ₴` : "Ціна за запитом"}</p>
           </div>
 
           {/* Product info bar moved to right panel */}

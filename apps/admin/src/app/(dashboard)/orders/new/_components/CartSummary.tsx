@@ -91,7 +91,7 @@ export function DesktopCartPanel({
         </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="font-bold text-[10px] h-6 px-2 bg-muted/30">
-            ₴{(totalCents / 100).toFixed(0)}
+            {(totalCents / 100) > 0 ? `₴${(totalCents / 100).toFixed(0)}` : "Ціна за запитом"}
           </Badge>
           {collapsible && (
             <button onClick={() => setCollapsed(true)} className="p-1.5 rounded-lg hover:bg-muted transition-colors" aria-label="Згорнути кошик">
@@ -150,7 +150,7 @@ export function DesktopCartPanel({
                   <div className="pt-2 border-t border-border/50 flex items-center justify-between">
                     <span className="text-[10px] font-medium text-muted-foreground">Разом</span>
                     <span className="text-sm font-bold text-primary">
-                      ₴{((item.unitPriceCents + item.printCostCents) * item.quantity / 100).toFixed(0)}
+                      {((item.unitPriceCents + item.printCostCents) * item.quantity / 100) > 0 ? `₴${((item.unitPriceCents + item.printCostCents) * item.quantity / 100).toFixed(0)}` : "Ціна за запитом"}
                     </span>
                   </div>
 
@@ -173,7 +173,7 @@ export function DesktopCartPanel({
         <div className="flex items-end justify-between">
           <div className="space-y-1.5">
             <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Загальна сума</span>
-            <p className="text-2xl font-black text-foreground tracking-tight">₴{(totalCents / 100).toFixed(0)}</p>
+            <p className="text-2xl font-black text-foreground tracking-tight">{(totalCents / 100) > 0 ? `₴${(totalCents / 100).toFixed(0)}` : "Ціна за запитом"}</p>
           </div>
           <Badge variant="outline" className="h-7 px-3 font-bold text-[10px]">
             {cart.length} позицій
