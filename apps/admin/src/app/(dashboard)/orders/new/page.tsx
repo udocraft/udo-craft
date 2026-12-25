@@ -3,7 +3,6 @@
 import React, { Suspense, useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 import { generateInvoicePDF } from "@/lib/generate-invoice";
 import { Product, PrintZone, Material, ProductColorVariant, resolveProductImages, getCustomizableImages, discountPctForQty } from "@udo/shared";
 import { Loader2 } from "lucide-react";
@@ -189,15 +188,18 @@ function NewOrder() {
     if (!isContactComplete(contact)) { toast.error("Заповніть телефон і дані доставки"); setStep("checkout"); return; }
     setSubmitting(true);
     try {
-      const supabase = createClient();
+      // Through the server route (service role, uploads.manage), like the print uploads on this page:
+      // no storage policy lets the browser write to a bucket directly.
       const uploadedExtraUrls: string[] = [];
       for (const file of extraFiles) {
-        const ext = file.name.split(".").pop() ?? "bin";
-        const path = `order-files/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-        const { error } = await supabase.storage.from("uploads").upload(path, file);
+        const fd = new FormData();
+        fd.append("files", file);
+        fd.append("tags", "attachment");
+        const res = await fetch("/api/upload", { method: "POST", body: fd });
+        const url: unknown = res.ok ? (await res.json().catch(() => null))?.results?.[0]?.url : null;
         // An order without a file nobody knows is missing is worse than one more try.
-        if (error) throw new Error(`Не вдалося завантажити файл «${file.name}». Спробуйте ще раз або приберіть його.`);
-        uploadedExtraUrls.push(supabase.storage.from("uploads").getPublicUrl(path).data.publicUrl);
+        if (typeof url !== "string") throw new Error(`Не вдалося завантажити файл «${file.name}». Спробуйте ще раз або приберіть його.`);
+        uploadedExtraUrls.push(url);
       }
       const res = await fetch("/api/leads", {
         method: "POST",
