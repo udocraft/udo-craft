@@ -186,4 +186,47 @@ test.describe("rows wider than a phone scroll with the arrow keys", () => {
     test.skip((await row.count()) === 0, "the product has no size table");
     await scrollsWithArrows(row.first());
   });
+
+  /** Open the size chart pop-up with the keyboard. The chart is stubbed, so the test does not depend on the catalog. */
+  async function openSizeChart(page: Page, path: string, chart: { rows: Record<string, string>[]; image_url: string | null }) {
+    await page.addInitScript(() => localStorage.setItem("udo_consent", "denied"));
+    await page.route("**/rest/v1/size_charts?**", (route) =>
+      route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: { id: "chart", name: "Test chart", ...chart } }),
+    );
+    await page.goto(path, { waitUntil: "networkidle" });
+    const trigger = page.getByRole("button", { name: "Size chart" });
+    test.skip((await trigger.count()) === 0, "the product has no size chart");
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    return page.getByRole("dialog", { name: "Test chart" });
+  }
+
+  test("size chart pop-up: Tab reaches the table, arrows scroll it both ways", async ({ page, request }) => {
+    const path = await productPath(request);
+    test.skip(!path, "no active product to test");
+    const columns = ["Size", "Chest width", "Waist width", "Hip width", "Sleeve length", "Body length"];
+    const rows = Array.from({ length: 20 }, (_, i) => Object.fromEntries(columns.map((c) => [c, String(40 + i)])));
+    const dialog = await openSizeChart(page, path!, { rows, image_url: null });
+    await expect(dialog.locator("table")).toBeVisible();
+
+    await tabUntil(page, '[role="dialog"] [role="region"]', 5);
+    const region = dialog.getByRole("region", { name: "Size chart" });
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await page.keyboard.press("ArrowDown");
+    await expect.poll(() => region.evaluate((el) => el.parentElement!.closest(".overflow-auto")!.scrollTop)).toBeGreaterThan(0);
+  });
+
+  test("size chart pop-up: a picture without a table scrolls on a short screen", async ({ page, request }) => {
+    const path = await productPath(request);
+    test.skip(!path, "no active product to test");
+    await page.setViewportSize({ width: 800, height: 375 });
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"/>';
+    const dialog = await openSizeChart(page, path!, { rows: [], image_url: `data:image/svg+xml,${encodeURIComponent(svg)}` });
+    await expect(dialog.getByRole("img", { name: /Test chart/ })).toBeVisible();
+
+    await tabUntil(page, '[role="dialog"] [role="region"]', 5);
+    await page.keyboard.press("ArrowDown");
+    await expect.poll(() => dialog.getByRole("region").evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  });
 });

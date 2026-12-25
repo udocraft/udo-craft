@@ -35,6 +35,9 @@ export function SizeChartModal({ chartId, trigger }: Props) {
   }, [open, chartId, chart]);
 
   const columns = chart?.rows?.[0] ? Object.keys(chart.rows[0]) : [];
+  // Focusable, so that the arrow keys can scroll it. From the table they scroll the whole pop-up too.
+  const scrollable = { role: "region", "aria-label": t("title"), tabIndex: 0 };
+  const pictureOnly = !loading && !!chart?.image_url && chart.rows.length === 0;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -58,7 +61,11 @@ export function SizeChartModal({ chartId, trigger }: Props) {
           </DialogClose>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-auto p-5" aria-busy={loading}>
+        <div
+          {...(pictureOnly && scrollable)}
+          className="min-h-0 flex-1 overflow-auto p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          aria-busy={loading}
+        >
           {loading ? (
             <div className="space-y-3">
               {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-9 w-full" />)}
@@ -73,7 +80,7 @@ export function SizeChartModal({ chartId, trigger }: Props) {
                 </div>
               )}
               {chart.rows.length > 0 && (
-                <div className="overflow-x-auto">
+                <div {...scrollable} className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b-2 border-border">
