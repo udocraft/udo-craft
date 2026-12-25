@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { inkDisappears, isLightSwatch } from "@/lib/canvas-colors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ONE_SIZE, parseQuantity, setPickQuantity, type VariantPick } from "../_lib/variantPick";
+import { ONE_SIZE, parseQuantity, setPickQuantity, type VariantPick } from "@udo/shared";
 import { QuantityStepper } from "./QuantityStepper";
 
 interface ProductOptionsProps {

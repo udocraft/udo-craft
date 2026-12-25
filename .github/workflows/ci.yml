@@ -47,6 +47,9 @@ jobs:
       - name: Build shared packages
         run: npm run build:shared && npm run build:ui
 
+      - name: Test shared
+        run: npm run test --workspace=@udo/shared
+
       - name: Test admin
         run: npm run test --workspace=admin
 

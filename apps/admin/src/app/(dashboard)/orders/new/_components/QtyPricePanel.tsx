@@ -39,6 +39,8 @@ interface QtyPricePanelProps {
   addingToCart: boolean;
   onAddToCart: () => void;
   hideButton?: boolean;
+  /** The quantity comes from the size × colour table: show the total, no stepper. */
+  quantityLocked?: boolean;
 }
 
 export function QtyPricePanel({
@@ -58,6 +60,7 @@ export function QtyPricePanel({
   addingToCart,
   onAddToCart,
   hideButton = false,
+  quantityLocked = false,
 }: QtyPricePanelProps) {
   const printTypes = useActivePrintTypes();
   const [qtyStr, setQtyStr] = useState(String(quantity));
@@ -68,7 +71,13 @@ export function QtyPricePanel({
     <div className="space-y-5 pb-4">
       <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Тираж та ціна</p>
 
-      {/* Quantity stepper */}
+      {quantityLocked ? (
+        <p className="flex items-baseline justify-between gap-3 text-sm">
+          <span className="text-muted-foreground">Усього в таблиці</span>
+          <span className="text-xl font-bold tabular-nums">{quantity} шт</span>
+        </p>
+      ) : (
+      /* Quantity stepper */
       <div className="flex items-center gap-1.5">
         <button
           onClick={() => { const n = Math.max(1, quantity - 1); setQuantity(n); setQtyStr(String(n)); }}
@@ -95,6 +104,7 @@ export function QtyPricePanel({
           className="cursor-pointer size-8 rounded-lg border border-border flex items-center justify-center text-base font-medium hover:bg-muted transition-colors shrink-0"
         >+</button>
       </div>
+      )}
 
       {/* Discount chips — auto-fit grid so all chips fit without cropping */}
       {(() => {
@@ -109,7 +119,7 @@ export function QtyPricePanel({
               const nextQty = sorted[i + 1]?.qty;
               const active = quantity >= tier.qty && (nextQty === undefined || quantity < nextQty);
               return (
-                <button key={tier.qty}
+                <button key={tier.qty} type="button" disabled={quantityLocked}
                   onClick={() => { setQuantity(tier.qty); setQtyStr(String(tier.qty)); }}
                   className={`cursor-pointer text-center px-1 py-2 rounded-xl border text-xs transition-all ${
                     active
@@ -162,7 +172,9 @@ export function QtyPricePanel({
                 )}
               </div>
               <p className="text-sm font-semibold shrink-0 tabular-nums">
-                {discounted.toFixed(0)} ₴<span className="text-muted-foreground font-normal">/шт</span>
+                {unitPrice > 0
+                  ? <>{discounted.toFixed(0)} ₴<span className="text-muted-foreground font-normal">/шт</span></>
+                  : <span className="font-medium text-muted-foreground">Ціна за запитом</span>}
               </p>
             </div>
 
@@ -218,10 +230,15 @@ export function QtyPricePanel({
                   </p>
                 )}
               </div>
-              <div className="flex items-baseline gap-1 ml-auto">
-                <span className="text-xl font-black text-primary tabular-nums">{total.toFixed(0)}</span>
-                <span className="text-base font-bold text-primary">₴</span>
-              </div>
+              {/* Same rule as the storefront: a zero total means the price is agreed later. */}
+              {total > 0 || quantity === 0 ? (
+                <div className="flex items-baseline gap-1 ml-auto">
+                  <span className="text-xl font-black text-primary tabular-nums">{total.toFixed(0)}</span>
+                  <span className="text-base font-bold text-primary">₴</span>
+                </div>
+              ) : (
+                <span className="ml-auto text-base font-bold text-muted-foreground">Ціна за запитом</span>
+              )}
             </div>
           </div>
         );

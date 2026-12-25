@@ -1,4 +1,4 @@
-import type { PrintLayer } from "@udo/shared";
+import type { PrintLayer } from "../index";
 
 const MAX_STEPS = 50;
 /** Changes closer together than this (typing, dragging a slider) are one undo step. */

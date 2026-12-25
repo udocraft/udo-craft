@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { fabric } from "fabric";
-import { Product, PrintZone, resolveProductImages, getCustomizableImages } from "@udo/shared";
+import { Product, PrintZone, type PrintZonesMap, resolveProductImages, getCustomizableImages } from "@udo/shared";
 import { AlignCenter, AlignLeft, AlignRight, Bold, BringToFront, Copy, Eraser, FlipHorizontal, Focus, Italic, Loader2, Pencil, RotateCcw, RotateCw, SendToBack, Shirt, Trash2 } from "lucide-react";
 import { removeBgClient } from "@/lib/remove-bg-client";
 import { toast } from "sonner";
@@ -41,7 +41,8 @@ function ensureFont(fontFamily: string): Promise<void> {
 
 interface ProductCanvasProps {
   product: Product;
-  printZones: { front?: PrintZone | null; back?: PrintZone | null };
+  /** Print zones by side (front, back, or a photo key such as img_…), as on the storefront. */
+  printZones: PrintZonesMap;
   layers: PrintLayer[];
   activeSide: string;
   onSideChange?: (side: string) => void;
@@ -338,6 +339,8 @@ export default function ProductCanvas({
   const getLayerSizeSignature = (layer: PrintLayer) => `${layer.sizeLabel ?? ""}:${layer.sizeMinCm ?? ""}:${layer.sizeMaxCm ?? ""}`;
 
   const getPrintZone = (side: string) => {
+    const exact = printZones[side];
+    if (exact) return exact;
     if (side === "back") return printZones.back ?? printZones.front ?? null;
     return printZones.front ?? printZones.back ?? null;
   };
@@ -968,7 +971,7 @@ export default function ProductCanvas({
                     : "bg-background text-muted-foreground border-border hover:border-primary/50"
                 }`}
               >
-                {labelMap[key] ?? key}
+                {printZones[key]?.label || labelMap[key] || key}
               </button>
             ))}
           </div>

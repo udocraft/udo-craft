@@ -28,6 +28,8 @@ export function StepHeader({ step, cartLength, contactComplete, onNavigate }: St
 
   return (
     <div className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background px-4 md:px-6">
+      {/* Three columns: the sides share the free space equally, so the stepper stays centred and never covers the title. */}
+      <div className="flex min-w-0 flex-1 basis-0 items-center gap-3">
       <SidebarTrigger className="-ml-1.5 z-10 size-9 min-h-0 min-w-0 shrink-0 rounded-full bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground md:hidden" />
       <button
         type="button"
@@ -38,13 +40,14 @@ export function StepHeader({ step, cartLength, contactComplete, onNavigate }: St
         <ArrowLeft className="size-4" />
       </button>
 
-      <div className="z-10 hidden min-w-0 flex-col md:flex">
-        <h1 className="text-lg font-semibold leading-tight tracking-tight md:text-xl">Нове замовлення</h1>
-        <p className="text-xs text-muted-foreground">Крок {stepIdx + 1} з {STEPS.length} · {STEP_LABELS[step]}</p>
+      <div className="z-10 hidden min-w-0 flex-col lg:flex">
+        <h1 className="truncate text-lg font-semibold leading-tight tracking-tight xl:text-xl">Нове замовлення</h1>
+        <p className="truncate text-xs text-muted-foreground">Крок {stepIdx + 1} з {STEPS.length} · {STEP_LABELS[step]}</p>
+      </div>
       </div>
 
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-        <div className="flex items-center gap-1.5 pointer-events-auto bg-muted/60 p-1 rounded-xl border border-border">
+      <div className="flex shrink-0 items-center justify-center">
+        <div className="flex items-center gap-1.5 bg-muted/60 p-1 rounded-xl border border-border">
           {STEPS.map((s, i) => {
             const isCurrent = i === stepIdx;
             const isVisited = i < stepIdx;
@@ -89,7 +92,7 @@ export function StepHeader({ step, cartLength, contactComplete, onNavigate }: St
         </div>
       </div>
 
-      <div className="ml-auto z-10 flex items-center gap-3">
+      <div className="z-10 flex min-w-0 flex-1 basis-0 items-center justify-end gap-3">
         {cartLength > 0 && (
           <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 bg-primary/5 text-primary rounded-xl border border-primary/10">
             <span className="text-[10px] font-black uppercase tracking-wider">Кошик</span>

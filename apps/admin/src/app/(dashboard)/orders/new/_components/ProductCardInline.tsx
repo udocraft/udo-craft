@@ -108,7 +108,7 @@ export function ProductCardInline({ product, variants, materials, onOpen, onAddW
               {product.name}
             </h3>
             <span className="text-sm font-black text-primary shrink-0">
-              ₴{(product.base_price_cents / 100).toFixed(0)}
+              {product.base_price_cents > 0 ? `₴${(product.base_price_cents / 100).toFixed(0)}` : "Ціна за запитом"}
             </span>
           </div>
           {product.description && (

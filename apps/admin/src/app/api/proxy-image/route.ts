@@ -2,11 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdminPermission } from "@/lib/authz/guard";
 import { fetchImageBytes, ProxyError } from "@/lib/net/safe-fetch";
 
+/** Hosts the storefront's proxy allows (apps/client/src/app/api/proxy-image/route.ts). */
+const DEFAULT_ALLOWED_HOSTS = ["*.supabase.co", "images.unsplash.com", "*.keycrm.app"];
+
+/** IMAGE_PROXY_ALLOWED_HOSTS overrides the default; unset or empty uses it, so photos never silently fail. */
 function allowedHosts(): string[] {
-  return (process.env.IMAGE_PROXY_ALLOWED_HOSTS ?? "")
+  const configured = (process.env.IMAGE_PROXY_ALLOWED_HOSTS ?? "")
     .split(",")
     .map((host) => host.trim())
     .filter(Boolean);
+  return configured.length > 0 ? configured : DEFAULT_ALLOWED_HOSTS;
 }
 
 export async function GET(request: NextRequest) {

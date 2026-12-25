@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PrintLayer } from "@udo/shared";
+import type { PrintLayer } from "../index";
 import { LayerHistory } from "./layerHistory";
 
 const layer = (id: string, extra: Partial<PrintLayer> = {}) => ({ id, url: `blob:${id}`, type: "dtf", side: "front", ...extra }) as PrintLayer;

@@ -1,11 +1,11 @@
 "use client";
 
-import React, { Suspense, useState, useEffect, useCallback } from "react";
+import React, { Suspense, useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { generateInvoicePDF } from "@/lib/generate-invoice";
-import { Product, PrintZone, Material, ProductColorVariant, resolveProductImages, getCustomizableImages, discountPctForQty } from "@udo/shared";
+import { Product, PrintZone, type PrintZonesMap, Material, ProductColorVariant, resolveProductImages, getCustomizableImages, discountPctForQty } from "@udo/shared";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Customizer } from "./_components/Customizer";
@@ -43,11 +43,13 @@ function NewOrder() {
 
   // Data
   const [products, setProducts] = useState<ProductWithConfig[]>([]);
+  /** Only products on sale can start a new line, as on the storefront. Cart lines of others still open from `products`. */
+  const sellableProducts = useMemo(() => products.filter((p) => p.is_active), [products]);
   const [variants, setVariants] = useState<ProductColorVariant[]>([]);
   const [materials, setMaterials] = useState<Material[]>([]);
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [printZonesMap, setPrintZonesMap] = useState<Record<string, { front?: PrintZone | null; back?: PrintZone | null }>>({});
+  const [printZonesMap, setPrintZonesMap] = useState<Record<string, PrintZonesMap>>({});
   const [sizeChartsMap, setSizeChartsMap] = useState<Record<string, SizeChart | null>>({});
   const [loading, setLoading] = useState(true);
 
@@ -65,12 +67,11 @@ function NewOrder() {
         setVariants(Array.isArray(vars) ? vars : []);
         setMaterials(Array.isArray(mats) ? mats : []);
         setCategories(Array.isArray(cats) ? cats.map((c: { id: string; name: string }) => ({ id: c.id, name: c.name })) : []);
-        const zonesMap: Record<string, { front?: PrintZone | null; back?: PrintZone | null }> = {};
+        // Every side keeps its zone (front, back, or a photo key such as img_…), as on the storefront.
+        const zonesMap: Record<string, PrintZonesMap> = {};
         if (Array.isArray(zones)) {
           for (const z of zones as PrintZone[]) {
-            if (!zonesMap[z.product_id]) zonesMap[z.product_id] = {};
-            if (z.side === "front") zonesMap[z.product_id].front = z;
-            else if (z.side === "back") zonesMap[z.product_id].back = z;
+            (zonesMap[z.product_id] ??= {})[z.side] = z;
           }
         }
         setPrintZonesMap(zonesMap);
@@ -119,11 +120,12 @@ function NewOrder() {
     setCustomizerSize(item.size || undefined); setEditingCartIndex(index);
   }, [cart, products, variants, materials]);
 
-  const handleAddToCart = useCallback((item: CartItem) => {
+  /** One design comes back as one item per size and colour; an edited line is replaced by all of them. */
+  const handleAddToCart = useCallback((items: CartItem[]) => {
     if (editingCartIndex !== null) {
-      setCart((prev) => prev.map((c, i) => (i === editingCartIndex ? item : c)));
+      setCart((prev) => [...prev.slice(0, editingCartIndex), ...items, ...prev.slice(editingCartIndex + 1)]);
     } else {
-      setCart((prev) => [...prev, item]);
+      setCart((prev) => [...prev, ...items]);
     }
     setCustomizerProduct(null); setEditingCartIndex(null);
     toast.success("Додано до замовлення");
@@ -306,7 +308,7 @@ function NewOrder() {
                   </div>
                   
                   <ProductQuickSearch 
-                    products={products} 
+                    products={sellableProducts} 
                     onSelect={(p) => openCustomizer(p as ProductWithConfig, null)} 
                   />
                 </div>
@@ -341,7 +343,7 @@ function NewOrder() {
                   )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
-                    {products
+                    {sellableProducts
                       .filter((p) => !activeCategory || (p as ProductWithConfig & { category_id?: string }).category_id === activeCategory)
                       .map((product) => (
                         <ProductCardInline 

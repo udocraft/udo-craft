@@ -19,7 +19,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import type { PrintLayer } from "@udo/shared";
-import type { VariantPick } from "../_lib/variantPick";
+import type { VariantPick } from "@udo/shared";
 
 const STORAGE_PREFIX = "udo_customizer_draft_";
 const DRAFT_VERSION = 1;

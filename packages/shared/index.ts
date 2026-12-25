@@ -10,6 +10,9 @@ export const PrintZoneSideEnum = z.string().min(1);
 export const LeadStatusEnum = z.enum(["draft", "new", "in_progress", "production", "completed", "archived"]);
 
 export * from "./src/orders";
+// Sizes x colours of one design, and undo/redo for layers: used by client and admin customisers.
+export * from "./src/variantPick";
+export { LayerHistory } from "./src/layerHistory";
 
 // ── Product image model ─────────────────────────────────────────────────────
 
