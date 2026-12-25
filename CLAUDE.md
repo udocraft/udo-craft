@@ -38,7 +38,7 @@ Run the checks for the workspaces you touched, not the whole monorepo. `/ship-ch
 
 1. **Customiser parity.** A change to the client customiser must say what it means for admin: same change in admin, admin-only slot, or "not applicable" with a reason. Until the UI moves to `packages/customizer`, the parity hook warns on every edit. Run `/parity-check` before merging customiser work.
 2. **Client is the source of truth for UX.** Admin flows that create orders for a customer must look and behave like the client flow, except for admin-only parts (price override, customer picker, notes).
-3. **Data safety.** Never `supabase db push`, never run SQL against production, never `vercel --prod`. The user deploys. Migrations go in `supabase/migrations` and are applied by the user.
+3. **Deploy and data safety.** Deploy only with `/deploy`: it merges the PR to `main` (Vercel deploys) after the user's yes. Never `supabase db push`/`reset`, never `vercel --prod`. New migration files go to staging (`udocraft-stg`) by Claude and to production (`udocraft`) only after the user's yes for that file, through `/deploy`. No other SQL on production.
 4. **Secrets.** Never read, print or commit `.env*`. Name variables, never values.
 5. **Git.** Commit, push or open a PR only when the user asks. Check `git status` first and never stage files that are not part of the task.
 6. **Scope.** Smallest complete change. No drive-by refactors. Files under about 400 lines.
@@ -47,11 +47,12 @@ Run the checks for the workspaces you touched, not the whole monorepo. `/ship-ch
 
 ## Working with agents (`.claude/TEAMS.md` has the full routing)
 
-- Opus plans and decides, Sonnet builds and reviews, Haiku searches and makes mechanical edits.
+- Opus (effort high) for complex planning and decisions, Sonnet (effort medium) by default, Haiku (effort low) for simple work that needs no judgement.
 - Read-only work runs in parallel. Edits run in parallel only on disjoint file sets.
 - Agents write long reports to `docs/state/reports/<date>-<topic>.md` and return a summary of 10 lines or fewer with the path. The orchestrator reads the file only when needed.
 - Built-in skills to use instead of plugins: `/code-review`, `/security-review`, `/simplify`.
-- Project skills: `/parity-check`, `/audit-perf`, `/audit-seo`, `/ship-check`, `/handoff`.
+- Project skills: `/parity-check`, `/ui-check`, `/audit-perf`, `/audit-seo`, `/ship-check`, `/deploy`, `/handoff`.
+- UI work: `ui-builder` builds one screen at a time against the UI contract, `ui-auditor` verifies it in the browser.
 
 ## Context hygiene
 

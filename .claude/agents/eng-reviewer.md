@@ -2,6 +2,7 @@
 name: eng-reviewer
 description: Read-only engineering reviewer for U:DO. Reviews diffs or areas for correctness, security (XSS, injection, unvalidated input, unsafe runtime code loading, CSP) and performance. Reports verified findings only. Use before merging a change.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 

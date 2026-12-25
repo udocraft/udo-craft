@@ -1,16 +1,18 @@
 # U:DO agent teams and routing
 
-Project agents live in `.claude/agents/`, project skills in `.claude/skills/`, project rules in the root `CLAUDE.md`. Orchestration runs on Opus, execution on Sonnet and Haiku.
+Project agents live in `.claude/agents/`, project skills in `.claude/skills/`, project rules in the root `CLAUDE.md`. Model per task: **Opus** (effort high) for complex planning and decisions, **Sonnet** (effort medium) by default, **Haiku** (effort low) for simple work that needs no judgement. The main session defaults to Sonnet; switch to Opus in the model picker for architecture or risky changes.
 
 ## Teams
 
 | Area | Lead (model) | Executors (model) | Skills |
 |---|---|---|---|
 | Orchestration | `orchestrator` (Opus) | all | `/handoff` |
+| Release | main session (Sonnet) | `cicd-expert` (Sonnet, advice) | `/deploy` |
 | Front end (client, admin, packages) | `eng-builder` (Sonnet) | `eng-fixer` (Haiku), `eng-scout` (Haiku, read-only) | `/ship-check`, `/simplify` |
 | Back end (Supabase, RLS, API routes, integrations) | `backend-builder` (Sonnet) | `eng-fixer` (Haiku) | `/ship-check`, `/security-review` |
 | Review | `eng-reviewer` (Sonnet, read-only) | | `/code-review`, `/security-review` |
-| Design and UI | `design-lead` (Sonnet) | `design-tuner` (Haiku) | Figma plugin |
+| Design direction and system | `design-lead` (Sonnet) | `design-tuner` (Haiku) | Figma plugin |
+| UI screens and accessibility | `ui-builder` (Sonnet) | `ui-auditor` (Sonnet, read-only, browser), `design-tuner` (Haiku) | `/ui-check` |
 | UX / CX and admin-client parity | `cx-auditor` (Sonnet, read-only) | `eng-scout` (Haiku) | `/parity-check` |
 | Performance and technical SEO | `web-quality-auditor` (Sonnet, read-only) | `eng-scout` (Haiku) | `/audit-perf`, `/audit-seo` |
 | Marketing and content SEO | `marketing-lead` (Sonnet) | `marketing-copy` (Haiku) | web search |
@@ -39,8 +41,9 @@ No `engineering:*`, `design:*`, `marketing:*`, `finance:*` or `small-business:*`
 1. Orchestrator reads `CLAUDE.md` and `docs/state/<branch>.md`, verifies the claims, and writes a wave plan with file ownership.
 2. Read-only wave in parallel: scout, auditors, reviewer, lead briefs.
 3. Edit wave only on disjoint file sets. Builders and fixers before tuners.
-4. Gate: `/ship-check`, plus `/parity-check` for customiser work, plus `eng-reviewer` for risky diffs.
-5. Orchestrator synthesises and runs `/handoff`. The user approves commit, push or deploy.
+4. Gate: `/ship-check` (includes `/ui-check`), plus `/parity-check` for customiser work, `ui-auditor` for new or redesigned screens, `eng-reviewer` for risky diffs.
+5. Orchestrator synthesises and runs `/handoff`. The user approves commit and push.
+6. Release: `/deploy` on the PR. It merges to `main` after one yes from the user, and applies production migrations only after a yes per file.
 
 ## Token rules
 
@@ -56,11 +59,11 @@ No `engineering:*`, `design:*`, `marketing:*`, `finance:*` or `small-business:*`
 | PostToolUse `post-edit.mjs` | Records edited workspaces; adds a parity reminder when a customiser file changes |
 | Stop `stop-typecheck.mjs` | Type-checks only the workspaces edited this turn; on errors, sends them back once |
 
-Denied commands: `supabase db push/reset`, `vercel --prod`, `git push --force`.
+Denied commands: `supabase db push/reset`, `vercel --prod`, `git push --force`. Deploying does not need them: merging to `main` deploys (see `/deploy`).
 
 ## Rules
 
-- No commits, pushes or deploys by agents.
+- Subagents never commit, push, merge or deploy. Only the main session does, through `/deploy` and with the user's yes.
 - Agents never touch the user's uncommitted files without listing them first.
 - Marketing agents draft; nothing is published or sent.
 - Analytics, Amplitude, Clarity and Ahrefs need authorisation via `/mcp` before agents can use them.

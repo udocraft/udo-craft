@@ -42,4 +42,11 @@ for (const w of [...ws].sort()) {
 }
 console.log(`Changed against ${base}: ${files.size} files in ${[...ws].join(", ")}\n`);
 console.log("| Workspace | Check | Result | Time | First errors |\n|---|---|---|---|---|\n" + rows.join("\n"));
+
+// UI contract on added .tsx lines.
+if ([...files].some((f) => f.endsWith(".tsx"))) {
+  const ui = spawnSync("node", [join(root, ".claude/skills/ui-check/ui-check.mjs"), "--base", base], { cwd: root, encoding: "utf8" });
+  console.log("\n" + (ui.stdout || ui.stderr).trim());
+  if (ui.status !== 0) failed = true;
+}
 process.exit(failed ? 1 : 0);

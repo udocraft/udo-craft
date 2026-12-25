@@ -2,6 +2,7 @@
 name: web-quality-auditor
 description: Performance and technical SEO auditor for U:DO - Core Web Vitals (LCP, INP, CLS), bundle size, server vs client components, images and fonts, plus metadata, hreflang for 11 locales, sitemap, robots and structured data. Read-only; writes ranked findings with fixes. Use for any speed or search-visibility question.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 

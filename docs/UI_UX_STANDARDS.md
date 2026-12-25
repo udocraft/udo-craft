@@ -32,6 +32,21 @@ This document defines the mandatory UI/UX standards for both **Client** and **Ad
 *   **Containers:** Use the `Container` primitive from `@udo/ui` (`default` = `max-w-6xl`, `prose` = `max-w-3xl`) with the `--spacing-gutter` gutter, and `Section` / `SectionHeader` for page bands. Tokens live in `apps/client/src/app/globals.css` (`@theme`).
 *   **Type & colour:** No `text-[...]` or `bg-[#...]` classes (ESLint blocks them). Use the type scale (`text-xs` is the 12px floor, `text-eyebrow`, `text-h1`…`text-h4`, `text-lede`) and colour tokens; wrap dark sections in `.inverse` (or `Section tone="inverse"`).
 
+### 5. One task per screen
+*   Each screen has one job, stated in one sentence. One primary action (the filled button), at most one secondary; the rest are ghost/link buttons or live in a menu.
+*   A flow with several jobs becomes steps (as the order flow does), not one long screen.
+
+### 6. Type hierarchy
+*   One `h1` per page. Headings go down in order (`h2` under `h1`), with no skipped levels; pick the heading level by structure and the size by the type scale.
+*   Size steps: `text-h1` > `text-h2` > `text-h3` > `text-h4` > `text-lede` > `text-sm` > `text-xs` (12 px floor). Emphasis by weight or colour token, not by new sizes.
+
+### 7. Accessibility (WCAG 2.1 AA)
+*   Every control has a visible label or `aria-label`; icon-only buttons always have `aria-label`. Images have `alt` (empty for decorative).
+*   Visible focus, full keyboard use in a logical order, errors shown next to the field, text contrast 4.5:1.
+*   No `onClick` on `div`/`span`: use `Button` or a link.
+
+`/ui-check` checks the static parts of sections 1, 2, 4, 6 and 7 on changed code; `ui-auditor` checks the rest in a browser.
+
 ## 🛠 Role-Specific Layouts
 
 ### Admin Application
@@ -52,6 +67,10 @@ This document defines the mandatory UI/UX standards for both **Client** and **Ad
 - [ ] Padding follows `px-4 md:px-6`?
 - [ ] No "magic" numbers or hardcoded sizes outside of standards?
 - [ ] Fully responsive and touch-friendly (44px targets)?
+- [ ] One task and one primary action on the screen?
+- [ ] One `h1`, headings in order, sizes from the type scale?
+- [ ] Every control labelled, keyboard and focus work?
+- [ ] `/ui-check` has no FAIL?
 
 ## 🔄 Shared UI Strategy
 To avoid duplication, Shadcn components should be centralized in `packages/ui/components/ui`. Both `apps/admin` and `apps/client` should ideally import from there or maintain exact parity if local overrides are necessary.
